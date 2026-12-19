@@ -188,15 +188,33 @@ test('deux pages ouvertes : la seconde n\'efface pas ce que la première a enreg
   assert.equal(pageB.players().length, 5);
 });
 
-test('supprimer une partie : seulement si elle n\'a aucune donne', () => {
+test('supprimer une partie, avec ou sans donnes', () => {
   const { store, ids } = setup();
   const g = store.createGame(ids);
   store.addDeal(g.id, deal(ids[0]));
-  assert.throws(() => store.deleteGame(g.id), /contient des donnes/);
+  store.deleteGame(g.id);
+  assert.equal(store.game(g.id), null);
+  assert.equal(store.currentGame(), null);
   const empty = store.createGame(ids.slice(0, 3));
   store.deleteGame(empty.id);
   assert.equal(store.game(empty.id), null);
-  assert.equal(store.currentGame(), null);
+  assert.throws(() => store.deleteGame(empty.id), /introuvable/);
+});
+
+test('supprimer plusieurs parties d\'un coup (tri de l\'historique)', () => {
+  const { store, ids, storage } = setup();
+  const a = store.createGame(ids);
+  store.addDeal(a.id, deal(ids[0]));
+  store.finishGame(a.id);
+  const b = store.createGame(ids);
+  store.addDeal(b.id, deal(ids[0]));
+  const c = store.createGame(ids.slice(0, 3));
+  store.setCurrentGame(b.id);
+  assert.equal(store.deleteGames([a.id, b.id, 'deja-partie']), 2);
+  assert.deepEqual(store.games().map((g) => g.id), [c.id]);
+  assert.equal(store.currentGame(), null, 'la partie en cours supprimée n\'est plus en cours');
+  assert.equal(createStore(storage, now).games().length, 1, 'suppression enregistrée');
+  assert.equal(store.deleteGames([a.id]), 0);
 });
 
 test('import : refuse joueur en double, mauvais nombre de joueurs, identifiants ou noms invalides', () => {

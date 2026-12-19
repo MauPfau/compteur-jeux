@@ -3,6 +3,7 @@ import { h, header, fill, signed, tone, fmtDate, fmtTime, confirmDialog, toast }
 import { CONTRACTS } from '../scoring.js';
 import { computeGame } from '../stats.js';
 import { scoreChart } from './chart.js';
+import { deleteGamesMessage } from './home.js';
 
 let lastTab = 'scores';
 
@@ -37,8 +38,8 @@ export function gameView({ store, go, render }, gameId) {
     }
   }
 
-  async function removeEmpty() {
-    if (await confirmDialog('Supprimer cette partie sans donne ?', { ok: 'Supprimer', danger: true })) {
+  async function remove() {
+    if (await confirmDialog(deleteGamesMessage([game]), { ok: 'Supprimer', danger: true })) {
       attempt(() => { store.deleteGame(game.id); toast('Partie supprimée.'); go('#/'); });
     }
   }
@@ -106,10 +107,9 @@ export function gameView({ store, go, render }, gameId) {
         : [
           h('div', { class: 'sticky-action' },
             h('a', { class: 'btn primary block big', href: `#/partie/${game.id}/donne` }, '+ Nouvelle donne')),
-          deals.length > 0
-            ? h('button', { class: 'btn block', style: 'margin-top:8px', onclick: finish }, 'Terminer la partie')
-            : h('button', { class: 'btn ghost block danger-text', style: 'margin-top:8px', onclick: removeEmpty }, 'Supprimer cette partie'),
+          deals.length > 0 && h('button', { class: 'btn block', style: 'margin-top:8px', onclick: finish }, 'Terminer la partie'),
         ],
+      h('button', { class: 'btn ghost block danger-text', style: 'margin-top:8px', onclick: remove }, 'Supprimer cette partie'),
     );
   }
 

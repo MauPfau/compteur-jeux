@@ -205,13 +205,24 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
       save();
     },
 
-    /** Supprime une partie seulement si elle n'a aucune donne (partie créée par erreur). */
+    /** Supprime une partie, avec ses donnes. */
     deleteGame(gameId) {
-      const g = findGame(gameId);
-      if (g.deals.length) throw new Error('Cette partie contient des donnes : elle ne peut pas être supprimée.');
-      state.games = state.games.filter((x) => x.id !== gameId);
-      if (state.currentGameId === gameId) state.currentGameId = null;
-      save();
+      findGame(gameId);
+      return api.deleteGames([gameId]);
+    },
+
+    /**
+     * Supprime plusieurs parties d'un coup (tri de l'historique), avec leurs donnes.
+     * Une partie déjà supprimée ailleurs est ignorée. Renvoie le nombre de parties supprimées.
+     */
+    deleteGames(gameIds) {
+      const gone = new Set(gameIds);
+      const before = state.games.length;
+      state.games = state.games.filter((x) => !gone.has(x.id));
+      const removed = before - state.games.length;
+      if (gone.has(state.currentGameId)) state.currentGameId = null;
+      if (removed) save();
+      return removed;
     },
 
     finishGame(gameId) {
@@ -310,7 +321,7 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
 
   // Toute modification repart des données à jour du stockage.
   for (const name of ['addPlayer', 'renamePlayer', 'deletePlayer', 'createGame', 'addDeal', 'updateDeal',
-    'deleteDeal', 'deleteGame', 'finishGame', 'reopenGame', 'setCurrentGame', 'importData']) {
+    'deleteDeal', 'deleteGame', 'deleteGames', 'finishGame', 'reopenGame', 'setCurrentGame', 'importData']) {
     const fn = api[name];
     api[name] = (...args) => { sync(); return fn(...args); };
   }

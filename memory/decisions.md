@@ -2,8 +2,8 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-19: Toute partie peut être supprimée, avec ses donnes (demande du propriétaire) : bouton « Trier » dans l'historique (cases à cocher, « Supprimer (n) ») et bouton « Supprimer cette partie » sur l'écran de chaque partie, toujours avec confirmation. Pas d'autre tri ni filtre pour l'instant.
 2026-12-19: (Claude) Afficher une page n'écrit jamais dans le stockage : une partie devient « en cours » par une action (création, reprise depuis l'historique, saisie d'une donne, réouverture). Évite une boucle de mises à jour entre deux pages ouvertes.
-2026-12-19: (Claude) Une partie sans aucune donne peut être supprimée (partie créée par erreur) ; une partie avec des donnes, jamais.
 2026-12-19: (Claude) Petit au bout incohérent avec les bouts = saisie refusée ; chelem peu vraisemblable = simple avertissement (en Garde contre, le chien compte pour la défense).
 2026-12-19: (Claude) Avant chaque modification, l'app relit le stockage (et se met à jour quand une autre page l'a changé) : deux pages ouvertes (app installée + onglet Chrome) ne s'écrasent plus.
 2026-12-19: (Claude) Icône : carte blanche avec l'étoile de l'Excuse sur fond vert tapis, générée par scripts/make-icons.mjs (sans dépendance).

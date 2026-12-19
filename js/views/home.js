@@ -1,54 +1,152 @@
-// Accueil : partie en cours, nouvelle partie, historique.
-import { h, header, fmtDate, signed, tone } from '../ui.js';
+// Accueil : partie en cours, nouvelle partie, historique (avec un mode « Trier » pour
+// sélectionner et supprimer des parties).
+import { h, header, fill, fmtDate, signed, tone, confirmDialog, toast } from '../ui.js';
 import { computeGame } from '../stats.js';
 
+// Gardé hors de la vue : une mise à jour venue d'une autre page redessine l'accueil
+// sans faire perdre la sélection en cours.
+let sorting = false;
+let selected = new Set();
+// Quitter l'accueil (changement d'adresse) termine le tri.
+globalThis.addEventListener?.('hashchange', () => { sorting = false; selected = new Set(); });
+
+const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
+
+/** Texte de confirmation avant de supprimer des parties. */
+export function deleteGamesMessage(games) {
+  const deals = games.reduce((n, g) => n + g.deals.length, 0);
+  const what = games.length === 1 ? 'cette partie' : `ces ${games.length} parties`;
+  return `Supprimer ${what}${deals ? ` (${plural(deals, 'donne')})` : ''} ? `
+    + `Les statistiques seront recalculées sans ${games.length === 1 ? 'elle' : 'elles'}. Impossible d'annuler, `
+    + 'sauf en réimportant une sauvegarde faite avant.';
+}
+
 export function homeView({ store, go }) {
-  const current = store.currentGame();
-  const games = store.games();
+  const root = h('section', { class: 'page' });
   const name = (id) => store.playerName(id);
 
-  const currentCard = current && (() => {
-    const { ranking } = computeGame(current);
-    return h('a', { class: 'card current', href: `#/partie/${current.id}` },
-      h('div', { class: 'card-head' },
-        h('span', { class: 'badge live' }, 'En cours'),
-        h('span', { class: 'muted' }, `${current.deals.length} donne${current.deals.length > 1 ? 's' : ''}`)),
-      h('ol', { class: 'mini-rank' },
-        ranking.map((r) => h('li', {},
-          h('span', {}, name(r.id)),
-          h('strong', { class: tone(r.total) }, signed(r.total))))),
-      h('span', { class: 'btn primary block' }, 'Reprendre la partie'));
-  })();
+  function stopSorting() {
+    sorting = false;
+    selected = new Set();
+  }
 
-  const history = games.filter((g) => g !== current);
+  async function removeSelected(history) {
+    const games = history.filter((g) => selected.has(g.id));
+    if (!games.length) return;
+    if (!await confirmDialog(deleteGamesMessage(games), { ok: 'Supprimer', danger: true })) return;
+    try {
+      const n = store.deleteGames(games.map((g) => g.id));
+      toast(n === 1 ? 'Partie supprimée.' : `${n} parties supprimées.`);
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+    stopSorting();
+    draw();
+  }
 
-  return h('section', { class: 'page' },
-    header('Compteur de Tarot'),
-    currentCard,
-    h('a', { class: `btn ${current ? '' : 'primary'} block big`, href: '#/nouvelle' }, '+ Nouvelle partie'),
-    h('h2', {}, 'Historique'),
-    history.length === 0
-      ? h('p', { class: 'empty' }, games.length ? 'Aucune autre partie.' : 'Aucune partie pour l\'instant. Lance la première !')
-      : h('ul', { class: 'list' }, history.map((g) => {
-        const { ranking } = computeGame(g);
-        const winners = g.deals.length ? ranking.filter((r) => r.rank === 1).map((r) => name(r.id)) : [];
-        return h('li', {},
-          h('a', {
-            class: 'list-item', href: `#/partie/${g.id}`,
-            onclick: (e) => {
-              if (g.finishedAt) return;
-              e.preventDefault();
-              store.setCurrentGame(g.id);
-              go(`#/partie/${g.id}`);
-            },
+  function gameSummary(g) {
+    return h('div', { class: 'grow' },
+      h('div', { class: 'item-title' }, g.playerIds.map(name).join(', ')),
+      h('div', { class: 'muted small' }, `${fmtDate(g.createdAt)} · ${plural(g.deals.length, 'donne')}`));
+  }
+
+  function gameStatus(g) {
+    if (!g.finishedAt) return h('span', { class: 'badge' }, 'Non terminée');
+    const { ranking } = computeGame(g);
+    const winners = g.deals.length ? ranking.filter((r) => r.rank === 1).map((r) => name(r.id)) : [];
+    return h('span', { class: 'winner' }, winners.length ? `1er : ${winners.join(', ')}` : 'Terminée');
+  }
+
+  const historyLink = (g) => h('a', {
+    class: 'list-item', href: `#/partie/${g.id}`,
+    onclick: (e) => {
+      if (g.finishedAt) return;
+      e.preventDefault();
+      store.setCurrentGame(g.id);
+      go(`#/partie/${g.id}`);
+    },
+  }, gameSummary(g), gameStatus(g));
+
+  const historyCheck = (g) => h('label', { class: `list-item pick ${selected.has(g.id) ? 'on' : ''}` },
+    h('input', {
+      type: 'checkbox', checked: selected.has(g.id),
+      onchange: (e) => {
+        if (e.target.checked) selected.add(g.id); else selected.delete(g.id);
+        e.target.closest('label').classList.toggle('on', e.target.checked);
+        updateBar();
+      },
+    }),
+    gameSummary(g), gameStatus(g));
+
+  let bar = null;
+  let lastHistory = [];
+  const allPicked = () => lastHistory.length > 0 && selected.size === lastHistory.length;
+
+  /** Met à jour les boutons du bas après une coche, sans redessiner la liste. */
+  function updateBar() {
+    if (!bar) return;
+    const [toggle, remove] = bar.children;
+    toggle.textContent = allPicked() ? 'Tout décocher' : 'Tout cocher';
+    remove.textContent = selected.size ? `Supprimer (${selected.size})` : 'Supprimer';
+    remove.disabled = selected.size === 0;
+  }
+
+  function draw() {
+    const current = store.currentGame();
+    const games = store.games();
+    const history = games.filter((g) => g !== current);
+    // Oublie les parties supprimées entre-temps (autre page de l'app).
+    selected = new Set([...selected].filter((id) => history.some((g) => g.id === id)));
+    if (!history.length) stopSorting();
+
+    const currentCard = current && !sorting && (() => {
+      const { ranking } = computeGame(current);
+      return h('a', { class: 'card current', href: `#/partie/${current.id}` },
+        h('div', { class: 'card-head' },
+          h('span', { class: 'badge live' }, 'En cours'),
+          h('span', { class: 'muted' }, plural(current.deals.length, 'donne'))),
+        h('ol', { class: 'mini-rank' },
+          ranking.map((r) => h('li', {},
+            h('span', {}, name(r.id)),
+            h('strong', { class: tone(r.total) }, signed(r.total))))),
+        h('span', { class: 'btn primary block' }, 'Reprendre la partie'));
+    })();
+
+    bar = h('div', { class: 'sticky-action row' },
+      h('button', {
+        type: 'button', class: 'btn',
+        onclick: () => {
+          selected = allPicked() ? new Set() : new Set(history.map((g) => g.id));
+          draw();
+          bar.firstChild.focus();
+        },
+      }),
+      h('button', { type: 'button', class: 'btn danger grow', onclick: () => removeSelected(history) }));
+    lastHistory = history;
+    updateBar();
+
+    fill(root,
+      header('Compteur de Tarot'),
+      currentCard,
+      !sorting && h('a', { class: `btn ${current ? '' : 'primary'} block big`, href: '#/nouvelle' }, '+ Nouvelle partie'),
+      h('div', { class: 'section-head' },
+        h('h2', {}, 'Historique'),
+        history.length > 0 && h('button', {
+          type: 'button', class: 'btn small ghost',
+          onclick: () => {
+            if (sorting) stopSorting(); else sorting = true;
+            draw();
+            root.querySelector('.section-head button')?.focus();
           },
-            h('div', { class: 'grow' },
-              h('div', { class: 'item-title' }, g.playerIds.map(name).join(', ')),
-              h('div', { class: 'muted small' },
-                `${fmtDate(g.createdAt)} · ${g.deals.length} donne${g.deals.length > 1 ? 's' : ''}`)),
-            g.finishedAt
-              ? h('span', { class: 'winner' }, winners.length ? `1er : ${winners.join(', ')}` : 'Terminée')
-              : h('span', { class: 'badge' }, 'Non terminée')));
-      })),
-  );
+        }, sorting ? 'Terminer' : 'Trier')),
+      sorting && h('p', { class: 'hint' }, 'Coche les parties à supprimer.'),
+      history.length === 0
+        ? h('p', { class: 'empty' }, games.length ? 'Aucune autre partie.' : 'Aucune partie pour l\'instant. Lance la première !')
+        : h('ul', { class: 'list' }, history.map((g) => h('li', {}, sorting ? historyCheck(g) : historyLink(g)))),
+      sorting && bar,
+    );
+  }
+
+  draw();
+  return root;
 }
