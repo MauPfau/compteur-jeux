@@ -19,3 +19,5 @@ One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or del
 2026-12-19: (Claude) Stats : « Parties gagnées » affiché « gagnées / terminées » ; les primes comptent les petits au bout menés et poignées montrées par le joueur, et les chelems réussis dans le camp de l'attaque.
 2026-12-19: (Claude) Page Règles : résumé écrit pour l'app (pas de copie du règlement FFT, protégé) + lien vers le PDF officiel, qui demande du réseau.
 2026-12-19: (Claude) Export = téléchargement d'un fichier « compteur-tarot-sauvegarde-AAAA-MM-JJ.json » ; un import raté ne modifie rien.
+2026-12-19: (Claude) Service worker « réseau d'abord » (délai 3 s, puis cache) : en ligne on a toujours la dernière version publiée, sans numéro de version à changer à la main ; hors ligne tout vient du cache.
+2026-12-19: (Claude) Icône : carte blanche avec l'étoile de l'Excuse sur fond vert tapis, générée par scripts/make-icons.mjs (sans dépendance).

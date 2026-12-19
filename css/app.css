@@ -12,7 +12,7 @@
   --felt-strong: #155537;
   --felt-soft: #dcefe3;
   --on-felt: #ffffff;
-  --pos: #18794e;
+  --pos: #146942;
   --neg: #b42318;
   --danger: #b42318;
   --focus: #0b63c5;
@@ -222,7 +222,7 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
 .tabbar a {
   flex: 1; max-width: 128px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  color: var(--muted); text-decoration: none; font-size: 0.72rem; font-weight: 600;
+  color: var(--muted); text-decoration: none; font-size: 0.75rem; font-weight: 600;
 }
 .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tabbar a.active { color: var(--felt-strong); }

@@ -1,0 +1,68 @@
+// Service worker : met toute l'app en cache pour qu'elle marche sans réseau.
+// Stratégie « réseau d'abord » : en ligne, on prend toujours la dernière version publiée
+// (et on rafraîchit le cache) ; hors ligne, on sert la copie en cache.
+// La liste ASSETS est vérifiée par scripts/check.mjs : tout fichier de l'app doit y être.
+const CACHE = 'compteur-tarot-v1';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './css/app.css',
+  './icons/apple-touch-icon.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon.svg',
+  './js/app.js',
+  './js/scoring.js',
+  './js/stats.js',
+  './js/store.js',
+  './js/ui.js',
+  './js/views/backup.js',
+  './js/views/chart.js',
+  './js/views/deal.js',
+  './js/views/game.js',
+  './js/views/home.js',
+  './js/views/newgame.js',
+  './js/views/players.js',
+  './js/views/rules.js',
+  './js/views/stats.js',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+// Au-delà de ce délai sans réponse du réseau (réseau faible), on sert la copie en cache.
+const NETWORK_TIMEOUT_MS = 3000;
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  event.respondWith((async () => {
+    const network = fetch(req).then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((cache) => cache.put(req, copy));
+      }
+      return res;
+    });
+    network.catch(() => {});
+    try {
+      const res = await Promise.race([network, new Promise((r) => setTimeout(r, NETWORK_TIMEOUT_MS, null))]);
+      if (res) return res;
+    } catch {
+      // hors ligne : on passe au cache
+    }
+    const hit = (await caches.match(req, { ignoreSearch: true }))
+      || (req.mode === 'navigate' ? await caches.match('./') : null);
+    return hit || network;
+  })());
+});
