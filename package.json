@@ -1,0 +1,12 @@
+{
+  "name": "compteur-tarot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compteur de points de Tarot (barème FFT), web app installable.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "check": "node scripts/check.mjs",
+    "serve": "node scripts/serve.mjs"
+  }
+}
