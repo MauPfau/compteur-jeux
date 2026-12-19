@@ -320,3 +320,9 @@ details.card summary { cursor: pointer; font-weight: 700; display: flex; justify
 @media (max-width: 420px) {
   .poignee-row { grid-template-columns: 1fr; }
 }
+
+/* Tableau des prises par contrat (stats) */
+.contract-table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.contract-table th, .contract-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+.contract-table th:first-child { text-align: left; }
+.contract-table thead th { color: var(--muted); font-size: 0.85rem; }

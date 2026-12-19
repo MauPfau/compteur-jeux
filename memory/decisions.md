@@ -16,3 +16,4 @@ One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or del
 2026-12-19: (Claude) Ouvrir une partie non terminée depuis l'historique en fait la partie en cours.
 2026-12-19: (Claude) Une partie terminée est en lecture seule : il faut la rouvrir pour corriger une donne.
 2026-12-19: (Claude) Saisie des points : champ numérique (virgule acceptée pour les demi-points) + boutons −/+ par pas de 1.
+2026-12-19: (Claude) Stats : « Parties gagnées » affiché « gagnées / terminées » ; les primes comptent les petits au bout menés et poignées montrées par le joueur, et les chelems réussis dans le camp de l'attaque.

@@ -25,7 +25,7 @@ Une web app installable sur le téléphone Android du propriétaire (icône sur 
 - [x] 4. (UI) Accueil et nouvelle partie : reprendre la partie en cours, nouvelle partie (3/4/5 joueurs choisis dans la liste, ajout rapide d'un joueur, ordre autour de la table), historique des parties (date, joueurs, gagnant), navigation vers Stats / Règles / Sauvegarde.
 - [x] 5. (UI) Écran de partie : tableau des donnes et totaux, formulaire de saisie d'une donne avec aperçu du résultat avant validation, modifier/supprimer une donne (avec confirmation), Terminer la partie → classement final, rouvrir une partie terminée.
 - [x] 6. (UI) Courbe des scores de la partie (SVG dessiné par nous, une couleur par joueur, légende).
-- [ ] 7. (UI) Page Statistiques par joueur.
+- [x] 7. (UI) Page Statistiques par joueur.
 - [ ] 8. (UI) Page Règles (résumé + lien FFT) et page Sauvegarde (Exporter / Importer avec message de résultat).
 - [ ] 9. (UI) App installable et hors ligne : manifeste, icônes, service worker qui met tout en cache ; thème clair/sombre auto finalisé ; contrôle `ui-checker` à taille téléphone.
 - [ ] 10. Publication (système en ligne : GitHub, dépôt `MauPfau/compteur-tarot`) : demander l'OK au propriétaire, puis rendre le dépôt public, pousser la branche `main`, activer GitHub Pages (branche `main`, racine), vérifier que l'adresse répond. Aucune autre action en ligne.
