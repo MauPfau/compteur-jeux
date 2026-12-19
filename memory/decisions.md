@@ -7,3 +7,8 @@ One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or del
 2026-12-19: (Claude) À 5 joueurs, preneur seul (partenaire « seul » ou lui-même) = ×4 ; avec partenaire : preneur ×2, partenaire ×1 (règlement FFT : 2/3 – 1/3).
 2026-12-19: (Claude) Chelem annoncé par l'attaque mais réalisé par la défense : −200 (annonce ratée) et −200 (chelem de la défense) se cumulent. Cas extrême, non tranché par le règlement.
 2026-12-19: (Claude) Lien du règlement officiel : https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf (vérifié le 2026-12-19).
+2026-12-19: (Claude) Petit au bout et poignées se saisissent par joueur (qui l'a mené / qui l'a montrée), pas par camp : le camp se déduit, et les stats « primes » peuvent être comptées par joueur.
+2026-12-19: (Claude) Les scores ne sont pas stockés : ils sont recalculés depuis la saisie de chaque donne, donc modifier une donne met tout à jour.
+2026-12-19: (Claude) Import : un joueur de même nom (sans tenir compte des majuscules) est fusionné avec le joueur local ; une partie déjà présente est gardée telle quelle (jamais remplacée).
+2026-12-19: (Claude) Données illisibles au démarrage : mises de côté sous une autre clé du navigateur, jamais écrasées.
+2026-12-19: (Claude) Un joueur ne peut être supprimé que s'il n'a joué aucune partie ; noms uniques, 30 caractères au plus.

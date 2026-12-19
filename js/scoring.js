@@ -55,12 +55,27 @@ export function validateDeal(deal, playerIds) {
   }
   if (deal.pointsFor && !SIDES.includes(deal.pointsFor)) errors.push('Camp des points inconnu.');
   if (deal.petitAuBout != null && !SIDES.includes(deal.petitAuBout)) errors.push('Petit au bout : camp inconnu.');
+  if (deal.petitAuBoutBy != null && !playerIds.includes(deal.petitAuBoutBy)) {
+    errors.push('Petit au bout : joueur inconnu.');
+  }
   for (const pg of deal.poignees || []) {
-    if (!SIDES.includes(pg.side) || !POIGNEES[pg.size]) errors.push('Poignée mal renseignée.');
+    const whoOk = pg.playerId != null ? playerIds.includes(pg.playerId) : SIDES.includes(pg.side);
+    if (!whoOk || !POIGNEES[pg.size]) errors.push('Poignée mal renseignée.');
   }
   const ch = deal.chelem || {};
   if (ch.result != null && ch.result !== 'none' && !SIDES.includes(ch.result)) errors.push('Chelem : résultat inconnu.');
   return errors;
+}
+
+/**
+ * Camp qui a mené le petit au bout : 'attack', 'defense' ou null.
+ * Accepte petitAuBoutBy (id du joueur) ou petitAuBout (camp).
+ */
+export function petitAuBoutSide(deal, playerIds) {
+  if (deal.petitAuBoutBy != null) {
+    return attackers(deal, playerIds).includes(deal.petitAuBoutBy) ? 'attack' : 'defense';
+  }
+  return deal.petitAuBout ?? null;
 }
 
 /** Points réalisés par l'attaque, quel que soit le camp saisi. */
@@ -86,8 +101,8 @@ export function attackers(deal, playerIds) {
  *   takerId, partnerId (à 5 : id du partenaire, ou null si le preneur joue seul),
  *   contract: 'prise'|'garde'|'garde_sans'|'garde_contre',
  *   bouts: 0..3, points: 0..91 (demi-points permis), pointsFor: 'attack'|'defense',
- *   petitAuBout: null|'attack'|'defense',
- *   poignees: [{ side: 'attack'|'defense', size: 'simple'|'double'|'triple' }],
+ *   petitAuBoutBy: id du joueur qui a mené le petit au dernier pli (ou petitAuBout: 'attack'|'defense'),
+ *   poignees: [{ playerId (ou side: 'attack'|'defense'), size: 'simple'|'double'|'triple' }],
  *   chelem: { announced: boolean, result: 'none'|'attack'|'defense' },
  * }
  * Renvoie le détail et `scores` : points gagnés ou perdus par chaque joueur (somme nulle).
@@ -108,9 +123,10 @@ export function scoreDeal(deal, playerIds) {
   const sign = won ? 1 : -1;
 
   const contractPart = sign * (BASE + Math.abs(diff)) * mult;
+  const pabSide = petitAuBoutSide(deal, playerIds);
   const petitAuBout =
-    deal.petitAuBout === 'attack' ? PETIT_AU_BOUT * mult :
-    deal.petitAuBout === 'defense' ? -PETIT_AU_BOUT * mult : 0;
+    pabSide === 'attack' ? PETIT_AU_BOUT * mult :
+    pabSide === 'defense' ? -PETIT_AU_BOUT * mult : 0;
   const poigneeTotal = (deal.poignees || []).reduce((s, pg) => s + POIGNEES[pg.size].value, 0);
   const poignees = sign * poigneeTotal;
 

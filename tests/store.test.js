@@ -1,0 +1,172 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createStore, memoryStorage, STORAGE_KEY } from '../js/store.js';
+import { computeGame, playerStats, rank } from '../js/stats.js';
+
+let clock = 1000;
+const now = () => ++clock;
+
+function setup(names = ['Alice', 'Bob', 'Chloé', 'David']) {
+  const storage = memoryStorage();
+  const store = createStore(storage, now);
+  const players = names.map((n) => store.addPlayer(n));
+  return { storage, store, players, ids: players.map((p) => p.id) };
+}
+
+const deal = (takerId, over = {}) => ({
+  takerId, contract: 'garde', bouts: 2, points: 52, pointsFor: 'attack',
+  petitAuBoutBy: null, poignees: [], chelem: { announced: false, result: 'none' }, ...over,
+});
+
+test('joueurs : ajout, nom unique, renommage, suppression protégée', () => {
+  const { store, ids } = setup();
+  assert.throws(() => store.addPlayer('  alice '), /déjà/);
+  assert.throws(() => store.addPlayer('   '), /vide/);
+  store.renamePlayer(ids[0], 'Alicia');
+  assert.equal(store.playerName(ids[0]), 'Alicia');
+  assert.deepEqual(store.players().map((p) => p.name), ['Alicia', 'Bob', 'Chloé', 'David']);
+  const eve = store.addPlayer('Ève');
+  store.createGame(ids.slice(0, 3));
+  assert.equal(store.canDeletePlayer(ids[0]), false);
+  assert.throws(() => store.deletePlayer(ids[0]), /déjà joué/);
+  store.deletePlayer(eve.id);
+  assert.equal(store.player(eve.id), undefined);
+});
+
+test('parties : création, donnes, modification, suppression, fin et réouverture', () => {
+  const { store, ids } = setup();
+  assert.throws(() => store.createGame(ids.slice(0, 2)), /3, 4 ou 5/);
+  assert.throws(() => store.createGame([ids[0], ids[0], ids[1]]), /deux fois/);
+  const g = store.createGame(ids);
+  assert.equal(store.currentGame().id, g.id);
+
+  const d1 = store.addDeal(g.id, deal(ids[0]));
+  store.addDeal(g.id, deal(ids[1], { contract: 'prise', points: 40 }));
+  assert.throws(() => store.addDeal(g.id, deal(ids[0], { points: 95 })), /0 à 91/);
+
+  let r = computeGame(store.game(g.id));
+  assert.equal(r.deals.length, 2);
+  assert.deepEqual(r.totals, { [ids[0]]: 216 + 26, [ids[1]]: -72 - 78, [ids[2]]: -72 + 26, [ids[3]]: -72 + 26 });
+  assert.equal(r.cumulative.length, 3);
+
+  store.updateDeal(g.id, d1.id, deal(ids[0], { contract: 'prise' }));
+  r = computeGame(store.game(g.id));
+  assert.equal(r.deals[0].result.perDefender, 36);
+
+  store.deleteDeal(g.id, d1.id);
+  assert.equal(store.game(g.id).deals.length, 1);
+
+  store.finishGame(g.id);
+  assert.equal(store.currentGame(), null);
+  assert.ok(store.game(g.id).finishedAt);
+  store.reopenGame(g.id);
+  assert.equal(store.currentGame().id, g.id);
+});
+
+test('les données survivent à un rechargement', () => {
+  const { storage, store, ids } = setup();
+  const g = store.createGame(ids);
+  store.addDeal(g.id, deal(ids[2]));
+  const again = createStore(storage, now);
+  assert.equal(again.players().length, 4);
+  assert.equal(again.currentGame().deals.length, 1);
+});
+
+test('des données illisibles sont mises de côté, pas écrasées', () => {
+  const storage = memoryStorage({ [STORAGE_KEY]: '{pas du json' });
+  const store = createStore(storage, now);
+  assert.equal(store.players().length, 0);
+  store.addPlayer('Zoé');
+  const kept = storage.keys().find((k) => k.startsWith(`${STORAGE_KEY}-illisible-`));
+  assert.ok(kept);
+  assert.equal(storage.getItem(kept), '{pas du json');
+});
+
+test('export puis import dans un téléphone vide : tout revient', () => {
+  const { store, ids } = setup();
+  const g = store.createGame(ids);
+  store.addDeal(g.id, deal(ids[0], { petitAuBoutBy: ids[0], poignees: [{ playerId: ids[1], size: 'simple' }] }));
+  const file = store.exportData();
+
+  const other = createStore(memoryStorage(), now);
+  const res = other.importData(file);
+  assert.deepEqual(res, { playersAdded: 4, gamesAdded: 1, gamesSkipped: 0 });
+  assert.deepEqual(computeGame(other.game(g.id)).totals, computeGame(store.game(g.id)).totals);
+});
+
+test('import par fusion : rien n\'est effacé ni dupliqué', () => {
+  const { store, ids } = setup();
+  const g = store.createGame(ids);
+  store.addDeal(g.id, deal(ids[0]));
+  const file = store.exportData();
+
+  // Autre téléphone : « Bob » existe déjà avec un autre identifiant, et une partie locale.
+  const other = createStore(memoryStorage(), now);
+  const bob = other.addPlayer('bob');
+  const x = other.addPlayer('Xavier');
+  const y = other.addPlayer('Yann');
+  const local = other.createGame([bob.id, x.id, y.id]);
+  other.addDeal(local.id, deal(x.id));
+
+  const res = other.importData(file);
+  assert.equal(res.playersAdded, 3);
+  assert.equal(other.players().length, 6);
+  const imported = other.game(g.id);
+  assert.ok(imported.playerIds.includes(bob.id), 'Bob importé fusionné avec le Bob local');
+  assert.equal(other.game(local.id).deals.length, 1, 'la partie locale est intacte');
+
+  // Réimporter le même fichier ne change rien.
+  const again = other.importData(file);
+  assert.deepEqual(again, { playersAdded: 0, gamesAdded: 0, gamesSkipped: 1 });
+});
+
+test('import : refuse un fichier qui n\'est pas une sauvegarde, sans rien toucher', () => {
+  const { store } = setup();
+  const before = store.exportData();
+  assert.throws(() => store.importData('bonjour'), /illisible/);
+  assert.throws(() => store.importData('{"foo":1}'), /refusée/);
+  assert.throws(() => store.importData(JSON.stringify({ version: 1, players: [], games: [{ id: 'g', playerIds: ['zz', 'yy', 'xx'], deals: [] }] })), /joueur inconnu/);
+  assert.equal(JSON.parse(store.exportData()).players.length, JSON.parse(before).players.length);
+});
+
+test('classement avec ex æquo', () => {
+  assert.deepEqual(rank(['a', 'b', 'c'], { a: 10, b: 30, c: 10 }), [
+    { id: 'b', total: 30, rank: 1 }, { id: 'a', total: 10, rank: 2 }, { id: 'c', total: 10, rank: 2 },
+  ]);
+});
+
+test('statistiques par joueur', () => {
+  const { store, ids } = setup(['A', 'B', 'C', 'D', 'E']);
+  const g1 = store.createGame(ids.slice(0, 4));
+  store.addDeal(g1.id, deal(ids[0], { petitAuBoutBy: ids[0], poignees: [{ playerId: ids[0], size: 'double' }] })); // garde gagnée
+  store.addDeal(g1.id, deal(ids[0], { contract: 'prise', points: 30 })); // prise chutée
+  store.addDeal(g1.id, deal(ids[1], { contract: 'garde_sans', bouts: 3, points: 91, chelem: { announced: false, result: 'attack' } }));
+  store.finishGame(g1.id);
+  const g2 = store.createGame([ids[0], ids[1], ids[2], ids[3], ids[4]]);
+  store.addDeal(g2.id, deal(ids[4], { partnerId: ids[2] }));
+
+  const st = Object.fromEntries(playerStats(store.getState()).map((s) => [s.name, s]));
+  assert.equal(st.A.gamesPlayed, 2);
+  assert.equal(st.A.gamesFinished, 1);
+  assert.equal(st.A.takes, 2);
+  assert.equal(st.A.takesWon, 1);
+  assert.equal(st.A.takePct, 50);
+  assert.deepEqual(st.A.byContract.garde, { count: 1, won: 1 });
+  assert.deepEqual(st.A.byContract.prise, { count: 1, won: 0 });
+  assert.equal(st.A.petitsAuBout, 1);
+  assert.equal(st.A.poignees, 1);
+  assert.equal(st.B.chelems, 1);
+  assert.equal(st.B.gamesWon, 1, 'B a gagné la partie terminée');
+  assert.equal(st.A.gamesWon, 0);
+  assert.equal(st.E.gamesPlayed, 1);
+  assert.equal(st.E.gamesFinished, 0);
+  assert.equal(st.E.takePct, 100);
+  assert.equal(st.C.chelems, 0);
+
+  const g1r = computeGame(store.game(g1.id));
+  assert.equal(st.B.bestGame >= g1r.totals[ids[1]], true);
+  assert.equal(st.B.bestDeal, g1r.deals[2].result.scores[ids[1]]);
+  const all = playerStats(store.getState());
+  const sumTotal = all.reduce((s, p) => s + p.totalScore, 0);
+  assert.equal(sumTotal, 0, 'tous les scores cumulés s\'équilibrent');
+});

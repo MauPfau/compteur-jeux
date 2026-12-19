@@ -154,3 +154,16 @@ test('totaux d\'une partie', () => {
   const t = totals(P3, [{ a: 10, b: -5, c: -5 }, { a: -20, b: 40, c: -20 }]);
   assert.deepEqual(t, { a: -10, b: 35, c: -25 });
 });
+
+test('petit au bout et poignées saisis par joueur', () => {
+  const r = scoreDeal(deal({
+    contract: 'prise', points: 41, petitAuBoutBy: 'c', partnerId: 'c',
+    poignees: [{ playerId: 'd', size: 'simple' }],
+  }), P5);
+  assert.equal(r.petitAuBout, 10, 'le partenaire est en attaque');
+  assert.equal(r.poignees, 20);
+  const d = scoreDeal(deal({ contract: 'garde', points: 41, petitAuBoutBy: 'b' }), P4);
+  assert.equal(d.petitAuBout, -20);
+  assert.ok(validateDeal(deal({ petitAuBoutBy: 'z' }), P4).length);
+  assert.ok(validateDeal(deal({ poignees: [{ playerId: 'z', size: 'simple' }] }), P4).length);
+});
