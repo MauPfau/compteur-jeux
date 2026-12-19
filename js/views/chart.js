@@ -1,6 +1,66 @@
-// Courbe de l'évolution des scores (étape suivante du plan).
-import { h } from '../ui.js';
+// Courbe de l'évolution des scores cumulés de chaque joueur, en SVG dessiné à la main.
+import { h, signed, tone, PLAYER_COLORS } from '../ui.js';
 
-export function scoreChart() {
-  return h('p', { class: 'empty' }, 'La courbe arrive bientôt.');
+/** Pas « rond » pour les graduations (1, 2, 5 × 10^n). */
+export function niceStep(range, target = 5) {
+  const raw = Math.max(range, 1) / target;
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const m = raw / pow;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * pow;
+}
+
+/**
+ * @param {{id:string,name:string}[]} players
+ * @param {object[]} cumulative totaux après chaque donne (cumulative[0] = départ à 0)
+ */
+export function scoreChart(players, cumulative) {
+  const nDeals = cumulative.length - 1;
+  if (nDeals < 1) return h('p', { class: 'empty' }, 'La courbe apparaît après la première donne.');
+
+  const W = 360;
+  const H = 220;
+  const pad = { l: 44, r: 12, t: 12, b: 26 };
+  const values = cumulative.flatMap((c) => players.map((p) => c[p.id]));
+  let min = Math.min(0, ...values);
+  let max = Math.max(0, ...values);
+  const step = niceStep(max - min);
+  min = Math.floor(min / step) * step;
+  max = Math.ceil(max / step) * step;
+  if (max === min) max = min + step;
+
+  const x = (i) => pad.l + (i / nDeals) * (W - pad.l - pad.r);
+  const y = (v) => pad.t + ((max - v) / (max - min)) * (H - pad.t - pad.b);
+
+  const yTicks = [];
+  for (let v = min; v <= max + 1e-9; v += step) yTicks.push(v);
+  const xEvery = Math.max(1, Math.ceil(nDeals / 8));
+  const xTicks = [];
+  for (let i = 0; i <= nDeals; i += xEvery) xTicks.push(i);
+  if (xTicks[xTicks.length - 1] !== nDeals) xTicks.push(nDeals);
+
+  const final = cumulative[nDeals];
+  const summary = players.map((p) => `${p.name} ${signed(final[p.id])}`).join(', ');
+
+  const svg = h('svg', {
+    class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img',
+    'aria-label': `Évolution des scores sur ${nDeals} donne${nDeals > 1 ? 's' : ''}. Scores actuels : ${summary}.`,
+  },
+  yTicks.map((v) => h('g', {},
+    h('line', { class: v === 0 ? 'zero-line' : 'grid', x1: pad.l, x2: W - pad.r, y1: y(v), y2: y(v) }),
+    h('text', { class: 'axis-label', x: pad.l - 6, y: y(v) + 4, 'text-anchor': 'end' }, signed(v)))),
+  xTicks.map((i) => h('text', { class: 'axis-label', x: x(i), y: H - 8, 'text-anchor': 'middle' }, String(i))),
+  players.map((p, k) => {
+    const color = PLAYER_COLORS[k % PLAYER_COLORS.length];
+    const pts = cumulative.map((c, i) => `${x(i).toFixed(1)},${y(c[p.id]).toFixed(1)}`).join(' ');
+    return h('g', {},
+      h('polyline', { class: 'series', points: pts, stroke: color }),
+      h('circle', { cx: x(nDeals), cy: y(final[p.id]), r: 4, fill: color }));
+  }));
+
+  return h('div', {},
+    svg,
+    h('p', { class: 'hint', style: 'text-align:center;margin:0' }, 'Numéro de la donne'),
+    h('ul', { class: 'legend' }, players.map((p, k) => h('li', {},
+      h('span', { class: 'swatch', style: `background:${PLAYER_COLORS[k % PLAYER_COLORS.length]}` }),
+      p.name, ' ', h('strong', { class: tone(final[p.id]) }, signed(final[p.id]))))));
 }
