@@ -17,3 +17,5 @@ One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or del
 2026-12-19: (Claude) Une partie terminée est en lecture seule : il faut la rouvrir pour corriger une donne.
 2026-12-19: (Claude) Saisie des points : champ numérique (virgule acceptée pour les demi-points) + boutons −/+ par pas de 1.
 2026-12-19: (Claude) Stats : « Parties gagnées » affiché « gagnées / terminées » ; les primes comptent les petits au bout menés et poignées montrées par le joueur, et les chelems réussis dans le camp de l'attaque.
+2026-12-19: (Claude) Page Règles : résumé écrit pour l'app (pas de copie du règlement FFT, protégé) + lien vers le PDF officiel, qui demande du réseau.
+2026-12-19: (Claude) Export = téléchargement d'un fichier « compteur-tarot-sauvegarde-AAAA-MM-JJ.json » ; un import raté ne modifie rien.
