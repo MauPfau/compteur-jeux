@@ -1,3 +1,7 @@
 # Lessons
 
 Traps met in this project: `YYYY-MM-DD: what went wrong. What to do instead.` Delete what is no longer true.
+
+2026-12-19: Les données sont dans localStorage, partagé par toutes les pages ouvertes de l'app (onglet + app installée). Ne jamais écrire dans le stockage pendant un simple affichage, et relire le stockage avant chaque modification (store.sync).
+2026-12-19: Le service worker met en cache la liste ASSETS de sw.js. Tout nouveau fichier css/, js/ ou icons/ doit y être ajouté : `node scripts/check.mjs` (dans verify) le signale sinon.
+2026-12-19: Pour tester l'app dans le navigateur intégré, un simple changement de hash ne recharge pas le JavaScript : faire location.reload() après une modification de code.

@@ -2,26 +2,28 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
-2026-12-19: (Claude) Le contrat ×1 s'affiche « Prise » (nom du règlement FFT, qui dit « prise ou petite »). Le plan disait « Petite ».
-2026-12-19: (Claude) Demi-points : le demi-point va au camp gagnant (règlement FFT) ; 40,5 pour 41 = chute de 1, 41,5 pour 41 = gagné de 1.
-2026-12-19: (Claude) À 5 joueurs, preneur seul (partenaire « seul » ou lui-même) = ×4 ; avec partenaire : preneur ×2, partenaire ×1 (règlement FFT : 2/3 – 1/3).
-2026-12-19: (Claude) Chelem annoncé par l'attaque mais réalisé par la défense : −200 (annonce ratée) et −200 (chelem de la défense) se cumulent. Cas extrême, non tranché par le règlement.
-2026-12-19: (Claude) Lien du règlement officiel : https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf (vérifié le 2026-12-19).
-2026-12-19: (Claude) Petit au bout et poignées se saisissent par joueur (qui l'a mené / qui l'a montrée), pas par camp : le camp se déduit, et les stats « primes » peuvent être comptées par joueur.
-2026-12-19: (Claude) Les scores ne sont pas stockés : ils sont recalculés depuis la saisie de chaque donne, donc modifier une donne met tout à jour.
-2026-12-19: (Claude) Import : un joueur de même nom (sans tenir compte des majuscules) est fusionné avec le joueur local ; une partie déjà présente est gardée telle quelle (jamais remplacée).
-2026-12-19: (Claude) Données illisibles au démarrage : mises de côté sous une autre clé du navigateur, jamais écrasées.
-2026-12-19: (Claude) Un joueur ne peut être supprimé que s'il n'a joué aucune partie ; noms uniques, 30 caractères au plus.
-2026-12-19: (Claude) Navigation par une barre en bas (Parties, Joueurs, Stats, Règles, Sauvegarde) ; une page Joueurs permet d'ajouter, renommer et supprimer les joueurs.
-2026-12-19: (Claude) Ouvrir une partie non terminée depuis l'historique en fait la partie en cours.
-2026-12-19: (Claude) Une partie terminée est en lecture seule : il faut la rouvrir pour corriger une donne.
-2026-12-19: (Claude) Saisie des points : champ numérique (virgule acceptée pour les demi-points) + boutons −/+ par pas de 1.
-2026-12-19: (Claude) Stats : « Parties gagnées » affiché « gagnées / terminées » ; les primes comptent les petits au bout menés et poignées montrées par le joueur, et les chelems réussis dans le camp de l'attaque.
-2026-12-19: (Claude) Page Règles : résumé écrit pour l'app (pas de copie du règlement FFT, protégé) + lien vers le PDF officiel, qui demande du réseau.
-2026-12-19: (Claude) Export = téléchargement d'un fichier « compteur-tarot-sauvegarde-AAAA-MM-JJ.json » ; un import raté ne modifie rien.
-2026-12-19: (Claude) Service worker « réseau d'abord » (délai 3 s, puis cache) : en ligne on a toujours la dernière version publiée, sans numéro de version à changer à la main ; hors ligne tout vient du cache.
-2026-12-19: (Claude) Icône : carte blanche avec l'étoile de l'Excuse sur fond vert tapis, générée par scripts/make-icons.mjs (sans dépendance).
-2026-12-19: (Claude) Avant chaque modification, l'app relit le stockage (et se met à jour quand une autre page l'a changé) : deux pages ouvertes (app installée + onglet Chrome) ne s'écrasent plus.
-2026-12-19: (Claude) Petit au bout incohérent avec les bouts = saisie refusée ; chelem peu vraisemblable = simple avertissement (en Garde contre, le chien compte pour la défense).
-2026-12-19: (Claude) Une partie sans aucune donne peut être supprimée (partie créée par erreur) ; une partie avec des donnes, jamais.
 2026-12-19: (Claude) Afficher une page n'écrit jamais dans le stockage : une partie devient « en cours » par une action (création, reprise depuis l'historique, saisie d'une donne, réouverture). Évite une boucle de mises à jour entre deux pages ouvertes.
+2026-12-19: (Claude) Une partie sans aucune donne peut être supprimée (partie créée par erreur) ; une partie avec des donnes, jamais.
+2026-12-19: (Claude) Petit au bout incohérent avec les bouts = saisie refusée ; chelem peu vraisemblable = simple avertissement (en Garde contre, le chien compte pour la défense).
+2026-12-19: (Claude) Avant chaque modification, l'app relit le stockage (et se met à jour quand une autre page l'a changé) : deux pages ouvertes (app installée + onglet Chrome) ne s'écrasent plus.
+2026-12-19: (Claude) Icône : carte blanche avec l'étoile de l'Excuse sur fond vert tapis, générée par scripts/make-icons.mjs (sans dépendance).
+2026-12-19: (Claude) Service worker « réseau d'abord » (délai 3 s, puis cache) : en ligne on a toujours la dernière version publiée, sans numéro de version à changer à la main ; hors ligne tout vient du cache.
+2026-12-19: (Claude) Export = téléchargement d'un fichier « compteur-tarot-sauvegarde-AAAA-MM-JJ.json » ; un import raté ne modifie rien.
+2026-12-19: (Claude) Page Règles : résumé écrit pour l'app (pas de copie du règlement FFT, protégé) + lien vers le PDF officiel, qui demande du réseau.
+2026-12-19: (Claude) Stats : « Parties gagnées » affiché « gagnées / terminées » ; les primes comptent les petits au bout menés et poignées montrées par le joueur, et les chelems réussis dans le camp de l'attaque.
+2026-12-19: (Claude) Saisie des points : champ numérique (virgule acceptée pour les demi-points) + boutons −/+ par pas de 1.
+2026-12-19: (Claude) Une partie terminée est en lecture seule : il faut la rouvrir pour corriger une donne.
+2026-12-19: (Claude) Ouvrir une partie non terminée depuis l'historique en fait la partie en cours.
+2026-12-19: (Claude) Navigation par une barre en bas (Parties, Joueurs, Stats, Règles, Sauvegarde) ; une page Joueurs permet d'ajouter, renommer et supprimer les joueurs.
+2026-12-19: (Claude) Un joueur ne peut être supprimé que s'il n'a joué aucune partie ; noms uniques, 30 caractères au plus.
+2026-12-19: (Claude) Données illisibles au démarrage : mises de côté sous une autre clé du navigateur, jamais écrasées.
+2026-12-19: (Claude) Import : un joueur de même nom (sans tenir compte des majuscules) est fusionné avec le joueur local ; une partie déjà présente est gardée telle quelle (jamais remplacée).
+2026-12-19: (Claude) Les scores ne sont pas stockés : ils sont recalculés depuis la saisie de chaque donne, donc modifier une donne met tout à jour.
+2026-12-19: (Claude) Petit au bout et poignées se saisissent par joueur (qui l'a mené / qui l'a montrée), pas par camp : le camp se déduit, et les stats « primes » peuvent être comptées par joueur.
+2026-12-19: (Claude) Lien du règlement officiel : https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf (vérifié le 2026-12-19).
+2026-12-19: (Claude) Chelem annoncé par l'attaque mais réalisé par la défense : −200 (annonce ratée) et −200 (chelem de la défense) se cumulent. Cas extrême, non tranché par le règlement.
+2026-12-19: (Claude) À 5 joueurs, preneur seul (partenaire « seul » ou lui-même) = ×4 ; avec partenaire : preneur ×2, partenaire ×1 (règlement FFT : 2/3 – 1/3).
+2026-12-19: (Claude) Demi-points : le demi-point va au camp gagnant (règlement FFT) ; 40,5 pour 41 = chute de 1, 41,5 pour 41 = gagné de 1.
+2026-12-19: (Claude) Le contrat ×1 s'affiche « Prise » (nom du règlement FFT, qui dit « prise ou petite »). Le plan disait « Petite ».
+2026-12-19: Publication sur GitHub Pages (dépôt MauPfau/compteur-tarot rendu public), avec accord du propriétaire au moment de publier.
+2026-12-19: Barème FFT complet à 3, 4 et 5 joueurs (appel au Roi), saisie par points + bouts, historique, stats, courbe, page de règles (résumé + lien), sauvegarde par fichier, thème clair/sombre auto. Voir le plan docs/plans/2026-12-19-compteur-tarot.md.
