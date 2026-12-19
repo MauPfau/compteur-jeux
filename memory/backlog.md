@@ -2,5 +2,6 @@
 
 Ideas and tasks not yet planned. Remove an item when it is done or dropped.
 
-- Après publication : installer l'app sur le téléphone Android (Chrome → « Installer l'application ») et tester une vraie soirée, y compris en mode avion.
+- Tester une vraie soirée sur le téléphone, y compris en mode avion (app installée via Brave le 2026-12-19).
+- Idée proposée, non demandée : un bouton « Installer l'application » dans l'app, visible tant qu'elle n'est pas installée.
 - Idées écartées pour l'instant par le propriétaire (2026-12-19) : indicateur du donneur, partage du résultat.

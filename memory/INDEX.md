@@ -7,6 +7,7 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - backlog.md: ideas and tasks not yet planned
 
 ## Current state
+- 2026-12-19 : app en ligne et installée sur le téléphone du propriétaire (Brave). Session arrêtée là.
 - Web app statique (HTML/CSS/JS sans dépendance) : compteur de Tarot FFT à 3, 4 et 5 joueurs, historique, stats, courbe, règles, sauvegarde par fichier, installable et hors ligne (manifest + sw.js).
 - Plan : docs/plans/2026-12-19-compteur-tarot.md, terminé. En ligne sur https://maupfau.github.io/compteur-tarot/ (GitHub Pages, branche main, dépôt public). Branche locale master → poussée sur main : `git push origin master:main` (toujours demander).
 - Tester : `npm test`, `node scripts/check.mjs` ; serveur local : `node scripts/serve.mjs 8080`.
