@@ -228,6 +228,7 @@ table.scores thead th {
 }
 table.scores tbody tr { border-top: 1px solid var(--line); cursor: pointer; }
 table.scores tbody tr:active { background: var(--surface-2); }
+table.scores tbody tr.locked { cursor: default; }
 table.scores tfoot td { border-top: 2px solid var(--text); font-weight: 700; font-size: 1.05rem; }
 .deal-num { color: var(--muted); font-size: 0.82rem; }
 .deal-num .contract { display: block; color: var(--text); font-weight: 600; }
@@ -277,7 +278,7 @@ td.taker { background: var(--felt-soft); border-radius: 6px; }
 .stat { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
 .stat .v { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .stat .k { font-size: 0.78rem; color: var(--muted); }
-details.card summary { cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; min-height: 32px; align-items: center; }
+details.card summary { cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; min-height: 44px; align-items: center; }
 
 /* Règles */
 .prose h2 { color: var(--text); }
@@ -312,4 +313,10 @@ details.card summary { cursor: pointer; font-weight: 700; display: flex; justify
 @media (min-width: 700px) {
   .page { padding: 0 24px 32px; }
   .topbar { margin: 0 -24px 16px; }
+}
+
+/* Poignées : nom puis choix, sur deux lignes si l'écran est étroit */
+.poignee-row { display: grid; grid-template-columns: minmax(0, 7em) 1fr; gap: 4px 8px; align-items: center; margin: 8px 0; }
+@media (max-width: 420px) {
+  .poignee-row { grid-template-columns: 1fr; }
 }

@@ -14,3 +14,5 @@ One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or del
 2026-12-19: (Claude) Un joueur ne peut être supprimé que s'il n'a joué aucune partie ; noms uniques, 30 caractères au plus.
 2026-12-19: (Claude) Navigation par une barre en bas (Parties, Joueurs, Stats, Règles, Sauvegarde) ; une page Joueurs permet d'ajouter, renommer et supprimer les joueurs.
 2026-12-19: (Claude) Ouvrir une partie non terminée depuis l'historique en fait la partie en cours.
+2026-12-19: (Claude) Une partie terminée est en lecture seule : il faut la rouvrir pour corriger une donne.
+2026-12-19: (Claude) Saisie des points : champ numérique (virgule acceptée pour les demi-points) + boutons −/+ par pas de 1.
