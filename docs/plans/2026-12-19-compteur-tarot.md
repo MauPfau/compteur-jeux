@@ -28,7 +28,7 @@ Une web app installable sur le téléphone Android du propriétaire (icône sur 
 - [x] 7. (UI) Page Statistiques par joueur.
 - [x] 8. (UI) Page Règles (résumé + lien FFT) et page Sauvegarde (Exporter / Importer avec message de résultat).
 - [x] 9. (UI) App installable et hors ligne : manifeste, icônes, service worker qui met tout en cache ; thème clair/sombre auto finalisé ; contrôle `ui-checker` à taille téléphone.
-- [ ] 10. Publication (système en ligne : GitHub, dépôt `MauPfau/compteur-tarot`) : demander l'OK au propriétaire, puis rendre le dépôt public, pousser la branche `main`, activer GitHub Pages (branche `main`, racine), vérifier que l'adresse répond. Aucune autre action en ligne.
+- [x] 10. Publication (système en ligne : GitHub, dépôt `MauPfau/compteur-tarot`) : demander l'OK au propriétaire, puis rendre le dépôt public, pousser la branche `main`, activer GitHub Pages (branche `main`, racine), vérifier que l'adresse répond. Aucune autre action en ligne.
 
 ## Decisions
 - (owner) 3, 4 et 5 joueurs ; à 5, appel au Roi.
