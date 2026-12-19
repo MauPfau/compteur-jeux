@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreDeal, validateDeal, roundDiff, totals, THRESHOLDS, attackers } from '../js/scoring.js';
+import { scoreDeal, validateDeal, dealWarnings, roundDiff, totals, THRESHOLDS, attackers } from '../js/scoring.js';
 
 const P3 = ['a', 'b', 'c'];
 const P4 = ['a', 'b', 'c', 'd'];
@@ -166,4 +166,17 @@ test('petit au bout et poignées saisis par joueur', () => {
   assert.equal(d.petitAuBout, -20);
   assert.ok(validateDeal(deal({ petitAuBoutBy: 'z' }), P4).length);
   assert.ok(validateDeal(deal({ poignees: [{ playerId: 'z', size: 'simple' }] }), P4).length);
+});
+
+test('petit au bout incohérent avec le nombre de bouts : refusé', () => {
+  assert.ok(validateDeal(deal({ bouts: 0, petitAuBoutBy: 'a' }), P4).length, 'attaque sans bout');
+  assert.ok(validateDeal(deal({ bouts: 3, petitAuBoutBy: 'b' }), P4).length, 'défense avec 3 bouts à l\'attaque');
+  assert.equal(validateDeal(deal({ bouts: 1, petitAuBoutBy: 'a' }), P4).length, 0);
+});
+
+test('avertissement sur un chelem peu vraisemblable', () => {
+  assert.equal(dealWarnings(deal({ points: 60, chelem: { announced: false, result: 'attack' } })).length, 1);
+  assert.equal(dealWarnings(deal({ points: 87, chelem: { announced: true, result: 'attack' } })).length, 0);
+  assert.equal(dealWarnings(deal({ contract: 'garde_contre', points: 70, chelem: { announced: false, result: 'attack' } })).length, 0);
+  assert.equal(dealWarnings(deal({ points: 30, chelem: { announced: false, result: 'defense' } })).length, 1);
 });

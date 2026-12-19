@@ -35,6 +35,9 @@ function cleanDeal(input) {
   return d;
 }
 
+/** Identifiant utilisable dans les adresses de l'app (#/partie/<id>). */
+const isId = (id) => typeof id === 'string' && /^[\w-]{1,64}$/.test(id);
+
 /** Vérifie qu'un objet a la forme des données de l'app. Renvoie un message ou null. */
 export function checkShape(data) {
   if (!data || typeof data !== 'object') return 'Ce fichier ne contient pas de données.';
@@ -42,12 +45,14 @@ export function checkShape(data) {
   if (data.version > DATA_VERSION) return 'Ce fichier vient d\'une version plus récente de l\'app.';
   if (!Array.isArray(data.players) || !Array.isArray(data.games)) return 'Joueurs ou parties absents.';
   for (const p of data.players) {
-    if (!p || typeof p.id !== 'string' || typeof p.name !== 'string') return 'Joueur mal formé.';
+    if (!p || !isId(p.id) || typeof p.name !== 'string' || !p.name.trim()) return 'Joueur mal formé.';
   }
   for (const g of data.games) {
-    if (!g || typeof g.id !== 'string' || !Array.isArray(g.playerIds) || !Array.isArray(g.deals)) {
+    if (!g || !isId(g.id) || !Array.isArray(g.playerIds) || !Array.isArray(g.deals)) {
       return 'Partie mal formée.';
     }
+    if (g.playerIds.length < 3 || g.playerIds.length > 5) return 'Partie avec un nombre de joueurs impossible.';
+    if (g.deals.some((d) => !d || (d.id != null && !isId(d.id)))) return 'Donne mal formée.';
   }
   return null;
 }
@@ -58,11 +63,13 @@ export function checkShape(data) {
  * @param {() => number} now horloge (injectable pour les tests)
  */
 export function createStore(storage = globalThis.localStorage, now = () => Date.now()) {
+  let lastRaw = null;
   let state = load();
   const listeners = new Set();
 
   function load() {
     const raw = storage.getItem(STORAGE_KEY);
+    lastRaw = raw;
     if (!raw) return emptyState();
     try {
       const data = JSON.parse(raw);
@@ -76,8 +83,21 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
   }
 
   function save() {
-    storage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const raw = JSON.stringify(state);
+    storage.setItem(STORAGE_KEY, raw);
+    lastRaw = raw;
     for (const fn of listeners) fn(state);
+  }
+
+  /**
+   * Relit le stockage si une autre page de l'app (autre onglet, app installée) l'a modifié.
+   * Appelé avant chaque modification, pour ne jamais écraser les données d'une autre page.
+   * Renvoie true si l'état a changé.
+   */
+  function sync() {
+    if (storage.getItem(STORAGE_KEY) === lastRaw) return false;
+    state = load();
+    return true;
   }
 
   function findPlayer(id) {
@@ -100,8 +120,9 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
     return n;
   }
 
-  return {
+  const api = {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    sync,
     getState: () => state,
 
     // Joueurs
@@ -183,6 +204,15 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
       save();
     },
 
+    /** Supprime une partie seulement si elle n'a aucune donne (partie créée par erreur). */
+    deleteGame(gameId) {
+      const g = findGame(gameId);
+      if (g.deals.length) throw new Error('Cette partie contient des donnes : elle ne peut pas être supprimée.');
+      state.games = state.games.filter((x) => x.id !== gameId);
+      if (state.currentGameId === gameId) state.currentGameId = null;
+      save();
+    },
+
     finishGame(gameId) {
       const g = findGame(gameId);
       g.finishedAt = now();
@@ -250,6 +280,9 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
         if (playerIds.some((id) => !next.players.some((p) => p.id === id))) {
           throw new Error('Sauvegarde refusée : une partie cite un joueur inconnu.');
         }
+        if (new Set(playerIds).size !== playerIds.length) {
+          throw new Error('Sauvegarde refusée : une partie contient deux fois le même joueur.');
+        }
         const deals = g.deals.map((d) => {
           const deal = cleanDeal({
             ...d,
@@ -273,6 +306,14 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
       return { playersAdded, gamesAdded, gamesSkipped };
     },
   };
+
+  // Toute modification repart des données à jour du stockage.
+  for (const name of ['addPlayer', 'renamePlayer', 'deletePlayer', 'createGame', 'addDeal', 'updateDeal',
+    'deleteDeal', 'deleteGame', 'finishGame', 'reopenGame', 'setCurrentGame', 'importData']) {
+    const fn = api[name];
+    api[name] = (...args) => { sync(); return fn(...args); };
+  }
+  return api;
 }
 
 /** Stockage en mémoire, pour les tests ou si le navigateur refuse localStorage. */

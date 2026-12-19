@@ -21,3 +21,6 @@ One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or del
 2026-12-19: (Claude) Export = téléchargement d'un fichier « compteur-tarot-sauvegarde-AAAA-MM-JJ.json » ; un import raté ne modifie rien.
 2026-12-19: (Claude) Service worker « réseau d'abord » (délai 3 s, puis cache) : en ligne on a toujours la dernière version publiée, sans numéro de version à changer à la main ; hors ligne tout vient du cache.
 2026-12-19: (Claude) Icône : carte blanche avec l'étoile de l'Excuse sur fond vert tapis, générée par scripts/make-icons.mjs (sans dépendance).
+2026-12-19: (Claude) Avant chaque modification, l'app relit le stockage (et se met à jour quand une autre page l'a changé) : deux pages ouvertes (app installée + onglet Chrome) ne s'écrasent plus.
+2026-12-19: (Claude) Petit au bout incohérent avec les bouts = saisie refusée ; chelem peu vraisemblable = simple avertissement (en Garde contre, le chien compte pour la défense).
+2026-12-19: (Claude) Une partie sans aucune donne peut être supprimée (partie créée par erreur) ; une partie avec des donnes, jamais.

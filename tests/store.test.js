@@ -170,3 +170,45 @@ test('statistiques par joueur', () => {
   const sumTotal = all.reduce((s, p) => s + p.totalScore, 0);
   assert.equal(sumTotal, 0, 'tous les scores cumulés s\'équilibrent');
 });
+
+test('deux pages ouvertes : la seconde n\'efface pas ce que la première a enregistré', () => {
+  const storage = memoryStorage();
+  const pageA = createStore(storage, now);
+  const pageB = createStore(storage, now); // ouverte en même temps, état vide
+  const ids = ['A', 'B', 'C'].map((n) => pageA.addPlayer(n).id);
+  const g = pageA.createGame(ids);
+  pageA.addDeal(g.id, deal(ids[0]));
+  pageB.addPlayer('D'); // la page B enregistre à son tour
+  const fresh = createStore(storage, now);
+  assert.equal(fresh.players().length, 4);
+  assert.equal(fresh.game(g.id).deals.length, 1);
+  assert.equal(pageB.sync(), false, 'B est déjà à jour après sa modification');
+  pageA.addPlayer('E');
+  assert.equal(pageB.sync(), true);
+  assert.equal(pageB.players().length, 5);
+});
+
+test('supprimer une partie : seulement si elle n\'a aucune donne', () => {
+  const { store, ids } = setup();
+  const g = store.createGame(ids);
+  store.addDeal(g.id, deal(ids[0]));
+  assert.throws(() => store.deleteGame(g.id), /contient des donnes/);
+  const empty = store.createGame(ids.slice(0, 3));
+  store.deleteGame(empty.id);
+  assert.equal(store.game(empty.id), null);
+  assert.equal(store.currentGame(), null);
+});
+
+test('import : refuse joueur en double, mauvais nombre de joueurs, identifiants ou noms invalides', () => {
+  const { store } = setup();
+  const p = (id, name) => ({ id, name });
+  const file = (players, games) => JSON.stringify({ version: 1, players, games });
+  const three = [p('x1', 'X1'), p('x2', 'X2'), p('x3', 'X3')];
+  // « alice » et « Alice » fusionnent vers le même joueur local → doublon dans la partie.
+  assert.throws(() => store.importData(file([p('a1', 'Alice'), p('a2', 'alice'), p('x3', 'X3')],
+    [{ id: 'g1', playerIds: ['a1', 'a2', 'x3'], deals: [] }])), /deux fois/);
+  assert.throws(() => store.importData(file(three, [{ id: 'g2', playerIds: ['x1', 'x2'], deals: [] }])), /nombre de joueurs/);
+  assert.throws(() => store.importData(file(three, [{ id: 'mauvais/id', playerIds: ['x1', 'x2', 'x3'], deals: [] }])), /mal formée/);
+  assert.throws(() => store.importData(file([p('x1', '   ')], [])), /mal formé/);
+  assert.equal(store.players().length, 4, 'rien n\'a été ajouté');
+});

@@ -1,7 +1,7 @@
 // Saisie ou modification d'une donne, avec aperçu du résultat avant validation.
 import { h, header, toast, confirmDialog, fill, signed, fmt, tone } from '../ui.js';
 import {
-  CONTRACTS, THRESHOLDS, POIGNEES, POIGNEE_CARDS, TOTAL_POINTS, BASE, validateDeal, scoreDeal,
+  CONTRACTS, THRESHOLDS, POIGNEES, POIGNEE_CARDS, TOTAL_POINTS, BASE, validateDeal, scoreDeal, dealWarnings,
 } from '../scoring.js';
 
 function initialState(existing, n) {
@@ -111,7 +111,9 @@ export function dealView({ store, go }, gameId, dealId) {
       if (r.petitAuBout) parts.push(`petit au bout ${signed(r.petitAuBout)}`);
       if (r.poignees) parts.push(`poignée ${signed(r.poignees)}`);
       if (r.chelem) parts.push(`chelem ${signed(r.chelem)}`);
+      const warnings = dealWarnings(deal);
       content = h('div', { class: `preview ${r.won ? 'won' : 'lost'}` },
+        warnings.map((w) => h('p', { class: 'neg' }, w)),
         h('p', { class: 'verdict' },
           `${CONTRACTS[s.contract].label} ${r.won ? 'gagnée' : 'chutée'} de ${Math.abs(r.diff)}`),
         h('p', { class: 'detail' },

@@ -29,6 +29,14 @@ export function gameView({ store, go, render }, gameId) {
     }
   }
 
+  async function removeEmpty() {
+    if (await confirmDialog('Supprimer cette partie sans donne ?', { ok: 'Supprimer', danger: true })) {
+      store.deleteGame(game.id);
+      toast('Partie supprimée.');
+      go('#/');
+    }
+  }
+
   async function reopen() {
     if (await confirmDialog('Rouvrir la partie pour ajouter ou corriger des donnes ?', { ok: 'Rouvrir' })) {
       store.reopenGame(game.id);
@@ -93,7 +101,9 @@ export function gameView({ store, go, render }, gameId) {
         : [
           h('div', { class: 'sticky-action' },
             h('a', { class: 'btn primary block big', href: `#/partie/${game.id}/donne` }, '+ Nouvelle donne')),
-          h('button', { class: 'btn block', style: 'margin-top:8px', onclick: finish }, 'Terminer la partie'),
+          deals.length > 0
+            ? h('button', { class: 'btn block', style: 'margin-top:8px', onclick: finish }, 'Terminer la partie')
+            : h('button', { class: 'btn ghost block danger-text', style: 'margin-top:8px', onclick: removeEmpty }, 'Supprimer cette partie'),
         ],
     );
   }

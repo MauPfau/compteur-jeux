@@ -64,7 +64,34 @@ export function validateDeal(deal, playerIds) {
   }
   const ch = deal.chelem || {};
   if (ch.result != null && ch.result !== 'none' && !SIDES.includes(ch.result)) errors.push('Chelem : résultat inconnu.');
+  if (!errors.length) {
+    const pab = petitAuBoutSide(deal, playerIds);
+    if (pab === 'attack' && deal.bouts === 0) {
+      errors.push('Petit au bout mené par l\'attaque : elle a donc au moins 1 bout (le Petit).');
+    }
+    if (pab === 'defense' && deal.bouts === 3) {
+      errors.push('Petit au bout mené par la défense : l\'attaque ne peut pas avoir les 3 bouts.');
+    }
+  }
   return errors;
+}
+
+/**
+ * Avertissements (non bloquants) sur une saisie peu vraisemblable.
+ * Un chelem laisse au plus 4 points à l'autre camp (l'Excuse), sauf en Garde contre où le chien
+ * compte pour la défense.
+ */
+export function dealWarnings(deal) {
+  const warnings = [];
+  const pts = attackPointsOf(deal);
+  const ch = deal.chelem || {};
+  if (ch.result === 'attack' && deal.contract !== 'garde_contre' && pts < TOTAL_POINTS - 4) {
+    warnings.push(`Chelem de l'attaque avec seulement ${String(pts).replace('.', ',')} points : vérifie la saisie.`);
+  }
+  if (ch.result === 'defense' && pts > 4) {
+    warnings.push(`Chelem de la défense alors que l'attaque a ${String(pts).replace('.', ',')} points : vérifie la saisie.`);
+  }
+  return warnings;
 }
 
 /**
