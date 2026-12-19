@@ -53,11 +53,11 @@ export function scoreChart(players, cumulative) {
     const color = PLAYER_COLORS[k % PLAYER_COLORS.length];
     const pts = cumulative.map((c, i) => `${x(i).toFixed(1)},${y(c[p.id]).toFixed(1)}`).join(' ');
     return h('g', {},
-      h('polyline', { class: 'series', points: pts, stroke: color }),
-      h('circle', { cx: x(nDeals), cy: y(final[p.id]), r: 4, fill: color }));
+      h('polyline', { class: 'series', points: pts, style: `stroke:${color}` }),
+      h('circle', { cx: x(nDeals), cy: y(final[p.id]), r: 4, style: `fill:${color}` }));
   }));
 
-  return h('div', {},
+  return h('div', { class: 'chart-wrap' },
     svg,
     h('p', { class: 'hint', style: 'text-align:center;margin:0' }, 'Numéro de la donne'),
     h('ul', { class: 'legend' }, players.map((p, k) => h('li', {},

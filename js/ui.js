@@ -55,8 +55,8 @@ export function fmtTime(ts) {
   return new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 }
 
-/** Couleurs des joueurs (courbe, pastilles), lisibles en clair et en sombre. */
-export const PLAYER_COLORS = ['#2f7dd1', '#d9822b', '#8e5bd6', '#2a9d8f', '#d6457a'];
+/** Couleurs des joueurs (courbe, légende) : variables CSS, différentes en clair et en sombre. */
+export const PLAYER_COLORS = [0, 1, 2, 3, 4].map((i) => `var(--p${i})`);
 
 /** En-tête de page avec bouton retour facultatif. */
 export function header(title, { back, actions } = {}) {

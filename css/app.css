@@ -21,6 +21,11 @@
   --tap: 48px;
   --nav-h: 64px;
   --safe-b: env(safe-area-inset-bottom, 0px);
+  --p0: #2f6fc0;
+  --p1: #b8640f;
+  --p2: #7e4cc4;
+  --p3: #1f7d72;
+  --p4: #c2366a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -40,6 +45,11 @@
     --danger: #ff8a7a;
     --focus: #7cb8ff;
     --shadow: none;
+    --p0: #5b9ee8;
+    --p1: #e8963f;
+    --p2: #a982e6;
+    --p3: #3bb3a4;
+    --p4: #e8689a;
   }
 }
 
@@ -220,11 +230,12 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
 /* Tableau des scores */
 .score-wrap { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
 table.scores { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-table.scores th, table.scores td { padding: 8px 6px; text-align: right; white-space: nowrap; }
+table.scores th, table.scores td { padding: 8px 4px; text-align: right; white-space: nowrap; }
+table.scores td.deal-num { white-space: normal; min-width: 5.5em; max-width: 7em; }
 table.scores th:first-child, table.scores td:first-child { text-align: left; }
 table.scores thead th {
   position: sticky; top: 0; background: var(--bg); font-size: 0.85rem; color: var(--muted);
-  max-width: 6.5em; overflow: hidden; text-overflow: ellipsis;
+  max-width: 5.5em; overflow: hidden; text-overflow: ellipsis;
 }
 table.scores tbody tr { border-top: 1px solid var(--line); cursor: pointer; }
 table.scores tbody tr:active { background: var(--surface-2); }
@@ -267,7 +278,8 @@ td.taker { background: var(--felt-soft); border-radius: 6px; }
 .chart { width: 100%; height: auto; display: block; }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
 .chart .zero-line { stroke: var(--muted); stroke-width: 1.2; }
-.chart .axis-label { fill: var(--muted); font-size: 11px; }
+.chart .axis-label { fill: var(--muted); font-size: 12.5px; }
+.chart-wrap { max-width: 520px; margin: 0 auto; }
 .chart .series { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; padding: 0; list-style: none; font-size: 0.9rem; }
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
@@ -326,3 +338,6 @@ details.card summary { cursor: pointer; font-weight: 700; display: flex; justify
 .contract-table th, .contract-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
 .contract-table th:first-child { text-align: left; }
 .contract-table thead th { color: var(--muted); font-size: 0.85rem; }
+
+/* Bouton d'import : le vrai champ fichier est caché, le libellé sert de bouton */
+.file-input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
