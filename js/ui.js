@@ -1,0 +1,99 @@
+// Petits outils d'affichage : création d'éléments sans innerHTML (les noms des joueurs
+// sont saisis par l'utilisateur), formatage des nombres et des dates.
+
+/**
+ * h('button', { class: 'btn', onclick: fn }, 'Texte', autreElement)
+ * Les attributs on* deviennent des écouteurs ; `false`/`null` sont ignorés.
+ */
+export function h(tag, attrs = {}, ...children) {
+  const el = document.createElementNS(
+    attrs?.xmlns || (SVG_TAGS.has(tag) ? SVG_NS : HTML_NS),
+    tag,
+  );
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null || k === 'xmlns') continue;
+    if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else if (k === 'value' && 'value' in el) el.value = v;
+    else if (k === 'checked' && 'checked' in el) el.checked = !!v;
+    else el.setAttribute(k, v === true ? '' : String(v));
+  }
+  append(el, children);
+  return el;
+}
+
+function append(el, children) {
+  for (const c of children.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+}
+
+const HTML_NS = 'http://www.w3.org/1999/xhtml';
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const SVG_TAGS = new Set(['svg', 'g', 'path', 'line', 'polyline', 'circle', 'rect', 'text', 'title']);
+
+/** Nombre signé : +12, −8, 0 (vrai signe moins). */
+export function signed(n) {
+  if (n > 0) return `+${fmt(n)}`;
+  if (n < 0) return `−${fmt(-n)}`;
+  return '0';
+}
+
+/** Nombre au format français (virgule pour les demi-points). */
+export function fmt(n) {
+  return Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+}
+
+/** Classe CSS selon le signe. */
+export const tone = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : 'zero');
+
+export function fmtDate(ts) {
+  return new Date(ts).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export function fmtTime(ts) {
+  return new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+
+/** Couleurs des joueurs (courbe, pastilles), lisibles en clair et en sombre. */
+export const PLAYER_COLORS = ['#2f7dd1', '#d9822b', '#8e5bd6', '#2a9d8f', '#d6457a'];
+
+/** En-tête de page avec bouton retour facultatif. */
+export function header(title, { back, actions } = {}) {
+  return h('header', { class: 'topbar' },
+    back ? h('a', { class: 'icon-btn', href: back, 'aria-label': 'Retour' }, '‹') : h('span', { class: 'icon-spacer' }),
+    h('h1', {}, title),
+    actions || h('span', { class: 'icon-spacer' }),
+  );
+}
+
+/** Message bref en bas de l'écran. */
+export function toast(message, kind = 'info') {
+  const el = h('div', { class: `toast ${kind}`, role: 'status' }, message);
+  document.body.append(el);
+  setTimeout(() => el.classList.add('show'), 10);
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 3200);
+}
+
+/** Confirmation avec la boîte de dialogue native <dialog>. Renvoie une promesse booléenne. */
+export function confirmDialog(message, { ok = 'Confirmer', danger = false } = {}) {
+  return new Promise((resolve) => {
+    const dlg = h('dialog', { class: 'dialog' },
+      h('p', {}, message),
+      h('div', { class: 'row end' },
+        h('button', { class: 'btn ghost', value: 'no', onclick: () => dlg.close('no') }, 'Annuler'),
+        h('button', { class: `btn ${danger ? 'danger' : 'primary'}`, onclick: () => dlg.close('yes') }, ok),
+      ),
+    );
+    dlg.addEventListener('close', () => { resolve(dlg.returnValue === 'yes'); dlg.remove(); });
+    document.body.append(dlg);
+    dlg.showModal();
+  });
+}
+
+/** Remplace le contenu d'un élément (ignore false/null comme h()). */
+export function fill(el, ...children) {
+  el.replaceChildren();
+  append(el, children);
+  return el;
+}
