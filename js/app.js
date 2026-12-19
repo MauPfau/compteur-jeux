@@ -58,7 +58,8 @@ function go(hash) {
   else location.hash = hash;
 }
 
-function render() {
+function render({ keepScroll = false } = {}) {
+  const y = window.scrollY;
   const path = location.hash.replace(/^#/, '') || '/';
   let view = null;
   let params = [];
@@ -77,8 +78,12 @@ function render() {
   const showNav = !/\/donne/.test(path);
   fill(app, content, showNav && navBar(path));
   app.classList.toggle('with-nav', showNav);
-  window.scrollTo(0, 0);
-  document.querySelector('[autofocus]')?.focus();
+  if (keepScroll) {
+    window.scrollTo(0, y);
+  } else {
+    window.scrollTo(0, 0);
+    document.querySelector('[autofocus]')?.focus();
+  }
 }
 
 function notFound() {
@@ -87,13 +92,13 @@ function notFound() {
     h('a', { class: 'btn primary', href: '#/' }, 'Retour à l\'accueil'));
 }
 
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', () => render());
 
 // Une autre page de l'app (onglet, app installée) a modifié les données : on se met à jour,
 // sauf pendant une saisie de donne pour ne pas effacer ce qui est en cours.
 window.addEventListener('storage', (e) => {
   if (e.key !== STORAGE_KEY) return;
-  if (store.sync() && !/\/donne/.test(location.hash)) render();
+  if (store.sync() && !/\/donne/.test(location.hash)) render({ keepScroll: true });
 });
 render();
 

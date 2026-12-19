@@ -178,5 +178,7 @@ test('avertissement sur un chelem peu vraisemblable', () => {
   assert.equal(dealWarnings(deal({ points: 60, chelem: { announced: false, result: 'attack' } })).length, 1);
   assert.equal(dealWarnings(deal({ points: 87, chelem: { announced: true, result: 'attack' } })).length, 0);
   assert.equal(dealWarnings(deal({ contract: 'garde_contre', points: 70, chelem: { announced: false, result: 'attack' } })).length, 0);
-  assert.equal(dealWarnings(deal({ points: 30, chelem: { announced: false, result: 'defense' } })).length, 1);
+  assert.equal(dealWarnings(deal({ points: 15, chelem: { announced: false, result: 'defense' } })).length, 0, 'l\'écart reste à l\'attaque');
+  assert.equal(dealWarnings(deal({ points: 40, chelem: { announced: false, result: 'defense' } })).length, 1);
+  assert.equal(dealWarnings(deal({ contract: 'garde_contre', points: 10, chelem: { announced: false, result: 'defense' } })).length, 1);
 });

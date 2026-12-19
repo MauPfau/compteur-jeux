@@ -42,7 +42,7 @@ export function playersView({ store }) {
                 class: 'btn ghost small danger-text',
                 onclick: async () => {
                   if (await confirmDialog(`Supprimer ${p.name} ?`, { ok: 'Supprimer', danger: true })) {
-                    store.deletePlayer(p.id); draw();
+                    try { store.deletePlayer(p.id); } catch (err) { toast(err.message, 'error'); } draw();
                   }
                 },
               }, 'Supprimer')),

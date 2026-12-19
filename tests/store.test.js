@@ -212,3 +212,22 @@ test('import : refuse joueur en double, mauvais nombre de joueurs, identifiants 
   assert.throws(() => store.importData(file([p('x1', '   ')], [])), /mal formé/);
   assert.equal(store.players().length, 4, 'rien n\'a été ajouté');
 });
+
+test('se mettre à jour depuis une autre page n\'écrit rien (pas d\'aller-retour entre pages)', () => {
+  const inner = memoryStorage();
+  let writes = 0;
+  const storage = { ...inner, setItem: (k, v) => { writes++; inner.setItem(k, v); } };
+  const pageA = createStore(storage, now);
+  const pageB = createStore(storage, now);
+  const ids = ['A', 'B', 'C'].map((n) => pageA.addPlayer(n).id);
+  const x = pageA.createGame(ids);
+  pageB.sync();
+  const y = pageB.createGame(ids);
+  const before = writes;
+  assert.equal(pageA.sync(), true);
+  assert.equal(pageA.sync(), false);
+  assert.equal(writes, before, 'sync ne fait que lire');
+  assert.equal(pageA.getState().currentGameId, y.id);
+  pageA.addDeal(x.id, deal(ids[0]));
+  assert.equal(pageA.getState().currentGameId, x.id, 'saisir une donne rend la partie « en cours »');
+});

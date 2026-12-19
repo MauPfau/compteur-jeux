@@ -141,8 +141,12 @@ export function dealView({ store, go }, gameId, dealId) {
 
   async function remove() {
     if (await confirmDialog(`Supprimer la donne n° ${dealNumber} ? Les scores seront recalculés.`, { ok: 'Supprimer', danger: true })) {
-      store.deleteDeal(gameId, existing.id);
-      toast('Donne supprimée.');
+      try {
+        store.deleteDeal(gameId, existing.id);
+        toast('Donne supprimée.');
+      } catch (err) {
+        toast(err.message, 'error');
+      }
       go(back);
     }
   }

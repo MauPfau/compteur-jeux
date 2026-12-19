@@ -9,7 +9,6 @@ let lastTab = 'scores';
 export function gameView({ store, go, render }, gameId) {
   const game = store.game(gameId);
   if (!game) throw new Error('Partie introuvable.');
-  if (!game.finishedAt && store.getState().currentGameId !== game.id) store.setCurrentGame(game.id);
 
   const ids = game.playerIds;
   const name = (id) => store.playerName(id);
@@ -18,29 +17,35 @@ export function gameView({ store, go, render }, gameId) {
   const root = h('section', { class: 'page' });
   let tab = lastTab;
 
+  // Les actions peuvent échouer si une autre page a modifié la partie entre-temps.
+  function attempt(fn) {
+    try {
+      fn();
+    } catch (err) {
+      toast(err.message, 'error');
+      render();
+    }
+  }
+
   async function finish() {
     if (!game.deals.length) {
       toast('Aucune donne : rien à terminer.');
       return;
     }
     if (await confirmDialog('Terminer la partie ? Elle restera dans l\'historique et pourra être rouverte.', { ok: 'Terminer' })) {
-      store.finishGame(game.id);
-      render();
+      attempt(() => { store.finishGame(game.id); render(); });
     }
   }
 
   async function removeEmpty() {
     if (await confirmDialog('Supprimer cette partie sans donne ?', { ok: 'Supprimer', danger: true })) {
-      store.deleteGame(game.id);
-      toast('Partie supprimée.');
-      go('#/');
+      attempt(() => { store.deleteGame(game.id); toast('Partie supprimée.'); go('#/'); });
     }
   }
 
   async function reopen() {
     if (await confirmDialog('Rouvrir la partie pour ajouter ou corriger des donnes ?', { ok: 'Rouvrir' })) {
-      store.reopenGame(game.id);
-      render();
+      attempt(() => { store.reopenGame(game.id); render(); });
     }
   }
 

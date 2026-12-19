@@ -78,8 +78,9 @@ export function validateDeal(deal, playerIds) {
 
 /**
  * Avertissements (non bloquants) sur une saisie peu vraisemblable.
- * Un chelem laisse au plus 4 points à l'autre camp (l'Excuse), sauf en Garde contre où le chien
- * compte pour la défense.
+ * Un chelem laisse au plus 4 points à l'autre camp (l'Excuse). Exceptions : en Garde contre le chien
+ * compte pour la défense ; dans les autres contrats l'écart (ou le chien en Garde sans) reste à
+ * l'attaque, soit jusqu'à 6 cartes de plus (27 points au plus).
  */
 export function dealWarnings(deal) {
   const warnings = [];
@@ -88,7 +89,8 @@ export function dealWarnings(deal) {
   if (ch.result === 'attack' && deal.contract !== 'garde_contre' && pts < TOTAL_POINTS - 4) {
     warnings.push(`Chelem de l'attaque avec seulement ${String(pts).replace('.', ',')} points : vérifie la saisie.`);
   }
-  if (ch.result === 'defense' && pts > 4) {
+  const attackFloor = deal.contract === 'garde_contre' ? 4 : 4 + 27;
+  if (ch.result === 'defense' && pts > attackFloor) {
     warnings.push(`Chelem de la défense alors que l'attaque a ${String(pts).replace('.', ',')} points : vérifie la saisie.`);
   }
   return warnings;

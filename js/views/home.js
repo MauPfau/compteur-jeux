@@ -2,7 +2,7 @@
 import { h, header, fmtDate, signed, tone } from '../ui.js';
 import { computeGame } from '../stats.js';
 
-export function homeView({ store }) {
+export function homeView({ store, go }) {
   const current = store.currentGame();
   const games = store.games();
   const name = (id) => store.playerName(id);
@@ -33,7 +33,15 @@ export function homeView({ store }) {
         const { ranking } = computeGame(g);
         const winners = g.deals.length ? ranking.filter((r) => r.rank === 1).map((r) => name(r.id)) : [];
         return h('li', {},
-          h('a', { class: 'list-item', href: `#/partie/${g.id}` },
+          h('a', {
+            class: 'list-item', href: `#/partie/${g.id}`,
+            onclick: (e) => {
+              if (g.finishedAt) return;
+              e.preventDefault();
+              store.setCurrentGame(g.id);
+              go(`#/partie/${g.id}`);
+            },
+          },
             h('div', { class: 'grow' },
               h('div', { class: 'item-title' }, g.playerIds.map(name).join(', ')),
               h('div', { class: 'muted small' },

@@ -179,6 +179,7 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
       if (errors.length) throw new Error(errors.join(' '));
       const full = { id: newId(), createdAt: now(), ...deal };
       g.deals.push(full);
+      if (!g.finishedAt) state.currentGameId = g.id;
       g.updatedAt = now();
       save();
       return full;
