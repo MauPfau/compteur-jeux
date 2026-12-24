@@ -42,8 +42,12 @@ const ASSETS = [
   './js/views/players.js',
 ];
 
+// Sans 'reload', le navigateur peut rendre une copie de moins de 10 minutes (GitHub Pages) : le cache
+// mélangerait alors l'ancienne et la nouvelle version, et l'app s'ouvrirait vide hors ligne.
+const fresh = (url) => new Request(url, { cache: 'reload' });
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS.map(fresh))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
