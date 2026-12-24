@@ -1,10 +1,7 @@
-// Données de l'app : joueurs, parties, donnes. Gardées dans le stockage du navigateur
-// (localStorage) sous forme de JSON versionné. Rien n'est envoyé ailleurs.
-import { validateDeal } from './scoring.js';
+// Données d'un jeu : joueurs, parties, donnes. Chaque jeu a sa propre clé dans le stockage du
+// navigateur (localStorage), sous forme de JSON versionné. Rien n'est envoyé ailleurs.
 
-export const STORAGE_KEY = 'compteur-tarot';
 export const DATA_VERSION = 1;
-export const EXPORT_APP = 'compteur-tarot';
 
 const emptyState = () => ({ version: DATA_VERSION, players: [], games: [], currentGameId: null });
 
@@ -16,30 +13,13 @@ export function newId() {
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const sameName = (a, b) => a.trim().toLocaleLowerCase('fr') === b.trim().toLocaleLowerCase('fr');
 
-/** Ne garde que les champs connus d'une donne (et retire les valeurs inutiles). */
-function cleanDeal(input) {
-  const d = {
-    takerId: input.takerId,
-    contract: input.contract,
-    bouts: input.bouts,
-    points: input.points,
-    pointsFor: input.pointsFor === 'defense' ? 'defense' : 'attack',
-    petitAuBoutBy: input.petitAuBoutBy ?? null,
-    poignees: (input.poignees || []).map((p) => ({ playerId: p.playerId, size: p.size })),
-    chelem: {
-      announced: !!input.chelem?.announced,
-      result: input.chelem?.result === 'attack' || input.chelem?.result === 'defense' ? input.chelem.result : 'none',
-    },
-  };
-  if (input.partnerId !== undefined) d.partnerId = input.partnerId;
-  return d;
-}
+const capital = (word) => word[0].toUpperCase() + word.slice(1);
 
-/** Identifiant utilisable dans les adresses de l'app (#/partie/<id>). */
+/** Identifiant utilisable dans les adresses de l'app (#/<jeu>/partie/<id>). */
 const isId = (id) => typeof id === 'string' && /^[\w-]{1,64}$/.test(id);
 
-/** Vérifie qu'un objet a la forme des données de l'app. Renvoie un message ou null. */
-export function checkShape(data) {
+/** Vérifie qu'un objet a la forme des données de ce type de jeu. Renvoie un message ou null. */
+export function checkShape(data, type) {
   if (!data || typeof data !== 'object') return 'Ce fichier ne contient pas de données.';
   if (typeof data.version !== 'number') return 'Version des données absente.';
   if (data.version > DATA_VERSION) return 'Ce fichier vient d\'une version plus récente de l\'app.';
@@ -51,18 +31,20 @@ export function checkShape(data) {
     if (!g || !isId(g.id) || !Array.isArray(g.playerIds) || !Array.isArray(g.deals)) {
       return 'Partie mal formée.';
     }
-    if (g.playerIds.length < 3 || g.playerIds.length > 5) return 'Partie avec un nombre de joueurs impossible.';
-    if (g.deals.some((d) => !d || (d.id != null && !isId(d.id)))) return 'Donne mal formée.';
+    if (g.playerIds.length < type.players.min || g.playerIds.length > type.players.max) return 'Partie avec un nombre de joueurs impossible.';
+    if (g.deals.some((d) => !d || (d.id != null && !isId(d.id)))) return `${capital(type.dealWord)} mal formée.`;
   }
   return null;
 }
 
 /**
- * Crée le magasin de données.
+ * Crée le magasin de données d'un jeu.
+ * @param {object} type type de jeu (voir js/games.js)
  * @param {Storage} storage un objet avec getItem/setItem (localStorage par défaut)
  * @param {() => number} now horloge (injectable pour les tests)
  */
-export function createStore(storage = globalThis.localStorage, now = () => Date.now()) {
+export function createStore(type, storage = globalThis.localStorage, now = () => Date.now()) {
+  const STORAGE_KEY = type.storageKey;
   let lastRaw = null;
   let state = load();
   const listeners = new Set();
@@ -73,7 +55,8 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
     if (!raw) return emptyState();
     try {
       const data = JSON.parse(raw);
-      if (checkShape(data)) throw new Error(checkShape(data));
+      const problem = checkShape(data, type);
+      if (problem) throw new Error(problem);
       return { ...emptyState(), ...data, version: DATA_VERSION };
     } catch {
       // Données illisibles : on les met de côté au lieu de les écraser.
@@ -162,7 +145,7 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
     createGame(playerIds) {
       const ids = [...new Set(playerIds)];
       if (ids.length !== playerIds.length) throw new Error('Un joueur est choisi deux fois.');
-      if (ids.length < 3 || ids.length > 5) throw new Error('Choisis 3, 4 ou 5 joueurs.');
+      if (ids.length < type.players.min || ids.length > type.players.max) throw new Error(type.players.error);
       if (ids.some((id) => !findPlayer(id))) throw new Error('Joueur inconnu.');
       const t = now();
       const game = { id: newId(), createdAt: t, updatedAt: t, finishedAt: null, playerIds: ids, deals: [] };
@@ -174,8 +157,8 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
 
     addDeal(gameId, input) {
       const g = findGame(gameId);
-      const deal = cleanDeal(input);
-      const errors = validateDeal(deal, g.playerIds);
+      const deal = type.cleanDeal(input);
+      const errors = type.validateDeal(deal, g.playerIds);
       if (errors.length) throw new Error(errors.join(' '));
       const full = { id: newId(), createdAt: now(), ...deal };
       g.deals.push(full);
@@ -188,9 +171,9 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
     updateDeal(gameId, dealId, input) {
       const g = findGame(gameId);
       const i = g.deals.findIndex((d) => d.id === dealId);
-      if (i < 0) throw new Error('Donne introuvable.');
-      const deal = cleanDeal(input);
-      const errors = validateDeal(deal, g.playerIds);
+      if (i < 0) throw new Error(`${capital(type.dealWord)} introuvable.`);
+      const deal = type.cleanDeal(input);
+      const errors = type.validateDeal(deal, g.playerIds);
       if (errors.length) throw new Error(errors.join(' '));
       g.deals[i] = { id: dealId, createdAt: g.deals[i].createdAt, ...deal };
       g.updatedAt = now();
@@ -249,7 +232,7 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
 
     // Sauvegarde
     exportData() {
-      return JSON.stringify({ app: EXPORT_APP, exportedAt: new Date(now()).toISOString(), ...state }, null, 2);
+      return JSON.stringify({ app: STORAGE_KEY, exportedAt: new Date(now()).toISOString(), ...state }, null, 2);
     },
 
     /**
@@ -265,7 +248,7 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
       } catch {
         throw new Error('Ce fichier n\'est pas une sauvegarde du compteur (format illisible).');
       }
-      const problem = checkShape(data);
+      const problem = checkShape(data, type);
       if (problem) throw new Error(`Sauvegarde refusée : ${problem}`);
 
       const next = clone(state);
@@ -296,15 +279,9 @@ export function createStore(storage = globalThis.localStorage, now = () => Date.
           throw new Error('Sauvegarde refusée : une partie contient deux fois le même joueur.');
         }
         const deals = g.deals.map((d) => {
-          const deal = cleanDeal({
-            ...d,
-            takerId: mapId(d.takerId),
-            partnerId: d.partnerId === undefined ? undefined : mapId(d.partnerId),
-            petitAuBoutBy: mapId(d.petitAuBoutBy),
-            poignees: (d.poignees || []).map((p) => ({ ...p, playerId: mapId(p.playerId) })),
-          });
-          const errors = validateDeal(deal, playerIds);
-          if (errors.length) throw new Error(`Sauvegarde refusée : donne invalide (${errors[0]})`);
+          const deal = type.cleanDeal(type.mapDeal(d, mapId));
+          const errors = type.validateDeal(deal, playerIds);
+          if (errors.length) throw new Error(`Sauvegarde refusée : ${type.dealWord} invalide (${errors[0]})`);
           return { id: d.id ?? newId(), createdAt: d.createdAt ?? now(), ...deal };
         });
         next.games.push({

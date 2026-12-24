@@ -1,5 +1,6 @@
 // Point d'entrée : crée le magasin de données et affiche la vue qui correspond à l'adresse (#/...).
-import { createStore, memoryStorage, STORAGE_KEY } from './store.js';
+import { createStore, memoryStorage } from './store.js';
+import { tarot } from './games/tarot/index.js';
 import { h, toast, fill } from './ui.js';
 import { homeView } from './views/home.js';
 import { newGameView } from './views/newgame.js';
@@ -22,7 +23,7 @@ function openStorage() {
 }
 
 const { storage, persistent } = openStorage();
-const store = createStore(storage);
+const store = createStore(tarot, storage);
 const app = document.getElementById('app');
 
 const routes = [
@@ -97,7 +98,7 @@ window.addEventListener('hashchange', () => render());
 // Une autre page de l'app (onglet, app installée) a modifié les données : on se met à jour,
 // sauf pendant une saisie de donne pour ne pas effacer ce qui est en cours.
 window.addEventListener('storage', (e) => {
-  if (e.key !== STORAGE_KEY) return;
+  if (e.key !== tarot.storageKey) return;
   if (store.sync() && !/\/donne/.test(location.hash)) render({ keepScroll: true });
 });
 render();

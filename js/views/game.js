@@ -1,7 +1,7 @@
 // Écran d'une partie : tableau des donnes et totaux, nouvelle donne, fin de partie, courbe.
 import { h, header, fill, signed, tone, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
-import { CONTRACTS } from '../scoring.js';
-import { computeGame } from '../stats.js';
+import { CONTRACTS } from '../games/tarot/scoring.js';
+import { computeGame } from '../games/tarot/stats.js';
 import { scoreChart } from './chart.js';
 import { deleteGamesMessage } from './home.js';
 

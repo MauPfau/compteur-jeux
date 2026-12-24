@@ -1,7 +1,7 @@
 // Statistiques par joueur, sur toutes les parties enregistrées.
 import { h, header, signed, tone } from '../ui.js';
-import { CONTRACTS } from '../scoring.js';
-import { playerStats } from '../stats.js';
+import { CONTRACTS } from '../games/tarot/scoring.js';
+import { playerStats } from '../games/tarot/stats.js';
 
 const stat = (label, value, cls = '') => h('div', { class: 'stat' },
   h('div', { class: `v ${cls}` }, value),

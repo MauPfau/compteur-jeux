@@ -2,7 +2,7 @@
 import { h, header, toast, confirmDialog, fill, signed, fmt, tone } from '../ui.js';
 import {
   CONTRACTS, THRESHOLDS, POIGNEES, POIGNEE_CARDS, TOTAL_POINTS, BASE, validateDeal, scoreDeal, dealWarnings,
-} from '../scoring.js';
+} from '../games/tarot/scoring.js';
 
 function initialState(existing, n) {
   if (existing) {

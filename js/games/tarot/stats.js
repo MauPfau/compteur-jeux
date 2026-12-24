@@ -1,38 +1,11 @@
-// Calculs dérivés des données : résultat d'une partie et statistiques par joueur.
+// Statistiques du Tarot par joueur.
+import { computeGame as compute, rank } from '../../results.js';
 import { scoreDeal, attackers, CONTRACTS } from './scoring.js';
 
-/**
- * Résultat d'une partie : chaque donne calculée, totaux, évolution et classement.
- * Une donne illisible (ne devrait pas arriver) est ignorée dans les totaux.
- */
-export function computeGame(game) {
-  const ids = game.playerIds;
-  const running = Object.fromEntries(ids.map((id) => [id, 0]));
-  const cumulative = [{ ...running }];
-  const deals = game.deals.map((deal) => {
-    let result = null;
-    try {
-      result = scoreDeal(deal, ids);
-    } catch {
-      result = null;
-    }
-    if (result) for (const id of ids) running[id] += result.scores[id];
-    cumulative.push({ ...running });
-    return { deal, result };
-  });
-  const totals = { ...running };
-  return { deals, totals, cumulative, ranking: rank(ids, totals) };
-}
+export { rank };
 
-/** Classement : rang partagé en cas d'égalité (1, 1, 3…). */
-export function rank(ids, totals) {
-  const sorted = [...ids].sort((a, b) => totals[b] - totals[a]);
-  return sorted.map((id) => ({
-    id,
-    total: totals[id],
-    rank: 1 + sorted.filter((o) => totals[o] > totals[id]).length,
-  }));
-}
+/** Résultat d'une partie de Tarot. */
+export const computeGame = (game) => compute({ scoreDeal }, game);
 
 function emptyStats(player) {
   return {

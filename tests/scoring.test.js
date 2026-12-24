@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreDeal, validateDeal, dealWarnings, roundDiff, totals, THRESHOLDS, attackers } from '../js/scoring.js';
+import { scoreDeal, validateDeal, dealWarnings, roundDiff, totals, THRESHOLDS, attackers } from '../js/games/tarot/scoring.js';
 
 const P3 = ['a', 'b', 'c'];
 const P4 = ['a', 'b', 'c', 'd'];

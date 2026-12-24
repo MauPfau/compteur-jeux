@@ -1,14 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createStore, memoryStorage, STORAGE_KEY } from '../js/store.js';
-import { computeGame, playerStats, rank } from '../js/stats.js';
+import { createStore, memoryStorage } from '../js/store.js';
+import { tarot } from '../js/games/tarot/index.js';
+import { computeGame, playerStats, rank } from '../js/games/tarot/stats.js';
 
+const STORAGE_KEY = tarot.storageKey;
 let clock = 1000;
 const now = () => ++clock;
 
 function setup(names = ['Alice', 'Bob', 'Chloé', 'David']) {
   const storage = memoryStorage();
-  const store = createStore(storage, now);
+  const store = createStore(tarot, storage, now);
   const players = names.map((n) => store.addPlayer(n));
   return { storage, store, players, ids: players.map((p) => p.id) };
 }
@@ -67,14 +69,14 @@ test('les données survivent à un rechargement', () => {
   const { storage, store, ids } = setup();
   const g = store.createGame(ids);
   store.addDeal(g.id, deal(ids[2]));
-  const again = createStore(storage, now);
+  const again = createStore(tarot, storage, now);
   assert.equal(again.players().length, 4);
   assert.equal(again.currentGame().deals.length, 1);
 });
 
 test('des données illisibles sont mises de côté, pas écrasées', () => {
   const storage = memoryStorage({ [STORAGE_KEY]: '{pas du json' });
-  const store = createStore(storage, now);
+  const store = createStore(tarot, storage, now);
   assert.equal(store.players().length, 0);
   store.addPlayer('Zoé');
   const kept = storage.keys().find((k) => k.startsWith(`${STORAGE_KEY}-illisible-`));
@@ -88,7 +90,7 @@ test('export puis import dans un téléphone vide : tout revient', () => {
   store.addDeal(g.id, deal(ids[0], { petitAuBoutBy: ids[0], poignees: [{ playerId: ids[1], size: 'simple' }] }));
   const file = store.exportData();
 
-  const other = createStore(memoryStorage(), now);
+  const other = createStore(tarot, memoryStorage(), now);
   const res = other.importData(file);
   assert.deepEqual(res, { playersAdded: 4, gamesAdded: 1, gamesSkipped: 0 });
   assert.deepEqual(computeGame(other.game(g.id)).totals, computeGame(store.game(g.id)).totals);
@@ -101,7 +103,7 @@ test('import par fusion : rien n\'est effacé ni dupliqué', () => {
   const file = store.exportData();
 
   // Autre téléphone : « Bob » existe déjà avec un autre identifiant, et une partie locale.
-  const other = createStore(memoryStorage(), now);
+  const other = createStore(tarot, memoryStorage(), now);
   const bob = other.addPlayer('bob');
   const x = other.addPlayer('Xavier');
   const y = other.addPlayer('Yann');
@@ -173,13 +175,13 @@ test('statistiques par joueur', () => {
 
 test('deux pages ouvertes : la seconde n\'efface pas ce que la première a enregistré', () => {
   const storage = memoryStorage();
-  const pageA = createStore(storage, now);
-  const pageB = createStore(storage, now); // ouverte en même temps, état vide
+  const pageA = createStore(tarot, storage, now);
+  const pageB = createStore(tarot, storage, now); // ouverte en même temps, état vide
   const ids = ['A', 'B', 'C'].map((n) => pageA.addPlayer(n).id);
   const g = pageA.createGame(ids);
   pageA.addDeal(g.id, deal(ids[0]));
   pageB.addPlayer('D'); // la page B enregistre à son tour
-  const fresh = createStore(storage, now);
+  const fresh = createStore(tarot, storage, now);
   assert.equal(fresh.players().length, 4);
   assert.equal(fresh.game(g.id).deals.length, 1);
   assert.equal(pageB.sync(), false, 'B est déjà à jour après sa modification');
@@ -213,7 +215,7 @@ test('supprimer plusieurs parties d\'un coup (tri de l\'historique)', () => {
   assert.equal(store.deleteGames([a.id, b.id, 'deja-partie']), 2);
   assert.deepEqual(store.games().map((g) => g.id), [c.id]);
   assert.equal(store.currentGame(), null, 'la partie en cours supprimée n\'est plus en cours');
-  assert.equal(createStore(storage, now).games().length, 1, 'suppression enregistrée');
+  assert.equal(createStore(tarot, storage, now).games().length, 1, 'suppression enregistrée');
   assert.equal(store.deleteGames([a.id]), 0);
 });
 
@@ -235,8 +237,8 @@ test('se mettre à jour depuis une autre page n\'écrit rien (pas d\'aller-retou
   const inner = memoryStorage();
   let writes = 0;
   const storage = { ...inner, setItem: (k, v) => { writes++; inner.setItem(k, v); } };
-  const pageA = createStore(storage, now);
-  const pageB = createStore(storage, now);
+  const pageA = createStore(tarot, storage, now);
+  const pageB = createStore(tarot, storage, now);
   const ids = ['A', 'B', 'C'].map((n) => pageA.addPlayer(n).id);
   const x = pageA.createGame(ids);
   pageB.sync();

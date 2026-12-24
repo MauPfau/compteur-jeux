@@ -1,7 +1,7 @@
 // Accueil : partie en cours, nouvelle partie, historique (avec un mode « Trier » pour
 // sélectionner et supprimer des parties).
 import { h, header, fill, fmtDate, signed, tone, confirmDialog, toast } from '../ui.js';
-import { computeGame } from '../stats.js';
+import { computeGame } from '../games/tarot/stats.js';
 
 // Gardé hors de la vue : une mise à jour venue d'une autre page redessine l'accueil
 // sans faire perdre la sélection en cours.
