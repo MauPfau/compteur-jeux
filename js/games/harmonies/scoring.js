@@ -64,7 +64,7 @@ export function rows(options) {
     side === 'B'
       ? { key: 'water', label: 'Îles', hint: 'Zones séparées par l\'eau. Il y en a toujours au moins une.' }
       : { key: 'water', label: 'Rivière', hint: 'Jetons de la plus longue, par le plus court chemin d\'un bout à l\'autre.' },
-    { key: 'animals', label: 'Cartes Animal', hint: 'Points de chaque carte, même incomplète.' },
+    { key: 'animals', label: 'Cartes Animal', hint: 'Pour chaque carte, même incomplète : le plus grand nombre qui n\'a plus de cube.' },
     options.spirits && { key: 'spirit', label: 'Esprit', hint: 'Points de la carte Esprit, 0 si son cube n\'est pas posé.' },
     options.sanctuaries && { key: 'sanctuaries', label: 'Sanctuaires', hint: 'Pour chacun, cases voisines dont le jeton du dessus est de l\'une de ses 2 couleurs.' },
     options.whispers && { key: 'whispers', label: 'Murmures', hint: 'Cubes seuls sur leur case, et cubes qui la partagent avec un Animal ou un Esprit.' },

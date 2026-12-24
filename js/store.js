@@ -163,7 +163,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
   function missingProblem(game, nameOf) {
     const names = missingSheets(type, game).map(nameOf);
     if (!names.length) return null;
-    return names.length === 1 ? `Il manque la feuille ${ofName(names[0])}.` : `Il manque les feuilles de ${nameList(names)}.`;
+    return names.length === 1 ? `Il manque la feuille ${ofName(names[0])}.` : `Il manque des feuilles : ${nameList(names)}.`;
   }
 
   const api = {

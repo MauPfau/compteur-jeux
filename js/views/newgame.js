@@ -1,11 +1,13 @@
 // Nouvelle partie : choisir les joueurs (l'ordre de sélection = l'ordre autour de la table).
 import { h, header, toast, fill, plural, parseWhole } from '../ui.js';
 import { sideNamer, sidesOf } from '../results.js';
+import { keepFocus } from './dealform.js';
 
 export function newGameView({ type, store, go, link }) {
   const { min, max } = type.players;
   const selected = [];
   const hasTarget = type.targetScore !== null;
+  let nameText = ''; // nom tapé, pas encore ajouté
   let targetText = String(type.targetScore ?? '');
   let options = { ...type.options?.defaults }; // réglages propres au jeu
   const root = h('section', { class: 'page' });
@@ -24,7 +26,7 @@ export function newGameView({ type, store, go, link }) {
     try {
       const p = store.addPlayer(input.value);
       if (selected.length < max) selected.push(p.id);
-      input.value = '';
+      nameText = '';
       draw();
       root.querySelector('#new-player').focus();
     } catch (err) {
@@ -48,7 +50,7 @@ export function newGameView({ type, store, go, link }) {
     return h('p', { class: 'item-title', role: 'status' }, `Équipes : ${sidesOf(type, selected).map((s) => name(s.id)).join(' contre ')}.`);
   }
 
-  function draw() {
+  const draw = () => keepFocus(root, () => {
     const players = store.players();
     const n = selected.length;
     fill(root, 
@@ -66,7 +68,7 @@ export function newGameView({ type, store, go, link }) {
       teams(),
       h('form', { class: 'row add-row', onsubmit: addPlayer },
         h('label', { class: 'sr-only', for: 'new-player' }, 'Nom du nouveau joueur'),
-        h('input', { id: 'new-player', type: 'text', placeholder: 'Nouveau joueur', maxlength: 30, autocomplete: 'off', enterkeyhint: 'done' }),
+        h('input', { id: 'new-player', type: 'text', placeholder: 'Nouveau joueur', maxlength: 30, autocomplete: 'off', enterkeyhint: 'done', value: nameText, oninput: (e) => { nameText = e.target.value; } }),
         h('button', { class: 'btn', type: 'submit' }, 'Ajouter')),
       hasTarget && h('div', { class: 'field' },
         h('label', { class: 'label', for: 'target' }, 'Score visé'),
@@ -79,7 +81,7 @@ export function newGameView({ type, store, go, link }) {
         h('button', { class: 'btn primary block big', disabled: n < min || n > max, onclick: start },
           n < min ? `Choisis encore ${plural(min - n, 'joueur')}` : `Commencer à ${n} joueurs`)),
     );
-  }
+  });
 
   draw();
   return root;

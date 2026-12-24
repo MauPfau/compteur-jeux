@@ -1,5 +1,5 @@
 // Saisie ou correction de la feuille de score d'un joueur d'Harmonies.
-import { h, header, fill, fmt, ofName, parseWhole } from '../../ui.js';
+import { h, header, fill, fmt, ofName, parseWhole, plural } from '../../ui.js';
 import { counter, keepFocus, saveDeal } from '../../views/dealform.js';
 import { openSheet, removeSheet } from '../../views/sheet.js';
 import {
@@ -18,13 +18,13 @@ export function dealView(ctx, gameId, askedId) {
   const root = h('section', { class: 'page no-nav' });
   const partBoxes = new Map();
   const totalBox = h('strong', {});
-  const problemBox = h('p', { class: 'neg', 'aria-live': 'polite' });
+  const problemBox = h('p', { class: 'neg sheet-problem', 'aria-live': 'polite' });
   const submit = h('button', { class: 'btn primary block big', type: 'button', onclick: () => saveDeal(ctx, game, existing, sheet) }, 'Enregistrer la feuille');
 
   function problem() {
     if (animalText.trim()) {
       const n = parseWhole(animalText);
-      return n <= MAX_CARD ? `Ajoute la carte de ${n} points, ou efface-la.` : `Cartes Animal : de 0 à ${MAX_CARD} points par carte.`;
+      return n <= MAX_CARD ? `Ajoute la carte de ${plural(n, 'point')}, ou efface-la.` : `Cartes Animal : de 0 à ${MAX_CARD} points par carte.`;
     }
     return validateDeal(sheet, game.playerIds, options)[0] ?? '';
   }
@@ -69,7 +69,7 @@ export function dealView(ctx, gameId, askedId) {
     water: () => (options.side === 'B' ? single('water', 'Îles', units.island, 1) : single('water', 'Longueur', null)),
     animals: () => [
       sheet.animals.length > 0 && h('div', { class: 'chips' }, sheet.animals.map((n, i) => h('button', {
-        type: 'button', class: 'chip', 'aria-label': `Retirer la carte de ${n} points`, onclick: () => set(() => { sheet.animals.splice(i, 1); }),
+        type: 'button', class: 'chip', 'aria-label': `Retirer la carte de ${plural(n, 'point')}`, onclick: () => set(() => { sheet.animals.splice(i, 1); }),
       }, n, h('span', { 'aria-hidden': 'true', class: 'muted' }, '✕')))),
       h('div', { class: 'row' },
         h('input', {
@@ -113,8 +113,7 @@ export function dealView(ctx, gameId, askedId) {
       h('p', { class: 'sheet-options' }, describeOptions(options)),
       rows(options).map(card),
       h('p', { class: 'sheet-total' }, h('span', {}, 'Total'), totalBox),
-      problemBox,
-      h('div', { class: 'sticky-action' }, submit),
+      h('div', { class: 'sticky-action' }, problemBox, submit),
       existing && h('button', { class: 'btn ghost block danger-text', type: 'button', style: 'margin-top:8px', onclick: () => removeSheet(ctx, game, existing) }, 'Effacer cette feuille'),
     );
     refresh();

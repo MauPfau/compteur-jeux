@@ -46,12 +46,13 @@ export function rulesView() {
       ['Bâtiment entouré d\'au moins 3 couleurs', '5'],
       ['Face A : la plus longue rivière, de 1 à 6 jetons', '0, 2, 5, 8, 11, 15, puis 4 par jeton'],
       ['Face B : chaque île', '5'],
-      ['Carte Animal, même incomplète', 'ceux de son emplacement vide le plus bas'],
+      ['Carte Animal, même incomplète', 'le plus grand nombre découvert'],
     ]),
     list(
       'Pour les couleurs autour d\'un bâtiment, seul le jeton du dessus de chaque case compte.',
       'La rivière se mesure d\'un bout à l\'autre par le plus court chemin. Une seule compte.',
       'Une île est un groupe de cases que l\'eau sépare du reste. Il y en a toujours au moins une.',
+      'Les cubes quittent une carte Animal en commençant par le bas : elle vaut le nombre le plus haut qui n\'a plus de cube. Une carte 4, 9, 16 terminée vaut 16 ; s\'il lui reste un cube, 9.',
       'Une carte Animal sans aucun cube posé vaut 0. Il n\'y a jamais de pénalité.',
     ),
     h('p', {}, 'Le plus grand total gagne. À égalité, c\'est celui qui a posé le plus de cubes Animal ; s\'il y a encore égalité, la victoire est partagée.'),
@@ -66,7 +67,7 @@ export function rulesView() {
     list(
       'Face C : comme la face A, mais un bâtiment rapporte 8 points et il lui faut au moins 4 couleurs autour.',
       'Face D : comme la face A, mais certaines cases sont arides. Une case aride devient ordinaire si elle touche de l\'eau. Les arbres valent 2, 4 et 9 sur une case ordinaire, 0 sur une case aride. Un champ d\'au moins 2 jetons vaut 6, si l\'un d\'eux est sur une case ordinaire.',
-      'Sanctuaires : chaque sanctuaire complété rapporte 3 points par case voisine dont le jeton du dessus est de l\'une de ses 2 couleurs. Il ne fait partie ni d\'une rivière, ni d\'une montagne, ni d\'un champ.',
+      'Sanctuaires : une fois par tour, on peut prendre une tuile. Elle compte dans la limite de 4 cartes et permet un empilement normalement interdit. Chaque sanctuaire complété rapporte 3 points par case voisine dont le jeton du dessus est de l\'une de ses 2 couleurs. Il ne fait partie ni d\'une rivière, ni d\'une montagne, ni d\'un champ, mais son jeton du dessus compte pour les bâtiments voisins.',
       'Murmures : un cube seul sur sa case rapporte 2 points, un cube qui la partage avec un cube Animal ou Esprit en rapporte 5.',
     ),
 

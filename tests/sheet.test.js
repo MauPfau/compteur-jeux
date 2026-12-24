@@ -97,3 +97,8 @@ test('un départage incomplet, ou hors de la tête, ne classe personne', () => {
 test('« d\'Anne », « de Benoît »', () => {
   assert.deepEqual(['Anne', 'Élise', 'Hugo', 'Yves', 'Yann', 'Benoît', 'Œdipe'].map(ofName), ['d\'Anne', 'd\'Élise', 'd\'Hugo', 'd\'Yves', 'de Yann', 'de Benoît', 'd\'Œdipe']);
 });
+
+test('plusieurs feuilles manquantes : message', () => {
+  const { store, g } = setup([5]);
+  assert.throws(() => store.finishGame(g.id), /Il manque des feuilles : B et C\./);
+});
