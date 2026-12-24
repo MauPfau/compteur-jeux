@@ -87,7 +87,7 @@ Clé `compteur-magic`, même forme que les autres jeux. Options : `mode`, `life`
 
 ## 6. Ajouts facultatifs au type de jeu
 
-`compute` (remplace le calcul commun), `gameView` (écran de partie), `liveText` (texte de la tuile), `options.map` (joueurs cités dans les réglages, à l'import) ; et la vue des réglages reçoit les joueurs choisis.
+`compute` (remplace le calcul commun), `gameView` (écran de partie), `liveText` (texte de la tuile), `options.clean` (ne garde que les réglages des joueurs de la partie, et suit leur identifiant à l'import) ; et la vue des réglages reçoit les joueurs choisis.
 
 ## 7. Terminé quand
 
