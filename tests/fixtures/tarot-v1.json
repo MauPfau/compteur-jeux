@@ -1,0 +1,206 @@
+{
+  "raw": "{\"version\":1,\"players\":[{\"id\":\"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\"name\":\"Alice\",\"createdAt\":1766000060000},{\"id\":\"16cb62cd-c42b-491c-990b-438dd20208ac\",\"name\":\"Bob\",\"createdAt\":1766000120000},{\"id\":\"bd492acd-9070-4a3a-9438-a0ac6831592b\",\"name\":\"Chloé\",\"createdAt\":1766000180000},{\"id\":\"510f0c09-e677-46c3-93a2-431e51321648\",\"name\":\"David\",\"createdAt\":1766000240000},{\"id\":\"159aa49c-b805-4376-be05-294ca7f55842\",\"name\":\"Ève\",\"createdAt\":1766000300000}],\"games\":[{\"id\":\"2339225d-d83d-4455-90e4-b1f0c5321ec5\",\"createdAt\":1766000360000,\"updatedAt\":1766000840000,\"finishedAt\":1766000780000,\"playerIds\":[\"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\"16cb62cd-c42b-491c-990b-438dd20208ac\",\"bd492acd-9070-4a3a-9438-a0ac6831592b\",\"510f0c09-e677-46c3-93a2-431e51321648\"],\"deals\":[{\"id\":\"69dab4d6-8f25-4969-860e-2b0eec3a3f6e\",\"createdAt\":1766000420000,\"takerId\":\"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\"contract\":\"garde\",\"bouts\":2,\"points\":52,\"pointsFor\":\"attack\",\"petitAuBoutBy\":\"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\"poignees\":[{\"playerId\":\"16cb62cd-c42b-491c-990b-438dd20208ac\",\"size\":\"simple\"}],\"chelem\":{\"announced\":false,\"result\":\"none\"}},{\"id\":\"f1c5c7f0-59ee-495f-a3fc-104b08b52622\",\"createdAt\":1766000540000,\"takerId\":\"16cb62cd-c42b-491c-990b-438dd20208ac\",\"contract\":\"prise\",\"bouts\":2,\"points\":30,\"pointsFor\":\"attack\",\"petitAuBoutBy\":null,\"poignees\":[],\"chelem\":{\"announced\":false,\"result\":\"none\"}},{\"id\":\"600db124-44c6-405a-8290-91f60b85c513\",\"createdAt\":1766000660000,\"takerId\":\"bd492acd-9070-4a3a-9438-a0ac6831592b\",\"contract\":\"garde_sans\",\"bouts\":3,\"points\":91,\"pointsFor\":\"attack\",\"petitAuBoutBy\":null,\"poignees\":[],\"chelem\":{\"announced\":true,\"result\":\"attack\"}}]},{\"id\":\"75e615e1-adf2-417f-95b0-dee431c7b23c\",\"createdAt\":1766000900000,\"updatedAt\":1766001260000,\"finishedAt\":1766001200000,\"playerIds\":[\"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\"16cb62cd-c42b-491c-990b-438dd20208ac\",\"bd492acd-9070-4a3a-9438-a0ac6831592b\",\"510f0c09-e677-46c3-93a2-431e51321648\",\"159aa49c-b805-4376-be05-294ca7f55842\"],\"deals\":[{\"id\":\"e9cd232b-8b91-4232-8c55-418e062e228b\",\"createdAt\":1766000960000,\"takerId\":\"159aa49c-b805-4376-be05-294ca7f55842\",\"contract\":\"garde\",\"bouts\":2,\"points\":52,\"pointsFor\":\"attack\",\"petitAuBoutBy\":null,\"poignees\":[],\"chelem\":{\"announced\":false,\"result\":\"none\"},\"partnerId\":\"bd492acd-9070-4a3a-9438-a0ac6831592b\"},{\"id\":\"f0e7e457-ab96-404a-904b-fb2532dddee5\",\"createdAt\":1766001080000,\"takerId\":\"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\"contract\":\"garde_contre\",\"bouts\":2,\"points\":40.5,\"pointsFor\":\"defense\",\"petitAuBoutBy\":null,\"poignees\":[],\"chelem\":{\"announced\":false,\"result\":\"none\"},\"partnerId\":null}]},{\"id\":\"0fc9ba37-aace-480c-8a49-4d68f1bb835b\",\"createdAt\":1766001320000,\"updatedAt\":1766001440000,\"finishedAt\":null,\"playerIds\":[\"bd492acd-9070-4a3a-9438-a0ac6831592b\",\"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\"159aa49c-b805-4376-be05-294ca7f55842\"],\"deals\":[{\"id\":\"328f146f-af0e-4125-8c58-957b99d5832d\",\"createdAt\":1766001380000,\"takerId\":\"159aa49c-b805-4376-be05-294ca7f55842\",\"contract\":\"garde\",\"bouts\":2,\"points\":40.5,\"pointsFor\":\"attack\",\"petitAuBoutBy\":null,\"poignees\":[],\"chelem\":{\"announced\":false,\"result\":\"none\"}}]}],\"currentGameId\":\"0fc9ba37-aace-480c-8a49-4d68f1bb835b\"}",
+  "backup": "{\n  \"app\": \"compteur-tarot\",\n  \"exportedAt\": \"2025-12-17T19:58:20.000Z\",\n  \"version\": 1,\n  \"players\": [\n    {\n      \"id\": \"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\n      \"name\": \"Alice\",\n      \"createdAt\": 1766000060000\n    },\n    {\n      \"id\": \"16cb62cd-c42b-491c-990b-438dd20208ac\",\n      \"name\": \"Bob\",\n      \"createdAt\": 1766000120000\n    },\n    {\n      \"id\": \"bd492acd-9070-4a3a-9438-a0ac6831592b\",\n      \"name\": \"Chloé\",\n      \"createdAt\": 1766000180000\n    },\n    {\n      \"id\": \"510f0c09-e677-46c3-93a2-431e51321648\",\n      \"name\": \"David\",\n      \"createdAt\": 1766000240000\n    },\n    {\n      \"id\": \"159aa49c-b805-4376-be05-294ca7f55842\",\n      \"name\": \"Ève\",\n      \"createdAt\": 1766000300000\n    }\n  ],\n  \"games\": [\n    {\n      \"id\": \"2339225d-d83d-4455-90e4-b1f0c5321ec5\",\n      \"createdAt\": 1766000360000,\n      \"updatedAt\": 1766000840000,\n      \"finishedAt\": 1766000780000,\n      \"playerIds\": [\n        \"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\n        \"16cb62cd-c42b-491c-990b-438dd20208ac\",\n        \"bd492acd-9070-4a3a-9438-a0ac6831592b\",\n        \"510f0c09-e677-46c3-93a2-431e51321648\"\n      ],\n      \"deals\": [\n        {\n          \"id\": \"69dab4d6-8f25-4969-860e-2b0eec3a3f6e\",\n          \"createdAt\": 1766000420000,\n          \"takerId\": \"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\n          \"contract\": \"garde\",\n          \"bouts\": 2,\n          \"points\": 52,\n          \"pointsFor\": \"attack\",\n          \"petitAuBoutBy\": \"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\n          \"poignees\": [\n            {\n              \"playerId\": \"16cb62cd-c42b-491c-990b-438dd20208ac\",\n              \"size\": \"simple\"\n            }\n          ],\n          \"chelem\": {\n            \"announced\": false,\n            \"result\": \"none\"\n          }\n        },\n        {\n          \"id\": \"f1c5c7f0-59ee-495f-a3fc-104b08b52622\",\n          \"createdAt\": 1766000540000,\n          \"takerId\": \"16cb62cd-c42b-491c-990b-438dd20208ac\",\n          \"contract\": \"prise\",\n          \"bouts\": 2,\n          \"points\": 30,\n          \"pointsFor\": \"attack\",\n          \"petitAuBoutBy\": null,\n          \"poignees\": [],\n          \"chelem\": {\n            \"announced\": false,\n            \"result\": \"none\"\n          }\n        },\n        {\n          \"id\": \"600db124-44c6-405a-8290-91f60b85c513\",\n          \"createdAt\": 1766000660000,\n          \"takerId\": \"bd492acd-9070-4a3a-9438-a0ac6831592b\",\n          \"contract\": \"garde_sans\",\n          \"bouts\": 3,\n          \"points\": 91,\n          \"pointsFor\": \"attack\",\n          \"petitAuBoutBy\": null,\n          \"poignees\": [],\n          \"chelem\": {\n            \"announced\": true,\n            \"result\": \"attack\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"75e615e1-adf2-417f-95b0-dee431c7b23c\",\n      \"createdAt\": 1766000900000,\n      \"updatedAt\": 1766001260000,\n      \"finishedAt\": 1766001200000,\n      \"playerIds\": [\n        \"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\n        \"16cb62cd-c42b-491c-990b-438dd20208ac\",\n        \"bd492acd-9070-4a3a-9438-a0ac6831592b\",\n        \"510f0c09-e677-46c3-93a2-431e51321648\",\n        \"159aa49c-b805-4376-be05-294ca7f55842\"\n      ],\n      \"deals\": [\n        {\n          \"id\": \"e9cd232b-8b91-4232-8c55-418e062e228b\",\n          \"createdAt\": 1766000960000,\n          \"takerId\": \"159aa49c-b805-4376-be05-294ca7f55842\",\n          \"contract\": \"garde\",\n          \"bouts\": 2,\n          \"points\": 52,\n          \"pointsFor\": \"attack\",\n          \"petitAuBoutBy\": null,\n          \"poignees\": [],\n          \"chelem\": {\n            \"announced\": false,\n            \"result\": \"none\"\n          },\n          \"partnerId\": \"bd492acd-9070-4a3a-9438-a0ac6831592b\"\n        },\n        {\n          \"id\": \"f0e7e457-ab96-404a-904b-fb2532dddee5\",\n          \"createdAt\": 1766001080000,\n          \"takerId\": \"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\n          \"contract\": \"garde_contre\",\n          \"bouts\": 2,\n          \"points\": 40.5,\n          \"pointsFor\": \"defense\",\n          \"petitAuBoutBy\": null,\n          \"poignees\": [],\n          \"chelem\": {\n            \"announced\": false,\n            \"result\": \"none\"\n          },\n          \"partnerId\": null\n        }\n      ]\n    },\n    {\n      \"id\": \"0fc9ba37-aace-480c-8a49-4d68f1bb835b\",\n      \"createdAt\": 1766001320000,\n      \"updatedAt\": 1766001440000,\n      \"finishedAt\": null,\n      \"playerIds\": [\n        \"bd492acd-9070-4a3a-9438-a0ac6831592b\",\n        \"77696b50-e19c-41cd-8ce9-9f7a70b55d6e\",\n        \"159aa49c-b805-4376-be05-294ca7f55842\"\n      ],\n      \"deals\": [\n        {\n          \"id\": \"328f146f-af0e-4125-8c58-957b99d5832d\",\n          \"createdAt\": 1766001380000,\n          \"takerId\": \"159aa49c-b805-4376-be05-294ca7f55842\",\n          \"contract\": \"garde\",\n          \"bouts\": 2,\n          \"points\": 40.5,\n          \"pointsFor\": \"attack\",\n          \"petitAuBoutBy\": null,\n          \"poignees\": [],\n          \"chelem\": {\n            \"announced\": false,\n            \"result\": \"none\"\n          }\n        }\n      ]\n    }\n  ],\n  \"currentGameId\": \"0fc9ba37-aace-480c-8a49-4d68f1bb835b\"\n}",
+  "totals": {
+    "0fc9ba37-aace-480c-8a49-4d68f1bb835b": {
+      "bd492acd-9070-4a3a-9438-a0ac6831592b": 52,
+      "77696b50-e19c-41cd-8ce9-9f7a70b55d6e": 52,
+      "159aa49c-b805-4376-be05-294ca7f55842": -104
+    },
+    "75e615e1-adf2-417f-95b0-dee431c7b23c": {
+      "77696b50-e19c-41cd-8ce9-9f7a70b55d6e": 768,
+      "16cb62cd-c42b-491c-990b-438dd20208ac": -282,
+      "bd492acd-9070-4a3a-9438-a0ac6831592b": -138,
+      "510f0c09-e677-46c3-93a2-431e51321648": -282,
+      "159aa49c-b805-4376-be05-294ca7f55842": -66
+    },
+    "2339225d-d83d-4455-90e4-b1f0c5321ec5": {
+      "77696b50-e19c-41cd-8ce9-9f7a70b55d6e": -348,
+      "16cb62cd-c42b-491c-990b-438dd20208ac": -940,
+      "bd492acd-9070-4a3a-9438-a0ac6831592b": 2084,
+      "510f0c09-e677-46c3-93a2-431e51321648": -796
+    }
+  },
+  "stats": [
+    {
+      "id": "bd492acd-9070-4a3a-9438-a0ac6831592b",
+      "name": "Chloé",
+      "gamesPlayed": 3,
+      "gamesFinished": 2,
+      "gamesWon": 1,
+      "totalScore": 1998,
+      "dealsPlayed": 6,
+      "takes": 1,
+      "takesWon": 1,
+      "takePct": 100,
+      "byContract": {
+        "prise": {
+          "count": 0,
+          "won": 0
+        },
+        "garde": {
+          "count": 0,
+          "won": 0
+        },
+        "garde_sans": {
+          "count": 1,
+          "won": 1
+        },
+        "garde_contre": {
+          "count": 0,
+          "won": 0
+        }
+      },
+      "bestDeal": 2160,
+      "worstDeal": -210,
+      "bestGame": 2084,
+      "petitsAuBout": 0,
+      "poignees": 0,
+      "chelems": 1
+    },
+    {
+      "id": "77696b50-e19c-41cd-8ce9-9f7a70b55d6e",
+      "name": "Alice",
+      "gamesPlayed": 3,
+      "gamesFinished": 2,
+      "gamesWon": 1,
+      "totalScore": 472,
+      "dealsPlayed": 6,
+      "takes": 2,
+      "takesWon": 2,
+      "takePct": 100,
+      "byContract": {
+        "prise": {
+          "count": 0,
+          "won": 0
+        },
+        "garde": {
+          "count": 1,
+          "won": 1
+        },
+        "garde_sans": {
+          "count": 0,
+          "won": 0
+        },
+        "garde_contre": {
+          "count": 1,
+          "won": 1
+        }
+      },
+      "bestDeal": 840,
+      "worstDeal": -720,
+      "bestGame": 768,
+      "petitsAuBout": 1,
+      "poignees": 0,
+      "chelems": 0
+    },
+    {
+      "id": "159aa49c-b805-4376-be05-294ca7f55842",
+      "name": "Ève",
+      "gamesPlayed": 2,
+      "gamesFinished": 1,
+      "gamesWon": 0,
+      "totalScore": -170,
+      "dealsPlayed": 3,
+      "takes": 2,
+      "takesWon": 1,
+      "takePct": 50,
+      "byContract": {
+        "prise": {
+          "count": 0,
+          "won": 0
+        },
+        "garde": {
+          "count": 2,
+          "won": 1
+        },
+        "garde_sans": {
+          "count": 0,
+          "won": 0
+        },
+        "garde_contre": {
+          "count": 0,
+          "won": 0
+        }
+      },
+      "bestDeal": 144,
+      "worstDeal": -210,
+      "bestGame": -66,
+      "petitsAuBout": 0,
+      "poignees": 0,
+      "chelems": 0
+    },
+    {
+      "id": "510f0c09-e677-46c3-93a2-431e51321648",
+      "name": "David",
+      "gamesPlayed": 2,
+      "gamesFinished": 2,
+      "gamesWon": 0,
+      "totalScore": -1078,
+      "dealsPlayed": 5,
+      "takes": 0,
+      "takesWon": 0,
+      "takePct": null,
+      "byContract": {
+        "prise": {
+          "count": 0,
+          "won": 0
+        },
+        "garde": {
+          "count": 0,
+          "won": 0
+        },
+        "garde_sans": {
+          "count": 0,
+          "won": 0
+        },
+        "garde_contre": {
+          "count": 0,
+          "won": 0
+        }
+      },
+      "bestDeal": 36,
+      "worstDeal": -720,
+      "bestGame": -282,
+      "petitsAuBout": 0,
+      "poignees": 0,
+      "chelems": 0
+    },
+    {
+      "id": "16cb62cd-c42b-491c-990b-438dd20208ac",
+      "name": "Bob",
+      "gamesPlayed": 2,
+      "gamesFinished": 2,
+      "gamesWon": 0,
+      "totalScore": -1222,
+      "dealsPlayed": 5,
+      "takes": 1,
+      "takesWon": 0,
+      "takePct": 0,
+      "byContract": {
+        "prise": {
+          "count": 1,
+          "won": 0
+        },
+        "garde": {
+          "count": 0,
+          "won": 0
+        },
+        "garde_sans": {
+          "count": 0,
+          "won": 0
+        },
+        "garde_contre": {
+          "count": 0,
+          "won": 0
+        }
+      },
+      "bestDeal": -72,
+      "worstDeal": -720,
+      "bestGame": -282,
+      "petitsAuBout": 0,
+      "poignees": 1,
+      "chelems": 0
+    }
+  ]
+}
