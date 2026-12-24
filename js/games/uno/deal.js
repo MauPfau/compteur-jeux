@@ -36,7 +36,7 @@ export function dealView(ctx, gameId, dealId) {
 
   function handRow(id) {
     const input = h('input', {
-      id: `hand-${id}`, type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: '0',
+      id: `hand-${id}`, type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: 'pts',
       value: form.texts[id] ?? '',
       oninput: (e) => { form.texts[id] = e.target.value; drawPreview(); },
     });

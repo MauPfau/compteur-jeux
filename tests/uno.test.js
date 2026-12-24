@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
 import { computeGame, targetReached } from '../js/results.js';
 import { GAMES } from '../js/games.js';
+import { fmt } from '../js/ui.js';
 import { tarot } from '../js/games/tarot/index.js';
 import { uno } from '../js/games/uno/index.js';
 import { validateDeal, scoreDeal, parseWhole, dealFromForm } from '../js/games/uno/scoring.js';
@@ -123,4 +124,9 @@ test('chaque jeu de la liste est complet', () => {
       assert.equal(typeof g[k], 'function', `${g.id}.${k}`);
     }
   }
+});
+
+test('saisie : espace des milliers acceptée, comme l\'app l\'affiche', () => {
+  for (const t of ['1 000', '1\u00a0000', '1\u202f000', fmt(1000)]) assert.equal(parseWhole(t), 1000);
+  for (const t of ['27 50', '1 00', '1 0000']) assert.ok(Number.isNaN(parseWhole(t)), t);
 });
