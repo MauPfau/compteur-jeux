@@ -23,6 +23,7 @@ const ASSETS = [
   './js/games/7wonders/scoring.js',
   './js/games/7wonders/stats.js',
   './js/games/7wonders/statsview.js',
+  './js/games/7wondersduel/deal.js',
   './js/games/7wondersduel/index.js',
   './js/games/7wondersduel/options.js',
   './js/games/7wondersduel/result.js',

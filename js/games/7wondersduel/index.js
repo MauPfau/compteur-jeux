@@ -3,6 +3,7 @@
 import {
   DEFAULTS, cleanDeal, compute, describeOptions, mapDeal, validateDeal, validateNew, validateOptions,
 } from './scoring.js';
+import { dealView } from './deal.js';
 import { opponents, resultText, resultView } from './result.js';
 import { optionsView } from './options.js';
 import { statsView } from './statsview.js';
@@ -33,7 +34,7 @@ export const duel = {
   describeDeal: () => ({ title: 'Résultat', detail: '', highlight: null }),
   liveText: (game, name) => resultText(game, name) ?? opponents(game, name),
   gameView: resultView,
-  dealView: resultView,
+  dealView,
   statsView,
   rulesView,
 };
