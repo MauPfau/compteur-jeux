@@ -10,9 +10,13 @@ export const progress = (type, game) => (
 
 /** « Égalité entre Anne et Bob. Pièces : Anne 4, Bob 6. Le plus grand nombre l'emporte. » entries : [nom, valeur][]. */
 export function tieText(label, entries) {
-  const shared = new Set(entries.map(([, value]) => value)).size === 1;
+  const best = Math.max(...entries.map(([, value]) => value));
+  const winners = entries.filter(([, value]) => value === best).map(([name]) => name);
   const list = entries.map(([name, value]) => `${name} ${value}`).join(', ');
-  return `Égalité entre ${nameList(entries.map(([name]) => name))}. ${label} : ${list}. ${shared ? 'La victoire est partagée.' : "Le plus grand nombre l'emporte."}`;
+  let outcome = 'Le plus grand nombre l\'emporte.';
+  if (winners.length === entries.length) outcome = 'La victoire est partagée.';
+  else if (winners.length > 1) outcome = `${nameList(winners)} se partagent la victoire.`;
+  return `Égalité entre ${nameList(entries.map(([name]) => name))}. ${label} : ${list}. ${outcome}`;
 }
 
 /**

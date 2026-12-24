@@ -120,4 +120,5 @@ test('départage déjà connu : lu sur la feuille, sans question', () => {
 test('texte du départage', () => {
   assert.equal(tieText('Pièces', [['Anne', 4], ['Bob', 6]]), 'Égalité entre Anne et Bob. Pièces : Anne 4, Bob 6. Le plus grand nombre l\'emporte.');
   assert.equal(tieText('Pièces', [['Anne', 6], ['Bob', 6]]), 'Égalité entre Anne et Bob. Pièces : Anne 6, Bob 6. La victoire est partagée.');
+  assert.equal(tieText('Pièces', [['Anne', 6], ['Bob', 6], ['Chloé', 4]]), 'Égalité entre Anne, Bob et Chloé. Pièces : Anne 6, Bob 6, Chloé 4. Anne et Bob se partagent la victoire.');
 });
