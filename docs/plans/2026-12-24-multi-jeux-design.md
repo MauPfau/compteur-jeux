@@ -1,6 +1,6 @@
 # Compteur multi-jeux : document de conception
 
-Date : 2026-12-24. Statut : **validé par le propriétaire le 2026-12-24**. Les points 1 et 2 de la section 11 restent à confirmer avant leur lot.
+Date : 2026-12-24. Statut : **validé par le propriétaire le 2026-12-24**. Points 1 et 2 de la section 11 confirmés le même jour.
 
 Légende : (owner) = décidé par le propriétaire ; (Claude) = choix proposé, à corriger si besoin.
 
@@ -138,24 +138,26 @@ Exemples du livret : 3 pariés et 3 faits → +60 ; 2 pariés et 4 faits → −
 
 - **Joueurs** : exactement 4, choisis dans l'ordre autour de la table. Les équipes sont 1 et 3 contre 2 et 4, affichées avant de commencer. Le tableau et la courbe montrent les **deux équipes**.
 - **Score visé** : 1000, modifiable.
-- **Saisie d'une donne** : preneur, contrat (80 à 180 par 10, ou capot), normal / coinché / surcoinché, points faits par les preneurs ou par la défense (0 à 162, dix de der compris), belote (aucune, équipe 1 ou équipe 2), capot réalisé par les preneurs. Avec un capot réalisé ou un contrat capot, les points ne sont pas demandés.
-- **Contrat réussi** si les deux conditions sont réunies (points exacts, avant arrondi, belote comprise) :
+- **Saisie d'une donne** : preneur, contrat (80 à 240 par 10, ou capot), normal / coinché / surcoinché, points faits par les preneurs ou par la défense (0 à 162, dix de der compris), belote (aucune, équipe 1 ou équipe 2), annonces (aucune, ou l'équipe dont les annonces comptent et leur total), capot réalisé par les preneurs. Avec un capot réalisé ou un contrat capot, les points ne sont pas demandés.
+- **Contrat réussi** si les deux conditions sont réunies (points exacts, avant arrondi, belote et annonces comprises) :
   1. les preneurs atteignent le contrat (ou font les 8 plis pour un capot demandé) ;
   2. les preneurs ont strictement plus de points que la défense.
 - **Calcul** (règlement de la Fédération Française de Belote) :
 
 | Cas | Preneurs | Défense |
 |---|---|---|
-| Réussi | leurs points + belote + contrat | leurs points + belote |
-| Réussi, coinché ×2 ou surcoinché ×4 | (160 + belote + contrat) × 2 ou 4 | sa belote seulement |
-| Chuté | leur belote seulement | 160 + belote + contrat |
-| Chuté, coinché ou surcoinché | leur belote seulement | (160 + belote + contrat) × 2 ou 4 |
+| Réussi | leurs points + belote + annonces + contrat | leurs points + belote + annonces |
+| Réussi, coinché ×2 ou surcoinché ×4 | (160 + belote + toutes les annonces + contrat) × 2 ou 4 | sa belote seulement |
+| Chuté | leur belote seulement | 160 + belote + toutes les annonces + contrat |
+| Chuté, coinché ou surcoinché | leur belote seulement | (160 + belote + toutes les annonces + contrat) × 2 ou 4 |
 
 - « belote » = 20 pour l'équipe qui l'a, 0 sinon. Elle est imprenable. « contrat » vaut 250 pour un capot demandé.
-- **Capot réalisé par les preneurs**, demandé ou non : leurs points valent 252. Si c'est coinché ou surcoinché, 250 remplace 160.
+- **Annonces** (owner) : tierce 20, cinquante 50, cent ou carré d'As, 10, Rois ou Dames 100, carré de 9 150, carré de Valets 200. À la table, une seule équipe voit les siennes comptées, celle qui a la plus forte. « Toutes les annonces » veut dire qu'elles vont à l'équipe qui marque, même si c'est l'autre qui les avait.
+- (Claude) Avec les annonces, on peut demander plus de 180. L'app va jusqu'à 240 : le capot vaut 250 et rien ne passe au-dessus.
+- **Capot réalisé par les preneurs**, demandé ou non : leurs points valent 252, et les annonces de la défense leur reviennent. Si c'est coinché ou surcoinché, 250 remplace 160.
 - Le score de chaque équipe est arrondi à la dizaine la plus proche (84 → 80, 85 → 90).
 - **Stats par joueur** : parties jouées et gagnées, prises, prises réussies (nombre et %), contrats coinchés réussis et chutés, capots réalisés, meilleure donne de son équipe.
-- (Claude) Hors périmètre : annonces (tierce, cinquante, cent, carré), sans atout, tout atout et générale. La couleur d'atout n'est pas demandée, car elle ne change pas les points.
+- (Claude) Hors périmètre : comparaison des annonces entre les deux équipes (elle se fait à la table), renonce, sans atout, tout atout et générale. La couleur d'atout n'est pas demandée, car elle ne change pas les points.
 - (Claude) La règle « on ne gagne pas la partie grâce à une belote seule » est rappelée dans la page Règles, pas contrôlée par l'app.
 
 Exemples, qui deviendront des tests :
@@ -173,6 +175,15 @@ Exemples, qui deviendront des tests :
 | Capot demandé et réussi, belote preneurs | 520 | 0 |
 | Capot non demandé, contrat 120 | 370 | 0 |
 | Capot demandé et chuté | 0 | 410 |
+| Contrat 100, 80 faits, tierce preneurs | 200 | 80 |
+| Contrat 100, 110 faits, tierce en défense | 210 | 70 |
+| Contrat 100, 110 faits, cent en défense (152 contre 110) | 0 | 360 |
+| Contrat 120, 60 faits, cinquante preneurs | 0 | 330 |
+| Contrat 100 coinché, 110 faits, tierce en défense | 560 | 0 |
+| Contrat 100 coinché, 70 faits, tierce preneurs | 0 | 560 |
+| Capot non demandé, contrat 120, cinquante en défense | 420 | 0 |
+| Capot demandé et chuté, cent preneurs | 0 | 510 |
+| Contrat 200, 110 faits, cent preneurs | 410 | 50 |
 
 Le site de la FFB et son règlement en PDF ne concordent pas partout (capot chuté, belote). Ce document suit le PDF, qui est cohérent.
 
@@ -325,7 +336,7 @@ Mise en forme des tuiles, textes des pages Règles (résumés écrits pour l'app
 
 ## 11. À confirmer par le propriétaire
 
-1. **Coinche** : barème FFB ci-dessus, **sans annonces**. Est-ce ainsi que vous comptez à votre table ?
+1. **Coinche** : barème FFB ci-dessus. **Confirmé par le propriétaire le 2026-12-24 : avec les annonces.**
 2. **Skull King** : les bonus des cartes avancées (Butin, Rascal) sont inclus. **Confirmé par le propriétaire le 2026-12-24.**
 3. **Uno** : le gagnant marque les points des autres, premier à 500.
 4. **Harmonies** : les deux extensions de 2026 sont prises en compte, Pulse (sans effet sur le comptage) et Crescendo. Le mode solo est laissé de côté.

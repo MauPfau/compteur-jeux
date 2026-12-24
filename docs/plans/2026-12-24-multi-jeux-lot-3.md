@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** la Coinche est jouable à deux équipes, de la création de la partie au classement final, avec le barème de la Fédération Française de Belote.
+**Goal:** la Coinche est jouable à deux équipes, de la création de la partie au classement final, avec le barème de la Fédération Française de Belote, annonces comprises.
 
 **Architecture:** la base commune apprend une seule chose facultative : un jeu peut compter les points par équipe. Les colonnes du tableau, la courbe et le classement suivent alors les équipes, et non les joueurs. La Coinche est ensuite un nouveau type de jeu dans `js/games/coinche/`. Le Tarot, l'Uno et le Skull King ne changent pas.
 
@@ -12,14 +12,6 @@
 
 risk: normal
 
-## À confirmer par le propriétaire avant de commencer
-
-**Les annonces** (tierce, cinquante, cent, carré). Ce plan suit la spécification validée : **sans annonces**. Mais le règlement de la FFB dit : « La coinche se joue toujours avec les annonces. » Si vous les comptez à votre table, la tâche 2 et la tâche 4 changent ainsi :
-
-- la donne garde en plus `announces: { side, points }`, car une seule équipe voit ses annonces comptées ;
-- ces points comptent pour atteindre le contrat ; ils vont aux preneurs si un contrat coinché ou un capot est réussi, à la défense si le contrat chute ;
-- la saisie gagne un choix « Annonces : aucune / équipe 1 / équipe 2 » et des boutons +20, +50, +100, +150, +200.
-
 ## Global Constraints
 
 - Aucune dépendance, aucune étape de construction. Textes, documents et commits en français. Pas d'`innerHTML`.
@@ -28,13 +20,13 @@ risk: normal
 - Clé de stockage : `compteur-coinche`. Les scores ne sont jamais stockés, ils sont recalculés.
 - Les règles qui protègent les données sont dans `js/store.js`, pas seulement dans les écrans.
 - Tout nouveau fichier de `js/` entre dans `ASSETS` de `sw.js` dans la même tâche.
-- Hors périmètre : sans atout, tout atout, générale, couleur d'atout, indicateur du donneur. Rien pour Harmonies.
+- Hors périmètre : comparaison des annonces des deux équipes (faite à la table), renonce, sans atout, tout atout, générale, couleur d'atout, indicateur du donneur. Rien pour Harmonies.
 - Vérification à la fin de chaque tâche : `bash .claude/verify.sh` (attendu : `fail 0`, `check : OK`). Départ : 85 tests.
 - Branche : `coinche`. **Ne rien pousser sans l'accord du propriétaire.**
 
 ## Review Focus
 
-1. Corriger le preneur d'une donne déjà enregistrée : la belote reste à l'équipe qui l'avait (tâche 2).
+1. Corriger le preneur d'une donne déjà enregistrée : la belote et les annonces restent à l'équipe qui les avait (tâche 2).
 2. Les deux équipes dépassent le score visé à la même donne : la plus haute gagne ; à égalité, une donne de plus (tâche 2).
 3. Saisir les points de la défense au lieu de ceux des preneurs : même résultat (tâche 4).
 4. Importer une sauvegarde dans un téléphone où les joueurs existent déjà sous le même nom : équipes et preneurs restent justes (tâche 2).
@@ -42,11 +34,14 @@ risk: normal
 
 ## Décisions
 
+- (propriétaire) Annonces comptées.
 - (propriétaire) Équipes 1 et 3 contre 2 et 4, barème et contrôles de la spécification.
 - (Claude) Une équipe s'appelle par ses joueurs : « Anne et Chloé ».
 - (Claude) Fin de partie selon la FFB (10.4) : si les deux équipes dépassent le score visé, la plus haute gagne ; à égalité, l'app demande une donne de plus. L'app ne termine jamais seule, donc on peut continuer si le score n'est atteint que grâce à une belote ; la page Règles le rappelle.
 - (Claude) La donne garde les points des **preneurs**. La saisie accepte ceux de la défense et les convertit (162 − points).
-- (Claude) La belote est gardée par équipe, pas par camp preneur ou défense : corriger le preneur ne la déplace pas.
+- (Claude) La belote et les annonces sont gardées par équipe, pas par camp preneur ou défense : corriger le preneur ne les déplace pas.
+- (Claude) L'app garde le total des annonces d'une équipe, pas leur détail : les boutons l'additionnent. Une seule équipe en a, comme le veut le règlement.
+- (Claude) Contrats de 80 à 240, ou capot : les annonces permettent de demander plus de 180.
 - (Claude) Stats : prises et contrats coinchés comptent pour le preneur seul ; capots réalisés et meilleure donne comptent pour les deux joueurs de l'équipe.
 - (Claude) Si les quatre joueurs passent, il n'y a rien à enregistrer.
 
@@ -128,15 +123,16 @@ test('fin de partie : le jeu reçoit le nom des équipes', () => {
 **Interfaces:**
 - Consumes: `type.sides`, `type.ending` (tâche 1)
 - Produces:
-  - Donne : `{ takerId, contract: 80 | 90 | … | 180 | 'capot', level: 1 | 2 | 4, points: 0..162 | null, capot: boolean, belote: 't1' | 't2' | null }` ; `points` = points des preneurs ; `null` si `capot` est vrai ou si `contract` vaut `'capot'`
-  - `scoring.js` : `CONTRACTS`, `LEVELS` (1 « Normal », 2 « Coinché », 4 « Surcoinché »), `TOTAL = 162`, `sides(playerIds)`, `cleanDeal`, `validateDeal`, `scoreDeal(deal, playerIds)` → `{ scores: { t1, t2 }, made: boolean, takers: 't1' | 't2' }`, `mapDeal`, `ending`
+  - Donne : `{ takerId, contract: 80 | 90 | … | 240 | 'capot', level: 1 | 2 | 4, points: 0..162 | null, capot: boolean, belote: 't1' | 't2' | null, announces: { side: 't1' | 't2', points: number } | null }` ; `points` = points des preneurs ; `null` si `capot` est vrai ou si `contract` vaut `'capot'`
+  - `scoring.js` : `CONTRACTS`, `LEVELS` (1 « Normal », 2 « Coinché », 4 « Surcoinché »), `TOTAL = 162`, `ANNOUNCES` = `[{ points, label }]` (20 « Tierce », 50 « Cinquante », 100 « Cent ou carré », 150 « Carré de 9 », 200 « Carré de Valets »), `MAX_ANNOUNCES = 550`, `sides(playerIds)`, `cleanDeal`, `validateDeal`, `scoreDeal(deal, playerIds)` → `{ scores: { t1, t2 }, made: boolean, takers: 't1' | 't2' }`, `mapDeal`, `ending`
 
 - [ ] **Step 1 : Écrire `tests/coinche.test.js`** (imports : `createStore` et `memoryStorage` de `store.js`, `computeGame` et `gameEnding` de `results.js`, `coinche` de son `index.js`, le reste de `scoring.js`)
 
 ```js
 const IDS = ['a', 'b', 'c', 'd'];
-const deal = (contract, points, more = {}) => ({ takerId: 'a', contract, level: 1, points, capot: false, belote: null, ...more });
+const deal = (contract, points, more = {}) => ({ takerId: 'a', contract, level: 1, points, capot: false, belote: null, announces: null, ...more });
 const CAPOT = { capot: true };
+const ann = (side, points) => ({ announces: { side, points } });
 const score = (...args) => { const { scores } = scoreDeal(deal(...args), IDS); return [scores.t1, scores.t2]; };
 
 test('exemples de la spécification (règlement FFB) : preneurs, défense', () => {
@@ -162,6 +158,18 @@ test('surcoinche, capot coinché, belote qui fait passer le contrat', () => {
   assert.deepEqual(score(100, 80, { belote: 't1' }), [200, 80]);
 });
 
+test('annonces : elles comptent pour le contrat et vont à l\'équipe qui marque', () => {
+  assert.deepEqual(score(100, 80, ann('t1', 20)), [200, 80]);
+  assert.deepEqual(score(100, 110, ann('t2', 20)), [210, 70]);
+  assert.deepEqual(score(100, 110, ann('t2', 100)), [0, 360], '152 contre 110');
+  assert.deepEqual(score(120, 60, ann('t1', 50)), [0, 330]);
+  assert.deepEqual(score(100, 110, { level: 2, ...ann('t2', 20) }), [560, 0]);
+  assert.deepEqual(score(100, 70, { level: 2, ...ann('t1', 20) }), [0, 560]);
+  assert.deepEqual(score(120, null, { ...CAPOT, ...ann('t2', 50) }), [420, 0]);
+  assert.deepEqual(score('capot', null, ann('t1', 100)), [0, 510]);
+  assert.deepEqual(score(200, 110, ann('t1', 100)), [410, 50]);
+});
+
 test('le preneur désigne l\'équipe ; la belote ne suit pas une correction du preneur', () => {
   const d = deal(100, 110, { belote: 't2' });
   assert.deepEqual(scoreDeal({ ...d, takerId: 'c' }, IDS).scores, { t1: 210, t2: 70 });
@@ -173,12 +181,14 @@ test('donne refusée', () => {
   bad(deal(100, 110, { takerId: 'z' }), /Choisis le preneur\./);
   bad(deal(null, 110), /Choisis le contrat\./);
   bad(deal(85, 110), /Choisis le contrat\./);
-  bad(deal(190, 110), /Choisis le contrat\./);
+  bad(deal(250, 110), /Choisis le contrat\./);
   bad(deal(100, 110, { level: 3 }), /coinché/);
   bad(deal(100, null), /Indique les points/);
   bad(deal(100, 163), /de 0 à 162/);
   bad(deal(100, 80.5), /de 0 à 162/);
   bad(deal(100, 110, { belote: 'a' }), /Belote/);
+  for (const points of [0, 10, 30, 25, 560]) bad(deal(100, 110, ann('t1', points)), /annonces/);
+  bad(deal(100, 110, ann('a', 20)), /annonces/);
   assert.deepEqual(cleanDeal(deal(100, 110, CAPOT)).points, null);
 });
 
@@ -219,9 +229,9 @@ test('sauvegarde et réimport avec des joueurs déjà connus', () => {
 ```
 
 - [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, modules introuvables.
-- [ ] **Step 3 : Écrire `scoring.js`** avec le barème de la spécification. Un contrat est jugé sur les points exacts ; l'arrondi à la dizaine (85 → 90) vient après.
+- [ ] **Step 3 : Écrire `scoring.js`** avec le barème de la spécification. Un total d'annonces est un multiple de 10, de 20 à 550, sauf 30. Un contrat est jugé sur les points exacts ; l'arrondi à la dizaine (85 → 90) vient après.
 - [ ] **Step 4 : Écrire `index.js`** : `id: 'coinche'`, `name: 'Coinche'`, `storageKey: 'compteur-coinche'`, `dealWord: 'donne'`, `players: { min: 4, max: 4, error: 'Choisis 4 joueurs.', hint: 'Touche les 4 joueurs dans l\'ordre autour de la table : le 1er joue avec le 3e, le 2e avec le 4e.' }`, `targetScore: 1000`, `signedScores: false`, `highlightHint: 'Case verte = équipe qui a pris.'`. `describeDeal` : titre « Anne, 100 » ou « Anne, capot », détail « réussi » ou « chuté », suivi de « coinché » ou « surcoinché » s'il y a lieu, équipe du preneur en valeur.
-- [ ] **Step 5 : Lancer** les vérifications. Attendu : `pass 95`, `check : OK`.
+- [ ] **Step 5 : Lancer** les vérifications. Attendu : `pass 96`, `check : OK`.
 - [ ] **Step 6 : Commit** `feat: calcul et données de la Coinche`
 
 ---
@@ -253,7 +263,7 @@ test('statistiques : prises au preneur, victoire et capots à l\'équipe', () =>
 
 - [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, module introuvable.
 - [ ] **Step 3 : Écrire `stats.js`.** Une partie gagnée = équipe 1re (ex æquo compris) d'une partie terminée. Tri : parties gagnées, puis pourcentage de prises réussies, puis nom.
-- [ ] **Step 4 : Lancer** les vérifications. Attendu : `pass 96`, `check : OK`.
+- [ ] **Step 4 : Lancer** les vérifications. Attendu : `pass 97`, `check : OK`.
 - [ ] **Step 5 : Commit** `feat: statistiques de la Coinche`
 
 ---
@@ -269,31 +279,37 @@ test('statistiques : prises au preneur, victoire et capots à l\'équipe', () =>
 - Consumes: `openDeal`, `saveDeal`, `removeDeal`, `field`, `seg`, `parseWhole`, `sideNamer`, `coincheStats`
 
 - [ ] **Step 1 : Ajouter `coinche` à `GAMES` et lancer** `npm test`. Attendu : échec de « chaque jeu de la liste est complet » sur `coinche.dealView`.
-- [ ] **Step 2 : Saisie d'une donne.** « Normal » et « Aucune » sont choisis au départ ; le reste est vide. Boutons de contrat sur 4 colonnes.
+- [ ] **Step 2 : Saisie d'une donne.** « Normal » et « Aucune » sont choisis au départ ; le reste est vide. Boutons de contrat sur 6 colonnes (3 lignes).
 
 ```
 Nouvelle donne (n° 3)
 Qui prend ?      [Anne] [Benoît] [Chloé] [David]
-Contrat          [80] [90] [100] [110] … [180] [Capot]
+Contrat          [80] [90] [100] [110] … [240] [Capot]
                  [Normal] [Coinché] [Surcoinché]
 Points de        [Anne et Chloé] [Benoît et David]
                  [ 110 ]   l'autre équipe : 52
                  [ ] Capot : les preneurs ont fait les 8 plis
 Belote           [Aucune] [Anne et Chloé] [Benoît et David]
-Contrat réussi : 110 pour 100
-Anne et Chloé 210 · Benoît et David 50
+Annonces         [Aucune] [Anne et Chloé] [Benoît et David]
+                 [Tierce +20] [Cinquante +50] [Cent ou carré +100]
+                 [Carré de 9 +150] [Carré de Valets +200]
+                 Total : 20   [Effacer]
+Contrat réussi : 130 pour 100
+Anne et Chloé 230 · Benoît et David 50
 [ Valider la donne ]
 ```
 
   - « Points de » est réglé au départ sur l'équipe qui prend. Changer d'équipe garde le nombre saisi et le rapporte à l'autre équipe.
   - Contrat « Capot » : les points et la case sont remplacés par « Réussi » / « Chuté ».
   - Case « Capot » cochée : le champ de points disparaît.
+  - Annonces : les boutons apparaissent quand une équipe est choisie, avec le rappel « Seule l'équipe qui a la plus forte annonce les compte toutes. » Changer d'équipe garde le total.
   - Tant qu'il manque quelque chose, l'aperçu dit quoi et le bouton reste inactif.
-- [ ] **Step 3 : Stats et règles.** Stats : Parties jouées, Parties gagnées / terminées, Prises réussies (nombre et %), Coinchés réussis / chutés, Capots réalisés, Meilleure donne. Règles : résumé écrit pour l'app (enchères, valeur des cartes, belote, dix de der, capot, calcul, fin de partie dont le cas de la belote seule), avec ce que l'app ne compte pas, et le lien vers le règlement FFB donné dans les sources de la spécification.
-- [ ] **Step 4 : Lancer** les vérifications. Attendu : `pass 96`, `check : OK`.
+- [ ] **Step 3 : Stats et règles.** Stats : Parties jouées, Parties gagnées / terminées, Prises réussies (nombre et %), Coinchés réussis / chutés, Capots réalisés, Meilleure donne. Règles : résumé écrit pour l'app (enchères, valeur des cartes, belote, annonces et façon de les départager, dix de der, capot, calcul, fin de partie dont le cas de la belote seule), avec ce que l'app ne compte pas, et le lien vers le règlement FFB donné dans les sources de la spécification.
+- [ ] **Step 4 : Lancer** les vérifications. Attendu : `pass 97`, `check : OK`.
 - [ ] **Step 5 : Essai dans Edge sans fenêtre**, à 375×812, en clair et en sombre :
   - partie complète jusqu'au score visé, égalité puis donne de départage, classement final par équipe ;
   - points saisis pour les preneurs puis pour la défense : même score ;
+  - annonces : tierce puis cent ajoutés, effacés, équipe changée ; annonce de la défense qui fait chuter le contrat ;
   - capot demandé réussi et chuté, capot non demandé ;
   - correction du preneur d'une ancienne donne, belote inchangée ;
   - noms de 30 caractères : tableau, courbe et accueil sans débordement ;

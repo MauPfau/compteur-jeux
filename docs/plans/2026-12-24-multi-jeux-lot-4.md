@@ -23,7 +23,7 @@ risk: normal
 - Les règles qui protègent les données sont dans `js/store.js`, pas seulement dans les écrans : une page restée ouverte ne doit jamais produire une partie que l'app refuse de réimporter.
 - Tout nouveau fichier de `js/` entre dans `ASSETS` de `sw.js` dans la même tâche.
 - Hors périmètre : mode solo et soleils, calcul de l'effet des cartes Esprit.
-- Vérification à la fin de chaque tâche : `bash .claude/verify.sh` (attendu : `fail 0`, `check : OK`). Les nombres de tests ci-dessous s'ajoutent à **N**, le nombre de tests de `master` au départ (96 si le lot 3 suit son plan sans test de plus).
+- Vérification à la fin de chaque tâche : `bash .claude/verify.sh` (attendu : `fail 0`, `check : OK`). Les nombres de tests ci-dessous s'ajoutent à **N**, le nombre de tests de `master` au départ (97 si le lot 3 suit son plan sans test de plus).
 - Branche : `harmonies`. **Ne rien pousser sans l'accord du propriétaire.**
 
 ## Review Focus
