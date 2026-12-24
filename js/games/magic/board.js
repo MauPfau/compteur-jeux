@@ -129,6 +129,7 @@ export function boardView(ctx, gameId) {
   }
 
   function undo() {
+    store.sync(); // une autre page a pu ajouter un changement
     const last = game().deals.at(-1);
     if (!last) return;
     attempt(() => {
@@ -140,10 +141,10 @@ export function boardView(ctx, gameId) {
     });
   }
   const undoButton = h('button', { type: 'button', class: 'btn small', onclick: undo }, 'Annuler');
-  const finish = () => askWinner(root, game(), name, (winnerIds) => {
-    attempt(() => { finishWith(store, gameId, winnerIds); ctx.render(); });
-  });
-  const endButton = h('button', { type: 'button', class: 'btn small mtg-end', onclick: finish });
+  const end = (winnerIds) => attempt(() => { finishWith(store, gameId, winnerIds); ctx.render(); });
+  const finish = () => askWinner(root, game(), name, end);
+  // Un seul joueur encore en jeu : rien à demander.
+  const endButton = h('button', { type: 'button', class: 'btn small mtg-end', onclick: () => end(gameState(game()).alive) });
   const bar = h('div', { class: 'mtg-bar' }, undoButton, endButton,
     h('button', { type: 'button', class: 'btn small', onclick: () => openTools(ctx, gameId, { root, undo, finish }) }, 'Outils'));
 

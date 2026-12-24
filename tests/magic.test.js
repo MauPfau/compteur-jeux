@@ -10,7 +10,7 @@ import { magic } from '../js/games/magic/index.js';
 import { pressable } from '../js/games/magic/press.js';
 import { seats } from '../js/games/magic/seats.js';
 import { createTapper } from '../js/games/magic/tap.js';
-import { finishWith, roll } from '../js/games/magic/tools.js';
+import { finishWith, isOutside, roll } from '../js/games/magic/tools.js';
 import { magicStats } from '../js/games/magic/stats.js';
 
 const name = (id) => id.toUpperCase();
@@ -120,7 +120,7 @@ test('appuis rapprochés : un seul changement', () => {
   assert.equal(t.tap(life(a, -10)), -12);
   assert.deepEqual(store.game(g.id).deals.map((d) => d.n), [-12]);
   t.tap(life(b, -1)); t.tap(life(a, -1)); clock.t = 6000; t.tap(life(a, -1));
-  assert.deepEqual(store.game(g.id).deals.map((d) => d.n), [-12, -1, -1, -1]);
+  assert.deepEqual(store.game(g.id).deals.map((d) => [d.playerId, d.n]), [[b, -1], [a, -13], [a, -1]]);
 });
 test('erreur corrigée aussitôt : rien dans le journal', () => {
   const { store, g, a, clock } = play();
@@ -216,4 +216,42 @@ test('clavier et lecteur d\'écran : le clic seul compte', () => {
   fire('pointerdown'); fire('pointerup'); fire('click', { detail: 0 });
   wait(2000); fire('click', { detail: 1 });
   assert.deepEqual(steps, [1, 1, 1]);
+});
+test('deux joueurs qui appuient en alternance : un changement chacun, le dernier touché en dernier', () => {
+  const { store, g, a, b, clock } = play();
+  const t = createTapper(store, g.id, { now: () => clock.t });
+  const list = () => store.game(g.id).deals.map((d) => [d.playerId, d.n]);
+  t.tap(life(a, -1)); t.tap(life(b, -1)); t.tap(life(a, -1)); t.tap(life(b, -1));
+  assert.equal(t.tap(life(a, -1)), -3);
+  assert.deepEqual(list(), [[b, -2], [a, -3]]);
+  assert.equal(t.tap(life(b, 2)), 0, 'corrigé aussitôt : rien ne reste');
+  assert.deepEqual(list(), [[a, -3]]);
+});
+test('changement trop grand en alternance : refusé sans rien perdre', () => {
+  const { store, g, a, b, clock } = play();
+  const t = createTapper(store, g.id, { now: () => clock.t });
+  t.tap(life(a, 999)); t.tap(life(b, -1));
+  assert.throws(() => t.tap(life(a, 1)));
+  assert.deepEqual(store.game(g.id).deals.map((d) => d.n), [999, -1]);
+});
+test('match nul entre les derniers éliminés : les autres restent derrière', () => {
+  const out = (playerId) => ({ kind: 'out', playerId });
+  const g = game([out('b'), out('a'), out('c'), { kind: 'winner', winnerIds: ['a', 'c'] }], { finishedAt: 1 });
+  assert.deepEqual(compute(g).ranking.map((r) => [r.id, r.rank]), [['a', 1], ['c', 1], ['b', 3]]);
+});
+test('fenêtre : seul un appui en dehors la ferme, pas sur sa marge', () => {
+  const rect = { left: 10, top: 20, right: 110, bottom: 220 };
+  assert.equal(isOutside(rect, { clientX: 14, clientY: 100 }), false);
+  assert.equal(isOutside(rect, { clientX: 5, clientY: 100 }), true);
+  assert.equal(isOutside(rect, { clientX: 50, clientY: 230 }), true);
+});
+test('sauvegarde abîmée : refusée avec un message en français, sans rien changer', () => {
+  const { store } = play();
+  const data = JSON.parse(store.exportData());
+  for (const deal of ['texte', 5, [], { kind: 'winner', winnerIds: 5 }, { kind: 'winner', winnerIds: 'ab' }]) {
+    const copy = createStore(magic, memoryStorage());
+    const bad = { ...data, games: [{ ...data.games[0], deals: [deal] }] };
+    assert.throws(() => copy.importData(JSON.stringify(bad)), /^Error: Sauvegarde refusée : (Action mal formée|action invalide)/, JSON.stringify(deal));
+    assert.equal(copy.games().length, 0);
+  }
 });

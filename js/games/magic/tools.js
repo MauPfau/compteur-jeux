@@ -1,6 +1,6 @@
 // Outils de table (annuler, tirages, journal) et fin d'une partie de Magic.
-import { h, fill, confirmDialog, fmtTime, toast } from '../../ui.js';
-import { fold } from '../../views/dealform.js';
+import { h, fill, confirmDialog, fmtTime, ofName, toast } from '../../ui.js';
+import { fold, keepFocus } from '../../views/dealform.js';
 import { deleteGamesMessage } from '../../views/home.js';
 import { nameList } from '../../results.js';
 import { describeAction, gameState } from './state.js';
@@ -32,35 +32,59 @@ export async function removeGame({ type, store, go, link }, game) {
   go(link('/'));
 }
 
+/** L'appui est-il en dehors de ce rectangle ? La marge intérieure d'une fenêtre en fait partie. */
+export const isOutside = (rect, { clientX: x, clientY: y }) => x < rect.left || x > rect.right || y < rect.top || y > rect.bottom;
+
 /** Boîte de dialogue ajoutée dans la page : elle disparaît avec elle. */
 export function openDialog(root, attrs, content) {
   const dlg = h('dialog', { ...attrs, class: `dialog mtg-dialog ${attrs.class ?? ''}` }, content);
   dlg.addEventListener('close', () => dlg.remove());
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg && isOutside(dlg.getBoundingClientRect(), e)) dlg.close(); });
   root.append(dlg);
   dlg.showModal();
   return dlg;
 }
 
+/** « Victoire de Léa », « Match nul entre Léa et Tom », ou null si personne n'est désigné. */
+export function outcome(game, name) {
+  const { winnerIds } = gameState(game);
+  if (winnerIds.length > 1) return `Match nul entre ${nameList(winnerIds.map(name))}`;
+  return winnerIds.length ? `Victoire ${ofName(name(winnerIds[0]))}` : null;
+}
+
 /**
- * Demande qui a gagné, puis termine. Avec un seul joueur encore en jeu, il n'y a rien à demander.
+ * Demande qui a gagné : un nom, ou plusieurs pour un match nul. Les joueurs hors jeu restent proposés,
+ * car les derniers peuvent perdre en même temps.
  * @param {(winnerIds: string[]) => void} onPick
  */
 export function askWinner(root, game, name, onPick) {
-  const { alive } = gameState(game);
-  const candidates = alive.length ? alive : game.playerIds;
-  if (candidates.length === 1) {
-    onPick(candidates);
-    return;
-  }
-  const pick = (ids) => () => { dlg.close(); onPick(ids); };
-  const dlg = openDialog(root, { 'aria-label': 'Qui a gagné ?' }, [
+  const { alive, outOrder } = gameState(game);
+  const candidates = [...alive, ...[...outOrder].reverse()];
+  let picked = alive.length === 1 ? alive : [];
+  const body = h('div', { class: 'mtg-detail' });
+
+  const label = () => {
+    if (!picked.length) return 'Choisis au moins un joueur';
+    return `Terminer : ${picked.length > 1 ? 'match nul' : `victoire ${ofName(name(picked[0]))}`}`;
+  };
+  const draw = () => keepFocus(body, () => fill(body,
     h('h2', {}, 'Qui a gagné ?'),
-    h('div', { class: 'mtg-choices' },
-      candidates.map((id) => h('button', { type: 'button', class: 'btn block', onclick: pick([id]) }, name(id))),
-      h('button', { type: 'button', class: 'btn block', onclick: pick(candidates) }, 'Match nul'),
-      h('button', { type: 'button', class: 'btn ghost block', onclick: () => dlg.close() }, 'Continuer la partie')),
-  ]);
+    h('p', { class: 'hint' }, 'Touche plusieurs noms pour un match nul.'),
+    h('div', { class: 'chips', role: 'group', 'aria-label': 'Gagnants' }, candidates.map((id) => {
+      const on = picked.includes(id);
+      return h('button', {
+        type: 'button', class: `chip ${on ? 'on' : ''}`, 'aria-pressed': on ? 'true' : 'false', 'data-key': id,
+        onclick: () => { picked = candidates.filter((x) => (x === id ? !on : picked.includes(x))); draw(); },
+      }, name(id), !alive.includes(id) && h('span', { class: 'muted small' }, 'hors jeu'));
+    })),
+    h('div', { class: 'mtg-choices mtg-actions' },
+      h('button', {
+        type: 'button', class: 'btn primary block', disabled: !picked.length, onclick: () => { dlg.close(); onPick(picked); },
+      }, label()),
+      h('button', { type: 'button', class: 'btn ghost block', onclick: () => dlg.close() }, 'Continuer la partie'))));
+
+  draw();
+  const dlg = openDialog(root, { 'aria-label': 'Qui a gagné ?' }, body);
 }
 
 /**
@@ -100,13 +124,4 @@ export function openTools(ctx, gameId, { root, undo, finish }) {
   };
   const dlg = openDialog(root, { 'aria-label': 'Outils' }, body);
   draw();
-}
-
-/** « Victoire de Léa », « Match nul entre Léa et Tom ». */
-export function outcome(game, name) {
-  const { winnerIds } = gameState(game);
-  if (!winnerIds.length) return null;
-  return winnerIds.length > 1
-    ? `Match nul entre ${nameList(winnerIds.map(name))}`
-    : describeAction({ kind: 'winner', winnerIds }, name);
 }

@@ -40,7 +40,7 @@ export function checkShape(data, type) {
       return 'Partie mal formée.';
     }
     if (g.playerIds.length < type.players.min || g.playerIds.length > type.players.max) return 'Partie avec un nombre de joueurs impossible.';
-    if (g.deals.some((d) => !d || (d.id != null && !isId(d.id)))) return `${capital(type.dealWord)} mal formée.`;
+    if (g.deals.some((d) => !d || typeof d !== 'object' || Array.isArray(d) || (d.id != null && !isId(d.id)))) return `${capital(type.dealWord)} mal formée.`;
     if (type.targetScore !== null && g.options?.target != null && !isTarget(g.options.target)) return TARGET_ERROR;
     const problem = type.options?.validate(ownOptions(type, g.options));
     if (problem) return problem;

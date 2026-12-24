@@ -61,7 +61,7 @@ export const describeOptions = ({ mode, life }) => `${MODES[mode]} · ${lifeText
 
 export function cleanDeal(input) {
   const deal = { kind: input.kind };
-  for (const key of fieldsOf(input.kind)) deal[key] = key === 'winnerIds' ? [...(input.winnerIds ?? [])] : input[key];
+  for (const key of fieldsOf(input.kind)) deal[key] = key === 'winnerIds' ? (Array.isArray(input.winnerIds) ? [...input.winnerIds] : []) : input[key];
   return deal;
 }
 

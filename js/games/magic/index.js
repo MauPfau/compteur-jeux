@@ -23,7 +23,6 @@ export const magic = {
   targetScore: null,
   signedScores: false,
   highlightHint: '',
-  removable: 'last',
   options: { defaults: DEFAULTS, validate: validateOptions, describe: describeOptions, view: optionsView, clean: cleanOptions },
   cleanDeal,
   validateDeal,

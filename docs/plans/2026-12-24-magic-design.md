@@ -54,7 +54,7 @@ Date : 2026-12-24. Statut : **proposition validée par le propriétaire le 2026-
 - **Toucher le nom** ouvre le détail du joueur : poison, blessures reçues de chaque commandant, nombre de fois où il a lancé le sien (taxe affichée : +2 par lancer), et « Éliminer ».
 - Des blessures de commandant retirent aussi les points de vie, en un seul changement. Chaque commandant est compté séparément, y compris les deux d'un même joueur, et le commandant du joueur lui-même.
 - **Élimination** : à 0 point de vie, 10 poisons ou 21 blessures d'un même commandant, un bouton « Éliminer » apparaît dans la zone, avec la raison. Rien n'est fait sans l'appui. Un joueur éliminé est grisé et peut revenir.
-- **Fin** : quand il reste un joueur, l'app propose de terminer. On peut aussi terminer plus tôt, en touchant le gagnant ou « Match nul ».
+- **Fin** : quand il reste un joueur, l'app propose de terminer. On peut aussi terminer plus tôt, en touchant le gagnant, ou plusieurs noms pour un match nul (joueurs hors jeu compris, car les derniers peuvent perdre en même temps).
 
 ### Outils (bouton central)
 
@@ -82,7 +82,7 @@ Clé `compteur-magic`, même forme que les autres jeux. Options : `mode`, `life`
 | `out`, `back` | `playerId` |
 | `winner` | `winnerIds` : un gagnant, ou plusieurs pour un match nul |
 
-- L'état affiché est toujours recalculé depuis les actions. Seule la dernière peut être retirée.
+- L'état affiché est toujours recalculé depuis les actions. « Annuler » retire la dernière. Des appuis alternés de plusieurs joueurs forment un changement par joueur ; le dernier touché passe en dernier.
 - `winner` ne compte que si la partie est terminée : une partie rouverte reprend normalement.
 
 ## 6. Ajouts facultatifs au type de jeu
