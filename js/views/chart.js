@@ -1,5 +1,5 @@
 // Courbe de l'évolution des scores cumulés de chaque joueur, en SVG dessiné à la main.
-import { h, signed, tone, PLAYER_COLORS } from '../ui.js';
+import { h, scoreText, plural, tone, PLAYER_COLORS } from '../ui.js';
 
 /** Pas « rond » pour les graduations (1, 2, 5 × 10^n). */
 export function niceStep(range, target = 5) {
@@ -10,12 +10,15 @@ export function niceStep(range, target = 5) {
 }
 
 /**
+ * @param {object} type type de jeu (mot employé, affichage des scores)
  * @param {{id:string,name:string}[]} players
  * @param {object[]} cumulative totaux après chaque donne (cumulative[0] = départ à 0)
  */
-export function scoreChart(players, cumulative) {
+export function scoreChart(type, players, cumulative) {
+  const word = type.dealWord;
+  const score = (n) => scoreText(type, n);
   const nDeals = cumulative.length - 1;
-  if (nDeals < 1) return h('p', { class: 'empty' }, 'La courbe apparaît après la première donne.');
+  if (nDeals < 1) return h('p', { class: 'empty' }, `La courbe apparaît après la première ${word}.`);
 
   const W = 360;
   const H = 220;
@@ -39,15 +42,15 @@ export function scoreChart(players, cumulative) {
   if (xTicks[xTicks.length - 1] !== nDeals) xTicks.push(nDeals);
 
   const final = cumulative[nDeals];
-  const summary = players.map((p) => `${p.name} ${signed(final[p.id])}`).join(', ');
+  const summary = players.map((p) => `${p.name} ${score(final[p.id])}`).join(', ');
 
   const svg = h('svg', {
     class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img',
-    'aria-label': `Évolution des scores sur ${nDeals} donne${nDeals > 1 ? 's' : ''}. Scores actuels : ${summary}.`,
+    'aria-label': `Évolution des scores sur ${plural(nDeals, word)}. Scores actuels : ${summary}.`,
   },
   yTicks.map((v) => h('g', {},
     h('line', { class: v === 0 ? 'zero-line' : 'grid', x1: pad.l, x2: W - pad.r, y1: y(v), y2: y(v) }),
-    h('text', { class: 'axis-label', x: pad.l - 6, y: y(v) + 4, 'text-anchor': 'end' }, signed(v)))),
+    h('text', { class: 'axis-label', x: pad.l - 6, y: y(v) + 4, 'text-anchor': 'end' }, score(v)))),
   xTicks.map((i) => h('text', { class: 'axis-label', x: x(i), y: H - 8, 'text-anchor': 'middle' }, String(i))),
   players.map((p, k) => {
     const color = PLAYER_COLORS[k % PLAYER_COLORS.length];
@@ -59,8 +62,8 @@ export function scoreChart(players, cumulative) {
 
   return h('div', { class: 'chart-wrap' },
     svg,
-    h('p', { class: 'hint', style: 'text-align:center;margin:0' }, 'Numéro de la donne'),
+    h('p', { class: 'hint', style: 'text-align:center;margin:0' }, `Numéro de la ${word}`),
     h('ul', { class: 'legend' }, players.map((p, k) => h('li', {},
       h('span', { class: 'swatch', style: `background:${PLAYER_COLORS[k % PLAYER_COLORS.length]}` }),
-      p.name, ' ', h('strong', { class: tone(final[p.id]) }, signed(final[p.id]))))));
+      p.name, ' ', h('strong', { class: tone(final[p.id]) }, score(final[p.id]))))));
 }

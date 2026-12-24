@@ -44,6 +44,14 @@ export function fmt(n) {
   return Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 }
 
+/** Score selon le jeu : « +12 » s'il y a des gains et des pertes, « 12 » sinon. */
+export const scoreText = (type, n) => (type.signedScores ? signed(n) : fmt(n));
+
+/** « 1 donne », « 3 donnes ». */
+export const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
+
+export const capital = (word) => word[0].toUpperCase() + word.slice(1);
+
 /** Classe CSS selon le signe. */
 export const tone = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : 'zero');
 
@@ -66,6 +74,13 @@ export function header(title, { back, actions } = {}) {
     actions || h('span', { class: 'icon-spacer' }),
   );
 }
+
+/** Case d'une grille de statistiques. */
+export const stat = (label, value, cls = '') => h('div', { class: 'stat' },
+  h('div', { class: `v ${cls}` }, value),
+  h('div', { class: 'k' }, label));
+
+export const orDash = (v, f = signed) => (v === null ? '—' : f(v));
 
 /** Message bref en bas de l'écran. */
 export function toast(message, kind = 'info') {

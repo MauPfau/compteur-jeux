@@ -1,15 +1,16 @@
-// Nouvelle partie : choisir 3 à 5 joueurs (l'ordre de sélection = l'ordre autour de la table).
-import { h, header, toast, fill } from '../ui.js';
+// Nouvelle partie : choisir les joueurs (l'ordre de sélection = l'ordre autour de la table).
+import { h, header, toast, fill, plural } from '../ui.js';
 
-export function newGameView({ store, go }) {
+export function newGameView({ type, store, go, link }) {
+  const { min, max } = type.players;
   const selected = [];
   const root = h('section', { class: 'page' });
 
   function toggle(id) {
     const i = selected.indexOf(id);
     if (i >= 0) selected.splice(i, 1);
-    else if (selected.length < 5) selected.push(id);
-    else toast('5 joueurs au maximum.');
+    else if (selected.length < max) selected.push(id);
+    else toast(`${max} joueurs au maximum.`);
     draw();
   }
 
@@ -18,7 +19,7 @@ export function newGameView({ store, go }) {
     const input = root.querySelector('#new-player');
     try {
       const p = store.addPlayer(input.value);
-      if (selected.length < 5) selected.push(p.id);
+      if (selected.length < max) selected.push(p.id);
       input.value = '';
       draw();
       root.querySelector('#new-player').focus();
@@ -30,7 +31,7 @@ export function newGameView({ store, go }) {
   function start() {
     try {
       const g = store.createGame(selected);
-      go(`#/partie/${g.id}`);
+      go(link(`/partie/${g.id}`));
     } catch (err) {
       toast(err.message, 'error');
     }
@@ -40,8 +41,8 @@ export function newGameView({ store, go }) {
     const players = store.players();
     const n = selected.length;
     fill(root, 
-      header('Nouvelle partie', { back: '#/' }),
-      h('p', { class: 'hint' }, 'Touche les joueurs dans l\'ordre autour de la table (3 à 5 joueurs).'),
+      header('Nouvelle partie', { back: link('/') }),
+      h('p', { class: 'hint' }, type.players.hint),
       players.length === 0 && h('p', { class: 'empty' }, 'Ajoute d\'abord les joueurs ci-dessous.'),
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Joueurs' },
         players.map((p) => {
@@ -56,8 +57,8 @@ export function newGameView({ store, go }) {
         h('input', { id: 'new-player', type: 'text', placeholder: 'Nouveau joueur', maxlength: 30, autocomplete: 'off', enterkeyhint: 'done' }),
         h('button', { class: 'btn', type: 'submit' }, 'Ajouter')),
       h('div', { class: 'sticky-action' },
-        h('button', { class: 'btn primary block big', disabled: n < 3 || n > 5, onclick: start },
-          n < 3 ? `Choisis encore ${3 - n} joueur${3 - n > 1 ? 's' : ''}` : `Commencer à ${n} joueurs`)),
+        h('button', { class: 'btn primary block big', disabled: n < min || n > max, onclick: start },
+          n < min ? `Choisis encore ${plural(min - n, 'joueur')}` : `Commencer à ${n} joueurs`)),
     );
   }
 

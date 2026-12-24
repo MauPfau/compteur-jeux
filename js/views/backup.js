@@ -1,19 +1,19 @@
-// Sauvegarde : exporter toutes les données dans un fichier, et les réimporter (fusion, rien n'est effacé).
+// Sauvegarde : exporter toutes les données du jeu ouvert dans un fichier, et les réimporter (fusion, rien n'est effacé).
 import { h, header, toast, fill } from '../ui.js';
 
-export function backupFileName(date = new Date()) {
+export function backupFileName(date = new Date(), storageKey = 'compteur-tarot') {
   const p = (n) => String(n).padStart(2, '0');
-  return `compteur-tarot-sauvegarde-${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}.json`;
+  return `${storageKey}-sauvegarde-${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}.json`;
 }
 
-export function backupView({ store }) {
+export function backupView({ type, store }) {
   const root = h('section', { class: 'page' });
   const result = h('div', { 'aria-live': 'polite' });
 
   function exportFile() {
     const blob = new Blob([store.exportData()], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = h('a', { href: url, download: backupFileName() });
+    const a = h('a', { href: url, download: backupFileName(new Date(), type.storageKey) });
     document.body.append(a);
     a.click();
     a.remove();
@@ -47,6 +47,7 @@ export function backupView({ store }) {
       header('Sauvegarde'),
       h('p', {}, `Sur ce téléphone : ${nPlayers} joueur${nPlayers > 1 ? 's' : ''}, ${nGames} partie${nGames > 1 ? 's' : ''}.`),
       h('p', { class: 'hint' }, 'Les scores sont gardés uniquement dans ce navigateur. Effacer les données de Chrome ou changer de téléphone les fait disparaître : exporte un fichier de temps en temps et garde-le en lieu sûr (Drive, mail…).'),
+      h('p', { class: 'hint' }, `Chaque jeu a sa propre sauvegarde : celle-ci ne contient que le jeu ${type.name}.`),
 
       h('h2', {}, 'Exporter'),
       h('button', { class: 'btn primary block big', type: 'button', onclick: exportFile }, 'Exporter mes données'),

@@ -1,5 +1,6 @@
 // Données d'un jeu : joueurs, parties, donnes. Chaque jeu a sa propre clé dans le stockage du
 // navigateur (localStorage), sous forme de JSON versionné. Rien n'est envoyé ailleurs.
+import { capital } from './ui.js';
 
 export const DATA_VERSION = 1;
 
@@ -12,8 +13,6 @@ export function newId() {
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const sameName = (a, b) => a.trim().toLocaleLowerCase('fr') === b.trim().toLocaleLowerCase('fr');
-
-const capital = (word) => word[0].toUpperCase() + word.slice(1);
 
 /** Identifiant utilisable dans les adresses de l'app (#/<jeu>/partie/<id>). */
 const isId = (id) => typeof id === 'string' && /^[\w-]{1,64}$/.test(id);

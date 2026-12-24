@@ -1,8 +1,9 @@
 // Saisie ou modification d'une donne, avec aperçu du résultat avant validation.
-import { h, header, toast, confirmDialog, fill, signed, fmt, tone } from '../ui.js';
+import { h, header, fill, signed, fmt, tone } from '../../ui.js';
+import { seg, field, openDeal, saveDeal, removeDeal } from '../../views/dealform.js';
 import {
   CONTRACTS, THRESHOLDS, POIGNEES, POIGNEE_CARDS, TOTAL_POINTS, BASE, validateDeal, scoreDeal, dealWarnings,
-} from '../games/tarot/scoring.js';
+} from './scoring.js';
 
 function initialState(existing, n) {
   if (existing) {
@@ -47,23 +48,13 @@ function toDeal(s) {
   };
 }
 
-export function dealView({ store, go }, gameId, dealId) {
-  const game = store.game(gameId);
-  if (!game) throw new Error('Partie introuvable.');
+export function dealView(ctx, gameId, dealId) {
+  const { game, existing, number: dealNumber, back, locked } = openDeal(ctx, gameId, dealId);
+  if (locked) return locked;
   const ids = game.playerIds;
   const n = ids.length;
-  const name = (id) => store.playerName(id);
-  const existing = dealId ? game.deals.find((d) => d.id === dealId) : null;
-  if (dealId && !existing) throw new Error('Donne introuvable.');
-  if (game.finishedAt) {
-    return h('section', { class: 'page' },
-      header('Partie terminée', { back: `#/partie/${gameId}` }),
-      h('p', { class: 'empty' }, 'Cette partie est terminée : rouvre-la pour ajouter ou corriger une donne.'),
-      h('a', { class: 'btn primary block', href: `#/partie/${gameId}` }, 'Voir la partie'));
-  }
-  const dealNumber = existing ? game.deals.indexOf(existing) + 1 : game.deals.length + 1;
+  const name = (id) => ctx.store.playerName(id);
   const s = initialState(existing, n);
-  const back = `#/partie/${gameId}`;
 
   const root = h('section', { class: 'page no-nav' });
   const previewBox = h('div', { 'aria-live': 'polite' });
@@ -71,17 +62,6 @@ export function dealView({ store, go }, gameId, dealId) {
   let primesOpen = !!(s.petitAuBoutBy || Object.values(s.poignees).some(Boolean) || s.chelem.announced || s.chelem.result !== 'none');
 
   const set = (patch) => { Object.assign(s, patch); draw(); };
-
-  function seg(options, current, onPick, { cols, label } = {}) {
-    return h('div', { class: `seg ${cols ? `cols-${cols}` : ''}`, role: 'group', 'aria-label': label },
-      options.map(([value, text, small]) => h('button', {
-        type: 'button', 'aria-pressed': value === current ? 'true' : 'false', onclick: () => onPick(value),
-      }, text, small && h('small', {}, small))));
-  }
-
-  function field(label, ...content) {
-    return h('fieldset', { class: 'field' }, h('legend', {}, label), ...content);
-  }
 
   function updateNeed() {
     if (s.bouts == null) { needBox.textContent = ''; return; }
@@ -128,28 +108,8 @@ export function dealView({ store, go }, gameId, dealId) {
     if (submit) submit.disabled = missing.length > 0 || errors.length > 0;
   }
 
-  function save() {
-    try {
-      if (existing) store.updateDeal(gameId, existing.id, toDeal(s));
-      else store.addDeal(gameId, toDeal(s));
-      toast(existing ? 'Donne modifiée.' : 'Donne enregistrée.');
-      go(back);
-    } catch (err) {
-      toast(err.message, 'error');
-    }
-  }
-
-  async function remove() {
-    if (await confirmDialog(`Supprimer la donne n° ${dealNumber} ? Les scores seront recalculés.`, { ok: 'Supprimer', danger: true })) {
-      try {
-        store.deleteDeal(gameId, existing.id);
-        toast('Donne supprimée.');
-      } catch (err) {
-        toast(err.message, 'error');
-      }
-      go(back);
-    }
-  }
+  const save = () => saveDeal(ctx, game, existing, toDeal(s));
+  const remove = () => removeDeal(ctx, game, existing, dealNumber);
 
   function draw() {
     const playerOpts = ids.map((id) => [id, name(id)]);

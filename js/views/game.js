@@ -1,19 +1,20 @@
-// Écran d'une partie : tableau des donnes et totaux, nouvelle donne, fin de partie, courbe.
-import { h, header, fill, signed, tone, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
-import { CONTRACTS } from '../games/tarot/scoring.js';
-import { computeGame } from '../games/tarot/stats.js';
+// Écran d'une partie : tableau des donnes (ou manches) et totaux, saisie, fin de partie, courbe.
+import { h, header, fill, scoreText, capital, tone, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
+import { computeGame } from '../results.js';
 import { scoreChart } from './chart.js';
 import { deleteGamesMessage } from './home.js';
 
 let lastTab = 'scores';
 
-export function gameView({ store, go, render }, gameId) {
+export function gameView({ type, store, go, render, link }, gameId) {
+  const word = type.dealWord;
+  const score = (n) => scoreText(type, n);
   const game = store.game(gameId);
   if (!game) throw new Error('Partie introuvable.');
 
   const ids = game.playerIds;
   const name = (id) => store.playerName(id);
-  const { deals, totals, ranking, cumulative } = computeGame(game);
+  const { deals, totals, ranking, cumulative } = computeGame(type, game);
   const finished = !!game.finishedAt;
   const root = h('section', { class: 'page' });
   let tab = lastTab;
@@ -30,7 +31,7 @@ export function gameView({ store, go, render }, gameId) {
 
   async function finish() {
     if (!game.deals.length) {
-      toast('Aucune donne : rien à terminer.');
+      toast(`Aucune ${word} : rien à terminer.`);
       return;
     }
     if (await confirmDialog('Terminer la partie ? Elle restera dans l\'historique et pourra être rouverte.', { ok: 'Terminer' })) {
@@ -39,13 +40,13 @@ export function gameView({ store, go, render }, gameId) {
   }
 
   async function remove() {
-    if (await confirmDialog(deleteGamesMessage([game]), { ok: 'Supprimer', danger: true })) {
-      attempt(() => { store.deleteGame(game.id); toast('Partie supprimée.'); go('#/'); });
+    if (await confirmDialog(deleteGamesMessage([game], word), { ok: 'Supprimer', danger: true })) {
+      attempt(() => { store.deleteGame(game.id); toast('Partie supprimée.'); go(link('/')); });
     }
   }
 
   async function reopen() {
-    if (await confirmDialog('Rouvrir la partie pour ajouter ou corriger des donnes ?', { ok: 'Rouvrir' })) {
+    if (await confirmDialog(`Rouvrir la partie pour ajouter ou corriger des ${word}s ?`, { ok: 'Rouvrir' })) {
       attempt(() => { store.reopenGame(game.id); render(); });
     }
   }
@@ -55,38 +56,39 @@ export function gameView({ store, go, render }, gameId) {
     h('ol', { class: 'podium' }, ranking.map((r) => h('li', {},
       h('span', { class: 'rank' }, r.rank),
       h('span', { class: 'item-title' }, name(r.id)),
-      h('span', { class: `total ${tone(r.total)}` }, signed(r.total))))));
+      h('span', { class: `total ${tone(r.total)}` }, score(r.total))))));
 
   const table = () => (deals.length === 0
-    ? h('p', { class: 'empty' }, 'Aucune donne pour l\'instant.')
+    ? h('p', { class: 'empty' }, `Aucune ${word} pour l'instant.`)
     : h('div', { class: 'score-wrap' },
       h('table', { class: 'scores' },
-        h('caption', { class: 'sr-only' }, 'Scores par donne. Touche une ligne pour la modifier.'),
+        h('caption', { class: 'sr-only' }, `Scores par ${word}. Touche une ligne pour la modifier.`),
         h('thead', {}, h('tr', {},
-          h('th', { scope: 'col' }, 'Donne'),
+          h('th', { scope: 'col' }, capital(word)),
           ids.map((id) => h('th', { scope: 'col', title: name(id) }, name(id))))),
         h('tbody', {}, deals.map(({ deal, result }, i) => {
-          const open = () => go(`#/partie/${game.id}/donne/${deal.id}`);
+          const open = () => go(link(`/partie/${game.id}/donne/${deal.id}`));
+          const { title, detail, highlight } = type.describeDeal(deal, result, name);
           return h('tr', finished ? { class: 'locked' } : {
-            tabindex: 0, role: 'link', 'aria-label': `Donne ${i + 1}, modifier`,
+            tabindex: 0, role: 'link', 'aria-label': `${capital(word)} ${i + 1}, modifier`,
             onclick: open, onkeydown: (e) => { if (e.key === 'Enter') open(); },
           },
           h('td', { class: 'deal-num' },
-            h('span', { class: 'contract' }, `${i + 1}. ${CONTRACTS[deal.contract]?.label ?? '?'}`),
-            result ? `${result.won ? 'gagnée' : 'chutée'} de ${Math.abs(result.diff)}` : 'invalide'),
+            h('span', { class: 'contract' }, `${i + 1}. ${title}`),
+            detail),
           ids.map((id) => h('td', {
-            class: `${tone(result?.scores[id] ?? 0)} ${id === deal.takerId ? 'taker' : ''}`,
-          }, result ? signed(result.scores[id]) : '—')));
+            class: `${tone(result?.scores[id] ?? 0)} ${id === highlight ? 'taker' : ''}`,
+          }, result ? score(result.scores[id]) : '—')));
         })),
         h('tfoot', {}, h('tr', {},
           h('td', {}, 'Total'),
-          ids.map((id) => h('td', { class: tone(totals[id]) }, signed(totals[id]))))))));
+          ids.map((id) => h('td', { class: tone(totals[id]) }, score(totals[id]))))))));
 
   function draw() {
     lastTab = tab;
     fill(root,
       header(finished ? 'Partie terminée' : 'Partie en cours', {
-        back: '#/',
+        back: link('/'),
       }),
       h('p', { class: 'hint', style: 'text-align:center;margin-top:-4px' },
         `${fmtDate(game.createdAt)} à ${fmtTime(game.createdAt)} · ${ids.length} joueurs`),
@@ -99,14 +101,14 @@ export function gameView({ store, go, render }, gameId) {
         }, label))),
       tab === 'scores'
         ? [table(), deals.length > 0 && h('p', { class: 'hint' }, finished
-          ? 'Case verte = preneur. Rouvre la partie pour corriger une donne.'
-          : 'Touche une donne pour la corriger ou la supprimer. Case verte = preneur.')]
-        : scoreChart(ids.map((id) => ({ id, name: name(id) })), cumulative),
+          ? `${type.highlightHint} Rouvre la partie pour corriger une ${word}.`
+          : `Touche une ${word} pour la corriger ou la supprimer. ${type.highlightHint}`)]
+        : scoreChart(type, ids.map((id) => ({ id, name: name(id) })), cumulative),
       finished
         ? h('button', { class: 'btn block', style: 'margin-top:16px', onclick: reopen }, 'Rouvrir la partie')
         : [
           h('div', { class: 'sticky-action' },
-            h('a', { class: 'btn primary block big', href: `#/partie/${game.id}/donne` }, '+ Nouvelle donne')),
+            h('a', { class: 'btn primary block big', href: link(`/partie/${game.id}/donne`) }, `+ Nouvelle ${word}`)),
           deals.length > 0 && h('button', { class: 'btn block', style: 'margin-top:8px', onclick: finish }, 'Terminer la partie'),
         ],
       h('button', { class: 'btn ghost block danger-text', style: 'margin-top:8px', onclick: remove }, 'Supprimer cette partie'),

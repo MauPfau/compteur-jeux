@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { backupFileName } from '../js/views/backup.js';
-import { FFT_RULES_URL } from '../js/views/rules.js';
-import { parsePoints } from '../js/views/deal.js';
+import { FFT_RULES_URL } from '../js/games/tarot/rules.js';
+import { parsePoints } from '../js/games/tarot/deal.js';
 import { deleteGamesMessage } from '../js/views/home.js';
+import { plural, scoreText } from '../js/ui.js';
 
 test('nom du fichier de sauvegarde daté', () => {
   assert.equal(backupFileName(new Date(2026, 11, 9)), 'compteur-tarot-sauvegarde-2026-12-09.json');
@@ -27,4 +28,16 @@ test('confirmation de suppression : nombre de parties et de donnes', () => {
   assert.match(deleteGamesMessage([g(0)]), /^Supprimer cette partie \? .*sans elle\./);
   assert.match(deleteGamesMessage([g(1)]), /^Supprimer cette partie \(1 donne\) \? /);
   assert.match(deleteGamesMessage([g(3), g(2)]), /^Supprimer ces 2 parties \(5 donnes\) \? .*sauvegarde/);
+});
+
+test('textes selon le jeu : mot employé et nom de fichier', () => {
+  assert.match(deleteGamesMessage([{ deals: [{}, {}] }], 'manche'), /^Supprimer cette partie \(2 manches\) \? /);
+  assert.equal(backupFileName(new Date(2026, 11, 9), 'compteur-uno'), 'compteur-uno-sauvegarde-2026-12-09.json');
+});
+
+test('affichage des scores avec ou sans signe', () => {
+  assert.equal(scoreText({ signedScores: true }, 12), '+12');
+  assert.equal(scoreText({ signedScores: false }, 12), '12');
+  assert.equal(plural(1, 'manche'), '1 manche');
+  assert.equal(plural(3, 'manche'), '3 manches');
 });

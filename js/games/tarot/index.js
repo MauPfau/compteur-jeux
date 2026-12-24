@@ -1,5 +1,8 @@
 // Le Tarot, décrit pour les écrans et les données communs (forme du type de jeu : voir js/games.js).
 import { CONTRACTS, scoreDeal, validateDeal } from './scoring.js';
+import { dealView } from './deal.js';
+import { statsView } from './statsview.js';
+import { rulesView } from './rules.js';
 
 /** Ne garde que les champs connus d'une donne (et retire les valeurs inutiles). */
 function cleanDeal(input) {
@@ -54,4 +57,7 @@ export const tarot = {
   scoreDeal,
   mapDeal,
   describeDeal,
+  dealView,
+  statsView,
+  rulesView,
 };

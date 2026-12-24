@@ -6,9 +6,6 @@ import { homeView } from './views/home.js';
 import { newGameView } from './views/newgame.js';
 import { playersView } from './views/players.js';
 import { gameView } from './views/game.js';
-import { dealView } from './views/deal.js';
-import { statsView } from './views/stats.js';
-import { rulesView } from './views/rules.js';
 import { backupView } from './views/backup.js';
 
 function openStorage() {
@@ -23,7 +20,8 @@ function openStorage() {
 }
 
 const { storage, persistent } = openStorage();
-const store = createStore(tarot, storage);
+const type = tarot;
+const store = createStore(type, storage);
 const app = document.getElementById('app');
 
 const routes = [
@@ -31,9 +29,9 @@ const routes = [
   [/^\/nouvelle$/, newGameView],
   [/^\/joueurs$/, playersView],
   [/^\/partie\/([\w-]+)$/, gameView],
-  [/^\/partie\/([\w-]+)\/donne(?:\/([\w-]+))?$/, dealView],
-  [/^\/stats$/, statsView],
-  [/^\/regles$/, rulesView],
+  [/^\/partie\/([\w-]+)\/donne(?:\/([\w-]+))?$/, type.dealView],
+  [/^\/stats$/, type.statsView],
+  [/^\/regles$/, type.rulesView],
   [/^\/sauvegarde$/, backupView],
 ];
 
@@ -68,7 +66,7 @@ function render({ keepScroll = false } = {}) {
     const m = path.match(re);
     if (m) { view = fn; params = m.slice(1); break; }
   }
-  const ctx = { store, go, render };
+  const ctx = { type, store, go, render, link: (p) => `#${p}` };
   let content;
   try {
     content = view ? view(ctx, ...params) : notFound();
@@ -98,7 +96,7 @@ window.addEventListener('hashchange', () => render());
 // Une autre page de l'app (onglet, app installée) a modifié les données : on se met à jour,
 // sauf pendant une saisie de donne pour ne pas effacer ce qui est en cours.
 window.addEventListener('storage', (e) => {
-  if (e.key !== tarot.storageKey) return;
+  if (e.key !== type.storageKey) return;
   if (store.sync() && !/\/donne/.test(location.hash)) render({ keepScroll: true });
 });
 render();

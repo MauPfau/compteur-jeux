@@ -1,5 +1,5 @@
 // Résumé des règles, écrit pour l'app (le règlement officiel de la FFT est lié, pas recopié).
-import { h, header } from '../ui.js';
+import { h, header } from '../../ui.js';
 
 export const FFT_RULES_URL = 'https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf';
 
