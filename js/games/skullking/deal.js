@@ -1,22 +1,10 @@
 // Saisie d'une manche de Skull King, en deux temps : les paris avant de jouer (la manche est
 // enregistrée et attend), puis les plis et les bonus. Les paris restent corrigeables.
 import { h, header, fill, plural, signed, tone } from '../../ui.js';
-import { seg, field, openDeal, saveDeal, removeDeal } from '../../views/dealform.js';
+import { counter, fold as foldIn, keepFocus, seg, field, openDeal, saveDeal, removeDeal } from '../../views/dealform.js';
 import {
   CAPTURES, LOOT_CARDS, NO_BONUS, cardsFor, dealFromForm, isPending, scoreDeal, tricksWarning, validateDeal,
 } from './scoring.js';
-
-/** Compteur « − n + », vide tant que rien n'est saisi (`value` null) : « − » donne alors 0. */
-function counter({ value, max, label, key, onChange }) {
-  const button = (sign, next, off, action) => h('button', {
-    type: 'button', class: 'btn', 'data-key': `${key}${sign}`, 'aria-label': `${label} : ${action}`,
-    'aria-disabled': off ? 'true' : null, onclick: () => { if (!off) onChange(next); },
-  }, sign);
-  return h('div', { class: 'counter', role: 'group', 'aria-label': label },
-    button('−', Math.max(0, (value ?? 0) - 1), value === 0, 'moins'),
-    h('output', { class: value === null ? 'muted' : '' }, value ?? '–'),
-    button('+', (value ?? 0) + 1, value === max, 'plus'));
-}
 
 export function dealView(ctx, gameId, dealId) {
   const { game, existing, number, back, locked, canRemove } = openDeal(ctx, gameId, dealId);
@@ -44,11 +32,7 @@ export function dealView(ctx, gameId, dealId) {
   const made = (id) => form.tricks[id] === form.bids[id];
   const save = (message) => saveDeal(ctx, game, existing, dealFromForm(form, ids), message);
 
-  /** Section dépliable qui reste ouverte d'un dessin à l'autre. */
-  const fold = (key, title, ...content) => h('details', {
-    class: 'fold', open: opened.has(key),
-    ontoggle: (e) => { if (e.target.open) opened.add(key); else opened.delete(key); },
-  }, h('summary', { 'data-key': key }, title), ...content);
+  const fold = (...args) => foldIn(opened, ...args);
 
   const goTo = (toBids) => { bidding = toBids; draw(); globalThis.scrollTo?.(0, 0); };
 
@@ -159,14 +143,12 @@ export function dealView(ctx, gameId, dealId) {
     ];
   }
 
-  function draw() {
-    const key = root.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+  const draw = () => keepFocus(root, () => {
     fill(root,
       header(`Manche ${number} · ${plural(cards, 'carte')}`, { back }),
       bidding ? bidsStep() : resultsStep(),
       canRemove && h('button', { class: 'btn ghost block danger-text', type: 'button', style: 'margin-top:8px', onclick: () => removeDeal(ctx, game, existing, number) }, 'Supprimer cette manche'));
-    if (key) [...root.querySelectorAll('[data-key]')].find((el) => el.dataset.key === key)?.focus({ preventScroll: true });
-  }
+  });
 
   draw();
   return root;
