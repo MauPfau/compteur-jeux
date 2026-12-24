@@ -5,6 +5,10 @@ import {
   DEFAULTS, cleanDeal, cleanOptions, compute, describeAction, describeOptions, gameState, liveText, mapDeal, outReason,
   sameTarget, validateDeal, validateNew, validateOptions,
 } from '../js/games/magic/state.js';
+import { createStore, memoryStorage } from '../js/store.js';
+import { magic } from '../js/games/magic/index.js';
+import { seats } from '../js/games/magic/seats.js';
+import { createTapper } from '../js/games/magic/tap.js';
 import { magicStats } from '../js/games/magic/stats.js';
 
 const name = (id) => id.toUpperCase();
@@ -98,4 +102,48 @@ test('statistiques : match nul sans gagnant, decks regroupés', () => {
   assert.equal(a.gamesFinished, 3);
   assert.deepEqual(a.wins, { commander: 1, classic: 0 });
   assert.deepEqual(a.decks, [{ name: 'Elfes', played: 2, won: 1 }, { name: 'Gobelins', played: 1, won: 0 }]);
+});
+
+/** Partie à deux dans un vrai magasin, avec une horloge réglable. */
+function play() {
+  const store = createStore(magic, memoryStorage());
+  const [a, b] = ['A', 'B'].map((n) => store.addPlayer(n).id);
+  return { store, a, b, g: store.createGame([a, b]), clock: { t: 0 } };
+}
+const life = (playerId, n) => ({ kind: 'life', playerId, n });
+test('appuis rapprochés : un seul changement', () => {
+  const { store, g, a, b, clock } = play();
+  const t = createTapper(store, g.id, { now: () => clock.t });
+  t.tap(life(a, -1)); clock.t = 1500; t.tap(life(a, -1)); clock.t = 3000;
+  assert.equal(t.tap(life(a, -10)), -12);
+  assert.deepEqual(store.game(g.id).deals.map((d) => d.n), [-12]);
+  t.tap(life(b, -1)); t.tap(life(a, -1)); clock.t = 6000; t.tap(life(a, -1));
+  assert.deepEqual(store.game(g.id).deals.map((d) => d.n), [-12, -1, -1, -1]);
+});
+test('erreur corrigée aussitôt : rien dans le journal', () => {
+  const { store, g, a, clock } = play();
+  const t = createTapper(store, g.id, { now: () => clock.t });
+  t.tap(life(a, -1));
+  assert.equal(t.tap(life(a, 1)), 0);
+  assert.equal(store.game(g.id).deals.length, 0);
+  assert.equal(t.tap(life(a, 1)), 1);
+});
+test('après une annulation, un nouvel appui repart de zéro', () => {
+  const { store, g, a, clock } = play();
+  const t = createTapper(store, g.id, { now: () => clock.t });
+  t.tap(life(a, -5));
+  store.deleteDeal(g.id, store.game(g.id).deals[0].id);
+  assert.equal(t.tap(life(a, -1)), -1);
+  assert.equal(store.game(g.id).deals[0].n, -1);
+});
+test('places autour de la table', () => {
+  const turns = (n) => seats(n).map((s) => s.turn);
+  assert.deepEqual(turns(2), [180, 0]);
+  assert.deepEqual(turns(3), [180, 180, 0]);
+  assert.deepEqual(turns(4), [180, 180, 0, 0]);
+  assert.deepEqual(turns(5), [90, 270, 270, 0, 90]);
+  assert.deepEqual(turns(6), [90, 270, 270, 270, 90, 90]);
+  assert.deepEqual(seats(4).map((s) => [s.col, s.row]), [[1, 1], [2, 1], [2, 2], [1, 2]]);
+  assert.deepEqual(seats(5).filter((s) => s.wide).map((s) => s.row), [3]);
+  assert.ok(seats(2).every((s) => s.wide));
 });

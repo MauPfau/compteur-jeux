@@ -58,6 +58,7 @@
 [data-game='skullking'] { --game: #1f4e79; --game-ink: #1f4e79; --game-soft: #dde9f5; }
 [data-game='coinche'] { --game: #7b2d5b; --game-ink: #7b2d5b; --game-soft: #f5e1ed; }
 [data-game='harmonies'] { --game: #85530d; --game-ink: #7c4d0b; --game-soft: #f8ead2; }
+[data-game='magic'] { --game: #4a3f9f; --game-ink: #4a3f9f; --game-soft: #e6e3f8; }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -89,6 +90,7 @@
   [data-game='skullking'] { --game: #2b659b; --game-ink: #8fc3f3; --game-soft: #18304a; }
   [data-game='coinche'] { --game: #94406f; --game-ink: #f0a3cd; --game-soft: #3f2033; }
   [data-game='harmonies'] { --game: #8c5a13; --game-ink: #ecbb6d; --game-soft: #3a2a12; }
+  [data-game='magic'] { --game: #5f52b8; --game-ink: #b9b0ff; --game-soft: #2a2550; }
 }
 
 * { box-sizing: border-box; }
@@ -522,6 +524,70 @@ body:has(.sticky-action) .toast { bottom: calc(var(--nav-h) + var(--safe-b) + 80
 .contract-table th, .contract-table td { padding: 6px var(--s2); border-bottom: 1px solid var(--line); text-align: right; }
 .contract-table th:first-child { text-align: left; }
 .contract-table thead th { color: var(--muted); font-size: 0.85rem; }
+
+/* Magic : plein écran, une zone par joueur, tournée vers lui */
+.deck-row + .deck-row { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.mtg {
+  position: fixed; inset: 0; z-index: 10; overflow: hidden;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1);
+  padding: calc(var(--s1) + var(--safe-t)) var(--s1) calc(var(--s1) + var(--safe-b));
+  background: var(--game); user-select: none; -webkit-user-select: none;
+}
+.mtg-zone { position: relative; overflow: hidden; container-type: size; border-radius: var(--r-md); background: var(--surface); }
+.mtg-zone.out { background: var(--surface-2); }
+.mtg-face {
+  position: absolute; top: 50%; left: 50%; width: 100cqw; height: 100cqh;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  transform: translate(-50%, -50%) rotate(var(--turn, 0deg));
+}
+.turn-90 { --turn: 90deg; }
+.turn-180 { --turn: 180deg; }
+.turn-270 { --turn: 270deg; }
+/* Sur le côté : la largeur du joueur est la hauteur de la zone */
+.mtg-face.turn-90, .mtg-face.turn-270 { width: 100cqh; height: 100cqw; }
+.mtg-half {
+  position: absolute; top: 0; bottom: 0; width: 50%; padding: 0 var(--s2);
+  display: flex; align-items: center; border: 0; background: none; color: var(--game-ink);
+  font: inherit; font-size: 1.8rem; font-weight: 700; cursor: pointer; touch-action: none;
+}
+.mtg-half.less { left: 0; justify-content: flex-start; }
+.mtg-half.more { right: 0; justify-content: flex-end; }
+.mtg-half:active { background: var(--game-soft); }
+.mtg-half:disabled { visibility: hidden; }
+.mtg-half:focus-visible, .mtg-name:focus-visible { outline-offset: -4px; }
+.mtg-name {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  max-width: 100%; min-height: 44px; padding: 0 var(--s3);
+  border: 0; background: none; color: var(--text); font: inherit; font-size: var(--t-sm); font-weight: 700; line-height: 1.15; cursor: pointer;
+}
+.mtg-name span {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  text-decoration: underline; text-decoration-color: var(--game-ink); text-underline-offset: 3px;
+}
+/* Le deck ne s'affiche que s'il reste de la place ; il est toujours dans le détail */
+.mtg-name small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 400; font-size: var(--t-xs); }
+.turn-90 .mtg-name small, .turn-270 .mtg-name small { display: none; }
+.mtg-count { position: relative; pointer-events: none; }
+.mtg-life { font-size: clamp(2.6rem, 32cqmin, 8rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.mtg-delta { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); color: var(--muted); font-weight: 700; line-height: 1; }
+.mtg-zone.out .mtg-life { color: var(--muted); }
+.mtg-badges {
+  position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s1);
+  min-height: 48px; padding: 0 var(--s1) var(--s1); pointer-events: none;
+}
+.mtg-kill { min-height: 44px; padding: 0 var(--s3); line-height: 1.1; font-size: var(--t-sm); pointer-events: auto; }
+.mtg-kill small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--t-xs); }
+.mtg-bar { grid-column: 1 / -1; grid-row: 2; display: flex; justify-content: center; align-items: center; gap: var(--s2); min-height: 48px; }
+.mtg-dialog { width: min(92vw, 420px); max-height: 92dvh; overflow: auto; transform: rotate(var(--turn, 0deg)); }
+.mtg-dialog.turn-90, .mtg-dialog.turn-270 {
+  --w: min(92dvh, 420px);
+  width: var(--w); max-width: none; max-height: 92vw;
+  /* Plus large que l'écran avant rotation : centrée à la main */
+  margin-inline: calc((100vw - var(--w)) / 2);
+}
+.mtg-detail h2 { margin-top: 0; overflow-wrap: anywhere; }
+.mtg-detail small { display: block; }
+.mtg-actions { position: sticky; bottom: -20px; margin: var(--s4) 0 -20px; padding: var(--s3) 0 20px; background: var(--surface); }
 
 /* Bouton d'import : le vrai champ fichier est caché, le libellé sert de bouton */
 .file-input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
