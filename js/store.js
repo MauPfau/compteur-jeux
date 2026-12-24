@@ -133,6 +133,11 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     return Object.keys(all).length ? { options: all } : {};
   }
 
+  /** Une partie terminée ne change plus sans être rouverte, même depuis une page restée ouverte. */
+  function refuseFinished(game) {
+    if (game.finishedAt) throw new Error('Cette partie est terminée.');
+  }
+
   function refusePending(game) {
     if (pendingDeal(type, game)) throw new Error(`Une ${type.dealWord} attend ses résultats.`);
   }
@@ -140,7 +145,6 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
   /** Une page restée ouverte ne doit pas remettre une manche en attente là où ce n'est plus possible. */
   function checkPending(game, deal, previous) {
     if (!type.isPending?.(deal)) return;
-    if (game.finishedAt) throw new Error('Cette partie est terminée.');
     if (previous && previous !== game.deals.at(-1)) throw new Error(`Seule la dernière ${type.dealWord} peut attendre ses résultats.`);
     if (previous && !type.isPending(previous)) throw new Error(`Les résultats de cette ${type.dealWord} sont déjà saisis.`);
   }
@@ -220,6 +224,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
 
     addDeal(gameId, input) {
       const g = findGame(gameId);
+      refuseFinished(g);
       refusePending(g);
       const deal = type.cleanDeal(input);
       const errors = type.validateDeal(deal, g.playerIds, g.options);
@@ -228,7 +233,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       checkSheet(g, deal);
       const full = { id: newId(), createdAt: now(), ...deal };
       g.deals.push(full);
-      if (!g.finishedAt) state.currentGameId = g.id;
+      state.currentGameId = g.id;
       g.updatedAt = now();
       save();
       return full;
@@ -236,6 +241,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
 
     updateDeal(gameId, dealId, input) {
       const g = findGame(gameId);
+      refuseFinished(g);
       const i = g.deals.findIndex((d) => d.id === dealId);
       if (i < 0) throw new Error(`${capital(type.dealWord)} introuvable.`);
       const deal = type.cleanDeal(input);
@@ -255,7 +261,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
      */
     setTieBreak(gameId, values) {
       const g = findGame(gameId);
-      if (g.finishedAt) throw new Error('Cette partie est terminée.');
+      refuseFinished(g);
       const ids = Object.keys(values);
       if (ids.some((id) => !g.deals.some((d) => d.playerId === id))) throw new Error(`${capital(type.dealWord)} introuvable.`);
       const deals = g.deals.map((d) => {
@@ -272,7 +278,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
 
     deleteDeal(gameId, dealId) {
       const g = findGame(gameId);
-      if (type.sheet && g.finishedAt) throw new Error('Cette partie est terminée.');
+      refuseFinished(g);
       if (type.removable === 'last' && g.deals.findIndex((d) => d.id === dealId) < g.deals.length - 1) {
         throw new Error(`Seule la dernière ${type.dealWord} peut être supprimée.`);
       }
