@@ -2,6 +2,7 @@
 
 Traps met in this project: `YYYY-MM-DD: what went wrong. What to do instead.` Delete what is no longer true.
 
+2026-12-24: Une page de saisie restée ouverte garde un formulaire périmé (elle n'est pas redessinée quand une autre page écrit). Les règles qui protègent les données doivent être dans js/store.js, pas seulement dans l'écran.
 2026-12-24: GitHub Pages sert les fichiers avec `max-age=600`. Un service worker qui remplit son cache sans `cache: 'reload'` peut y mettre d'anciens fichiers, et l'app s'ouvre vide hors ligne. Essayer les mises à jour avec un serveur qui envoie un max-age : scripts/serve.mjs envoie `no-cache` et cache ce défaut.
 2026-12-24: Les caches du navigateur sont partagés par tous les sites de maupfau.github.io. L'ancien sw.js supprimait aussi ceux des autres sites à chaque installation. Ne supprimer que les caches dont le nom commence par `compteur-`.
 2026-12-24: Panneau du navigateur intégré caché = pas d'image dessinée, donc l'événement `close` des <dialog> n'arrive pas et une confirmation semble bloquée. Dans un script d'essai, émettre `close` soi-même.

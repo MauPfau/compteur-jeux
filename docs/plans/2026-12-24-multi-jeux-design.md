@@ -326,7 +326,7 @@ Mise en forme des tuiles, textes des pages Règles (résumés écrits pour l'app
 ## 11. À confirmer par le propriétaire
 
 1. **Coinche** : barème FFB ci-dessus, **sans annonces**. Est-ce ainsi que vous comptez à votre table ?
-2. **Skull King** : les bonus des cartes avancées (Butin, Rascal) sont inclus. À retirer si vous ne jouez pas avec.
+2. **Skull King** : les bonus des cartes avancées (Butin, Rascal) sont inclus. **Confirmé par le propriétaire le 2026-12-24.**
 3. **Uno** : le gagnant marque les points des autres, premier à 500.
 4. **Harmonies** : les deux extensions de 2026 sont prises en compte, Pulse (sans effet sur le comptage) et Crescendo. Le mode solo est laissé de côté.
 

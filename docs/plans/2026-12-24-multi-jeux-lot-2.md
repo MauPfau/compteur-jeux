@@ -363,6 +363,6 @@ Total des paris : 3 pour 3 cartes
 - [x] **Step 1 : Mise à jour depuis la version publiée**, dans un Edge sans fenêtre, avec un serveur qui envoie `Cache-Control: max-age` : données de Tarot et d'Uno intactes, aucun ancien fichier dans le cache, les trois jeux s'ouvrent hors ligne.
 - [x] **Step 2 : Documents** : README (tableau des jeux, section Skull King), mémoire, lot 2 retiré de `backlog.md`.
 - [x] **Step 3 : Vérifications**, puis commit `docs: README et mémoire du Skull King`.
-- [ ] **Step 4 : Relecture finale** de la branche par un relecteur neuf, puis une passe de correction.
-- [ ] **Step 5 : Demander l'accord du propriétaire** pour publier. **Ne pas continuer sans un oui.**
+- [x] **Step 4 : Relecture finale** de la branche par un relecteur neuf, puis une passe de correction.
+- [x] **Step 5 : Demander l'accord du propriétaire** pour publier. **Ne pas continuer sans un oui.**
 - [ ] **Step 6 : Publier** : `git switch master`, `git merge --ff-only skull-king`, `git push origin master:main`, suivre jusqu'à `built`, puis comparer les fichiers en ligne avec ceux du projet.
