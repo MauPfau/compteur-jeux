@@ -2,6 +2,7 @@
 
 Traps met in this project: `YYYY-MM-DD: what went wrong. What to do instead.` Delete what is no longer true.
 
+2026-12-24: Avec plusieurs doigts posés, le navigateur n'envoie pas de `click`. Sur un écran partagé, compter l'appui au `pointerup` (js/games/magic/press.js), et garder `click` pour le clavier et les lecteurs d'écran.
 2026-12-24: Une erreur de saisie se place dans `.sticky-action`, au-dessus du bouton (`problemBox` de js/views/dealform.js) : ailleurs, elle finit hors de l'écran sur les longs formulaires.
 2026-12-24: Changer CACHE dans sw.js à chaque publication, même sans nouveau fichier : le cache hors ligne est alors refait d'un bloc. Mettre à jour le numéro dans tests/sw.test.js.
 2026-12-24: Le texte français du livret d'Harmonies dit « emplacement vide le plus bas » pour une carte Animal, mais son exemple illustré (total 63) montre le plus grand nombre découvert. Vérifier un barème sur les exemples chiffrés et les images, pas seulement sur le texte extrait d'un PDF.

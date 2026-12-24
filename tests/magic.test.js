@@ -7,6 +7,7 @@ import {
 } from '../js/games/magic/state.js';
 import { createStore, memoryStorage } from '../js/store.js';
 import { magic } from '../js/games/magic/index.js';
+import { pressable } from '../js/games/magic/press.js';
 import { seats } from '../js/games/magic/seats.js';
 import { createTapper } from '../js/games/magic/tap.js';
 import { finishWith, roll } from '../js/games/magic/tools.js';
@@ -167,4 +168,52 @@ test('sauvegarde : une partie terminée se réimporte à l\'identique', () => {
   const copy = createStore(magic, memoryStorage());
   copy.importData(store.exportData());
   assert.deepEqual(copy.games(), store.games());
+});
+
+/** Bouton d'essai : vrais événements, minuteries déclenchées à la main. */
+function pressLab() {
+  const steps = [];
+  const timers = new Map();
+  let next = 0;
+  let time = 0;
+  const lab = { steps, over: true };
+  const button = Object.assign(new EventTarget(), { isConnected: true, disabled: false });
+  pressable(button, (n) => steps.push(n), {
+    setTimer: (fn) => { timers.set(++next, fn); return next; },
+    clearTimer: (id) => timers.delete(id),
+    isOver: () => lab.over,
+    now: () => time,
+  });
+  lab.fire = (type, props = {}) => button.dispatchEvent(Object.assign(new Event(type), { button: 0, pointerId: 1, ...props }));
+  lab.elapse = () => { const due = [...timers.values()]; timers.clear(); due.forEach((fn) => fn()); };
+  lab.wait = (ms) => { time += ms; };
+  return lab;
+}
+test('appui court : compté au lever du doigt, une seule fois avec le clic qui suit', () => {
+  const { steps, fire } = pressLab();
+  fire('pointerdown'); fire('pointerup'); fire('click', { detail: 1 });
+  assert.deepEqual(steps, [1]);
+});
+test('deux doigts à la fois : aucun clic du navigateur, et rien n\'est perdu', () => {
+  const { steps, fire } = pressLab();
+  fire('pointerdown', { pointerId: 1 }); fire('pointerdown', { pointerId: 2 });
+  fire('pointerup', { pointerId: 1 }); fire('pointerup', { pointerId: 2 });
+  assert.deepEqual(steps, [1, 1]);
+});
+test('appui long : par 10, répété, sans compter le lever du doigt', () => {
+  const { steps, fire, elapse } = pressLab();
+  fire('pointerdown'); elapse(); elapse(); fire('pointerup'); fire('click', { detail: 1 }); elapse();
+  assert.deepEqual(steps, [10, 10]);
+});
+test('doigt sorti du bouton ou geste interrompu : rien', () => {
+  const lab = pressLab();
+  lab.fire('pointerdown'); lab.over = false; lab.fire('pointerup');
+  lab.over = true; lab.fire('pointerdown'); lab.fire('pointercancel'); lab.elapse();
+  assert.deepEqual(lab.steps, []);
+});
+test('clavier et lecteur d\'écran : le clic seul compte', () => {
+  const { steps, fire, wait } = pressLab();
+  fire('pointerdown'); fire('pointerup'); fire('click', { detail: 0 });
+  wait(2000); fire('click', { detail: 1 });
+  assert.deepEqual(steps, [1, 1, 1]);
 });

@@ -33,6 +33,7 @@ const ASSETS = [
   './js/games/magic/board.js',
   './js/games/magic/index.js',
   './js/games/magic/options.js',
+  './js/games/magic/press.js',
   './js/games/magic/result.js',
   './js/games/magic/rules.js',
   './js/games/magic/seats.js',

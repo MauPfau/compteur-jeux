@@ -2,42 +2,14 @@
 import { h, fill, ofName, plural, signed, toast } from '../../ui.js';
 import { counter, keepFocus } from '../../views/dealform.js';
 import { describeAction, gameState, outReason } from './state.js';
+import { pressable } from './press.js';
 import { createTapper } from './tap.js';
 import { seats } from './seats.js';
 import { keepAwake } from './awake.js';
 import { resultView } from './result.js';
 import { askWinner, finishWith, openDialog, openTools } from './tools.js';
 
-const HOLD_MS = 500; // au-delà, un appui est long…
-const REPEAT_MS = 800; // … et se répète à ce rythme
-const HOLD_STEP = 10;
 const DELTA_MS = 2000; // durée d'affichage du dernier changement
-
-/** Un appui court vaut 1, un appui long 10, répété tant que le doigt reste posé. */
-function pressable(button, onStep) {
-  let timer = null;
-  let held = false;
-  const stop = () => { clearTimeout(timer); timer = null; };
-  const repeat = () => {
-    if (!button.isConnected || button.disabled) return;
-    held = true;
-    onStep(HOLD_STEP);
-    timer = setTimeout(repeat, REPEAT_MS);
-  };
-  button.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    stop();
-    held = false;
-    timer = setTimeout(repeat, HOLD_MS);
-  });
-  for (const end of ['pointerup', 'pointercancel', 'pointerleave']) button.addEventListener(end, stop);
-  button.addEventListener('click', (e) => {
-    // Le clic qui termine un appui long ne compte pas ; au clavier (detail 0), il compte toujours.
-    if (held && e.detail !== 0) { held = false; return; }
-    onStep(1);
-  });
-  return button;
-}
 
 export function boardView(ctx, gameId) {
   const { store } = ctx;

@@ -97,3 +97,8 @@ test('tuile : texte propre au jeu', () => {
   const { store } = open(type, ['Anne', 'Benoît']);
   assert.equal(leaderText(type, store), 'Anne · Benoît');
 });
+
+test('un message bref ne bloque pas les boutons qu\'il recouvre', () => {
+  const start = css.indexOf('.toast {');
+  assert.match(css.slice(start, css.indexOf('}', start)), /pointer-events: none/);
+});
