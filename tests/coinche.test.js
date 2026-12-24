@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
 import { computeGame, gameEnding } from '../js/results.js';
 import { coinche } from '../js/games/coinche/index.js';
+import { coincheStats } from '../js/games/coinche/stats.js';
 import { cleanDeal, scoreDeal, validateDeal } from '../js/games/coinche/scoring.js';
 
 const IDS = ['a', 'b', 'c', 'd'];
@@ -101,4 +102,16 @@ test('sauvegarde et réimport avec des joueurs déjà connus', () => {
   assert.equal(to.players().length, 4);
   assert.deepEqual(computeGame(coinche, to.games()[0]).totals, totals);
   assert.equal(to.playerName(to.games()[0].deals[1].takerId), 'David');
+});
+
+test('statistiques : prises au preneur, victoire et capots à l\'équipe', () => {
+  const { store, g } = play([[0, 100, 110], [0, 100, 70, { level: 2 }], [1, 120, null, CAPOT]]);
+  store.finishGame(g.id);
+  const st = Object.fromEntries(coincheStats(store.getState()).map((s) => [s.name, s]));
+  const { id, ...anne } = st.Anne;
+  assert.deepEqual(anne, {
+    name: 'Anne', gamesPlayed: 1, gamesFinished: 1, gamesWon: 0,
+    taken: 2, takenMade: 1, takenPct: 50, doubledMade: 0, doubledLost: 1, capots: 0, bestDeal: 210,
+  });
+  assert.deepEqual([st.David.gamesWon, st.David.taken, st.David.takenPct, st.David.capots, st.David.bestDeal], [1, 0, null, 1, 520]);
 });

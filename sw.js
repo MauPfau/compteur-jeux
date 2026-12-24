@@ -18,6 +18,7 @@ const ASSETS = [
   './js/games.js',
   './js/games/coinche/index.js',
   './js/games/coinche/scoring.js',
+  './js/games/coinche/stats.js',
   './js/games/skullking/deal.js',
   './js/games/skullking/index.js',
   './js/games/skullking/rules.js',
