@@ -2,6 +2,10 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-24: Skull King : cartes Butin et mise Rascal comprises (confirmé par le propriétaire : ils jouent avec).
+2026-12-24: (Claude) Skull King : une alliance de Butin est enregistrée comme une paire de joueurs. Le livret ne donne les 20 points que si les deux alliés tiennent leur pari ; l'app le vérifie seule, même après une correction.
+2026-12-24: (Claude) Une manche peut attendre ses résultats (`isPending` du type de jeu) : elle ne compte pas dans les totaux et bloque nouvelle manche et fin de partie. Une seule à la fois, toujours la dernière.
+2026-12-24: (Claude) Skull King : compteurs vides au départ (un oubli n'est pas pris pour un 0) ; après la manche 10 sans égalité, plus de nouvelle manche.
 2026-12-24: App multi-jeux (demande du propriétaire) : page d'accueil de choix, un jeu = un développement, jeux totalement indépendants. Approche choisie par le propriétaire : écrans communs, données séparées. Spécification : docs/plans/2026-12-24-multi-jeux-design.md.
 2026-12-24: (Claude) Un jeu est un objet « type de jeu » (forme en tête de js/games.js). Les écrans communs ne testent jamais l'identifiant d'un jeu.
 2026-12-24: (Claude) La clé `compteur-tarot` et son format ne changent pas : aucune conversion, donc aucun risque pour les parties existantes. tests/fixtures/tarot-v1.json, produit par l'ancien code, le vérifie : ne jamais le régénérer.

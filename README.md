@@ -6,6 +6,7 @@ Une web app pour compter les points pendant une soirée jeux. Au démarrage, ell
 |---|---|---|
 | **Tarot** | 3, 4 ou 5 | officiel, Fédération Française de Tarot (FFT) |
 | **Uno** | 2 à 10 | officiel, Mattel ; premier à 500 points, modifiable |
+| **Skull King** | 2 à 8 | officiel, Grandpa Beck's Games ; 10 manches |
 
 Chaque jeu est indépendant : ses joueurs, ses parties, ses statistiques et sa sauvegarde.
 
@@ -35,6 +36,14 @@ Au Tarot :
 - **Score visé** choisi en créant la partie (500 par défaut). L'app annonce quand il est atteint et propose de terminer.
 - **Statistiques** : parties et manches gagnées, plus grosse manche, points laissés en main en moyenne.
 
+Au Skull King :
+
+- **Saisie en deux temps** : les paris avant de jouer, puis les plis et les bonus. Entre les deux, tu peux fermer l'app : la manche attend ses résultats.
+- **Bonus** : 14, Sirènes, Pirates, Skull King, cartes Butin et mise Rascal. L'app ne compte que ceux auxquels chacun a droit.
+- **Contrôle des plis** : un total impossible est refusé, un total trop faible est signalé.
+- **Fin de partie** annoncée après 10 manches ; en cas d'égalité en tête, une manche de plus est proposée. Seule la dernière manche peut être supprimée, toutes peuvent être corrigées.
+- **Statistiques** : paris tenus, paris 0 tentés et réussis, meilleure et pire manche, meilleur score de partie.
+
 Tes scores restent sur ton téléphone : rien n'est envoyé sur internet, et il n'y a ni compte ni publicité.
 
 ## Installer l'app sur Android
@@ -54,7 +63,7 @@ Les parties sont enregistrées dans le navigateur du téléphone. Si tu effaces 
 
 Pense à faire une sauvegarde de temps en temps : onglet **Sauvegarde** → **Exporter mes données**. Garde le fichier en lieu sûr (Drive, mail…). Pour le récupérer : **Sauvegarde** → **Choisir un fichier de sauvegarde**. L'import ajoute les joueurs et les parties manquants sans rien effacer.
 
-**Chaque jeu a son propre fichier** : fais une sauvegarde dans le Tarot et une autre dans l'Uno. Un fichier du mauvais jeu est refusé.
+**Chaque jeu a son propre fichier** : fais une sauvegarde dans chacun des jeux que tu utilises. Un fichier du mauvais jeu est refusé.
 
 ## Pour les développeurs
 
@@ -94,4 +103,4 @@ Sa clé de stockage doit commencer par `compteur-` et ne plus jamais changer : c
 
 ## Règles des jeux
 
-Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.
+Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Au Skull King, il suit le [livret de Grandpa Beck's Games](https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf) (barème classique). Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.

@@ -76,7 +76,7 @@ risk: normal
   - `results.js` : `computeGame` ne compte pas une manche en attente (`result: null`, aucun point ajouté à `cumulative`) ; `gameEnding(type, game, totals, name)` → `null | { message, canAdd }` ; `targetMessage(names, target)` ; `pendingDeal(type, game)` → manche ou `null`
   - `dealform.js` : `openDeal` rend aussi `canRemove: boolean` ; `saveDeal(ctx, game, existing, deal, message?)`
 
-- [ ] **Step 1 : Écrire les tests**
+- [x] **Step 1 : Écrire les tests**
 
 ```js
 // results.test.js (compléter les imports : gameEnding, pendingDeal)
@@ -155,12 +155,12 @@ test('import : manche en attente acceptée en dernier d\'une partie ouverte, ref
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, `gameEnding` et `pendingDeal` introuvables, règles absentes du magasin.
-- [ ] **Step 3 : `results.js` et `store.js`.** `targetMessage` quitte `views/game.js`. `gameEnding` rend `null` s'il y a une manche en attente, sinon `type.ending` s'il existe, sinon le score visé avec `canAdd: true`. Les mots des messages viennent de `type.dealWord`. Message à l'import : « Sauvegarde refusée : une manche en attente est mal placée. »
-- [ ] **Step 4 : `dealform.js`.** Ouvrir `/donne` sans identifiant alors qu'une manche attend ouvre cette manche. Si `gameEnding(...).canAdd` est faux, même page que « Partie terminée », avec le message de fin et « Voir la partie ». `canRemove` est faux si `type.removable === 'last'` et que la manche n'est pas la dernière.
-- [ ] **Step 5 : `game.js`.** L'encadré de fin affiche `gameEnding(...).message`. Manche en attente : le bouton principal devient « Saisir les résultats » et mène à cette manche, et « Terminer la partie » disparaît. `canAdd` faux : pas de bouton « + Nouvelle manche ». `cellNote` s'affiche en petit sous le score (`.cell-note`, couleur `--muted`). Avec `removable: 'last'`, l'aide sous le tableau dit « Touche une manche pour la corriger. Seule la dernière peut être supprimée. »
-- [ ] **Step 6 : Lancer** les vérifications. Attendu : `pass 73`, `check : OK`. Navigateur : une partie de Tarot et une d'Uno (score visé atteint) s'affichent comme avant.
-- [ ] **Step 7 : Commit** `feat: manche en attente et fin de partie annoncée par le jeu`
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec, `gameEnding` et `pendingDeal` introuvables, règles absentes du magasin.
+- [x] **Step 3 : `results.js` et `store.js`.** `targetMessage` quitte `views/game.js`. `gameEnding` rend `null` s'il y a une manche en attente, sinon `type.ending` s'il existe, sinon le score visé avec `canAdd: true`. Les mots des messages viennent de `type.dealWord`. Message à l'import : « Sauvegarde refusée : une manche en attente est mal placée. »
+- [x] **Step 4 : `dealform.js`.** Ouvrir `/donne` sans identifiant alors qu'une manche attend ouvre cette manche. Si `gameEnding(...).canAdd` est faux, même page que « Partie terminée », avec le message de fin et « Voir la partie ». `canRemove` est faux si `type.removable === 'last'` et que la manche n'est pas la dernière.
+- [x] **Step 5 : `game.js`.** L'encadré de fin affiche `gameEnding(...).message`. Manche en attente : le bouton principal devient « Saisir les résultats » et mène à cette manche, et « Terminer la partie » disparaît. `canAdd` faux : pas de bouton « + Nouvelle manche ». `cellNote` s'affiche en petit sous le score (`.cell-note`, couleur `--muted`). Avec `removable: 'last'`, l'aide sous le tableau dit « Touche une manche pour la corriger. Seule la dernière peut être supprimée. »
+- [x] **Step 6 : Lancer** les vérifications. Attendu : `pass 73`, `check : OK`. Navigateur : une partie de Tarot et une d'Uno (score visé atteint) s'affichent comme avant.
+- [x] **Step 7 : Commit** `feat: manche en attente et fin de partie annoncée par le jeu`
 
 ---
 
@@ -177,7 +177,7 @@ test('import : manche en attente acceptée en dernier d\'une partie ouverte, ref
   - `scoring.js` : `ROUNDS = 10`, `NO_BONUS`, `cardsFor(round, nPlayers)`, `cleanDeal`, `validateDeal`, `isPending`, `scoreDeal` → `{ scores, made: Record<id, boolean>, bonus: Record<id, number> }`, `mapDeal`, `tricksWarning(deal)` → texte ou `null`, `ending`, `dealFromForm(form, playerIds)`
   - `form` : `{ cards, bids: {id: n|null}, tricks: {id: n|null}, bonus: {id: bonus}, alliances }`
 
-- [ ] **Step 1 : Écrire `tests/skullking.test.js`** (imports : `createStore` et `memoryStorage` de `store.js`, `computeGame` et `gameEnding` de `results.js`, `skullking` de son `index.js`, le reste de `scoring.js`)
+- [x] **Step 1 : Écrire `tests/skullking.test.js`** (imports : `createStore` et `memoryStorage` de `store.js`, `computeGame` et `gameEnding` de `results.js`, `skullking` de son `index.js`, le reste de `scoring.js`)
 
 ```js
 const IDS = ['a', 'b', 'c'];
@@ -276,11 +276,11 @@ test('sauvegarde et réimport, paris en attente compris', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, modules introuvables.
-- [ ] **Step 3 : Écrire `scoring.js`.** Barème de la spécification. Les captures (14, Sirènes, Pirates, Skull King) demandent au moins un pli. Maximums par manche, tous joueurs confondus : 3 cartes 14 de couleur, 1 carte 14 noire, 2 Sirènes, 6 Pirates (Tigresse comprise), 1 Skull King, 2 alliances (aucune à 2 joueurs). `cards` est un entier de 1 à 10 (8 à 8 joueurs). `dealFromForm` ne crée des résultats que si tous les plis sont saisis ; sinon tous les `tricks` valent `null`.
-- [ ] **Step 4 : Écrire `index.js`** : `id: 'skullking'`, `name: 'Skull King'`, `storageKey: 'compteur-skullking'`, `dealWord: 'manche'`, `players: { min: 2, max: 8, error: 'Choisis 2 à 8 joueurs.', hint: 'Touche les joueurs dans l\'ordre autour de la table (2 à 8 joueurs).' }`, `targetScore: null`, `signedScores: true`, `highlightHint: 'Sous le score : plis faits / pari.'`, `removable: 'last'`. `describeDeal` : titre « 3 cartes » ou « 1 carte », détail « 2 paris tenus » ou « en attente », pas de case en valeur. `cellNote` : « 2/3 » ou « pari 3 ».
-- [ ] **Step 5 : Lancer** les vérifications. Attendu : `pass 82`, `check : OK`.
-- [ ] **Step 6 : Commit** `feat: calcul et données du Skull King`
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec, modules introuvables.
+- [x] **Step 3 : Écrire `scoring.js`.** Barème de la spécification. Les captures (14, Sirènes, Pirates, Skull King) demandent au moins un pli. Maximums par manche, tous joueurs confondus : 3 cartes 14 de couleur, 1 carte 14 noire, 2 Sirènes, 6 Pirates (Tigresse comprise), 1 Skull King, 2 alliances (aucune à 2 joueurs). `cards` est un entier de 1 à 10 (8 à 8 joueurs). `dealFromForm` ne crée des résultats que si tous les plis sont saisis ; sinon tous les `tricks` valent `null`.
+- [x] **Step 4 : Écrire `index.js`** : `id: 'skullking'`, `name: 'Skull King'`, `storageKey: 'compteur-skullking'`, `dealWord: 'manche'`, `players: { min: 2, max: 8, error: 'Choisis 2 à 8 joueurs.', hint: 'Touche les joueurs dans l\'ordre autour de la table (2 à 8 joueurs).' }`, `targetScore: null`, `signedScores: true`, `highlightHint: 'Sous le score : plis faits / pari.'`, `removable: 'last'`. `describeDeal` : titre « 3 cartes » ou « 1 carte », détail « 2 paris tenus » ou « en attente », pas de case en valeur. `cellNote` : « 2/3 » ou « pari 3 ».
+- [x] **Step 5 : Lancer** les vérifications. Attendu : `pass 82`, `check : OK`.
+- [x] **Step 6 : Commit** `feat: calcul et données du Skull King`
 
 ---
 
@@ -293,7 +293,7 @@ test('sauvegarde et réimport, paris en attente compris', () => {
 **Interfaces:**
 - Produces: `skullStats(state)` → tableau de `{ id, name, gamesPlayed, gamesFinished, gamesWon, rounds, bidsMade, bidPct, zeroTried, zeroMade, bestRound, worstRound, bestGame }`
 
-- [ ] **Step 1 : Écrire le test**
+- [x] **Step 1 : Écrire le test**
 
 ```js
 test('statistiques, sans compter une manche en attente', () => {
@@ -312,10 +312,10 @@ test('statistiques, sans compter une manche en attente', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, module introuvable.
-- [ ] **Step 3 : Écrire `stats.js`.** Mêmes règles que les autres jeux pour les parties gagnées. `bestGame` porte sur les parties ayant au moins une manche comptée. Tri : parties gagnées, puis pourcentage de paris tenus, puis nom.
-- [ ] **Step 4 : Lancer** les vérifications. Attendu : `pass 83`, `check : OK`.
-- [ ] **Step 5 : Commit** `feat: statistiques du Skull King`
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec, module introuvable.
+- [x] **Step 3 : Écrire `stats.js`.** Mêmes règles que les autres jeux pour les parties gagnées. `bestGame` porte sur les parties ayant au moins une manche comptée. Tri : parties gagnées, puis pourcentage de paris tenus, puis nom.
+- [x] **Step 4 : Lancer** les vérifications. Attendu : `pass 83`, `check : OK`.
+- [x] **Step 5 : Commit** `feat: statistiques du Skull King`
 
 ---
 
@@ -329,8 +329,8 @@ test('statistiques, sans compter une manche en attente', () => {
 **Interfaces:**
 - Consumes: `openDeal` (avec `canRemove`), `saveDeal`, `removeDeal`, `field`, `seg`, `dealFromForm`, `tricksWarning`, `skullStats`
 
-- [ ] **Step 1 : Ajouter `skullking` à `GAMES` et lancer** `npm test`. Attendu : échec de « chaque jeu de la liste est complet » sur `skullking.dealView`.
-- [ ] **Step 2 : Saisie des paris.** Titre « Manche 3 · 3 cartes ». Une ligne par joueur : nom et compteur « − / + » (vide au départ, bornes 0 et le nombre de cartes). Sous la liste : « Total des paris : 4 pour 3 cartes ». Bouton « Commencer la manche », inactif tant qu'un pari manque. Message : « Paris enregistrés. »
+- [x] **Step 1 : Ajouter `skullking` à `GAMES` et lancer** `npm test`. Attendu : échec de « chaque jeu de la liste est complet » sur `skullking.dealView`.
+- [x] **Step 2 : Saisie des paris.** Titre « Manche 3 · 3 cartes ». Une ligne par joueur : nom et compteur « − / + » (vide au départ, bornes 0 et le nombre de cartes). Sous la liste : « Total des paris : 4 pour 3 cartes ». Bouton « Commencer la manche », inactif tant qu'un pari manque. Message : « Paris enregistrés. »
 
 ```
 Manche 3 · 3 cartes
@@ -341,17 +341,17 @@ Total des paris : 3 pour 3 cartes
 [ Commencer la manche ]
 ```
 
-- [ ] **Step 3 : Saisie des résultats** (manche en attente ou déjà jouée). Une carte par joueur : nom, « pari 2 », compteur de plis, bouton « Pari tenu ». Dessous, « Bonus » dépliable : 14 de couleur, 14 noir, Sirènes, Pirates, Skull King (visibles si le pari est tenu avec au moins un pli) et « Mise Rascal » 0 / 10 / 20 (visible dès que les plis sont saisis). Une section dépliable « Cartes Butin » en bas (à partir de 3 joueurs) : pour chaque carte, toucher les deux alliés ; la deuxième carte apparaît quand la première est complète. Un lien « Corriger les paris » affiche les compteurs de l'étape précédente, sans perdre les résultats saisis.
-- [ ] **Step 4 : Aperçu.** Liste des joueurs avec leur score, l'avertissement de `tricksWarning` en rouge sans bloquer, ou la première erreur de `validateDeal`, qui bloque « Valider la manche ». Changer un compteur garde la position de défilement et le focus.
-- [ ] **Step 5 : Stats et règles.** Stats : Parties jouées, Parties gagnées / terminées, Paris tenus (nombre et %), Paris 0 (réussis / tentés), Meilleure manche, Pire manche, Meilleur score de partie. Règles : résumé écrit pour l'app (déroulé, ordre de force des cartes, barème, bonus, cartes avancées, 2 et 8 joueurs) et le lien vers le livret officiel en anglais donné dans les sources de la spécification.
-- [ ] **Step 6 : Lancer** les vérifications. Attendu : `pass 83`, `check : OK`.
-- [ ] **Step 7 : Essai dans le navigateur**, à 375×812, en clair et en sombre :
+- [x] **Step 3 : Saisie des résultats** (manche en attente ou déjà jouée). Une carte par joueur : nom, « pari 2 », compteur de plis, bouton « Pari tenu ». Dessous, « Bonus » dépliable : 14 de couleur, 14 noir, Sirènes, Pirates, Skull King (visibles si le pari est tenu avec au moins un pli) et « Mise Rascal » 0 / 10 / 20 (visible dès que les plis sont saisis). Une section dépliable « Cartes Butin » en bas (à partir de 3 joueurs) : pour chaque carte, toucher les deux alliés ; la deuxième carte apparaît quand la première est complète. Un lien « Corriger les paris » affiche les compteurs de l'étape précédente, sans perdre les résultats saisis.
+- [x] **Step 4 : Aperçu.** Liste des joueurs avec leur score, l'avertissement de `tricksWarning` en rouge sans bloquer, ou la première erreur de `validateDeal`, qui bloque « Valider la manche ». Changer un compteur garde la position de défilement et le focus.
+- [x] **Step 5 : Stats et règles.** Stats : Parties jouées, Parties gagnées / terminées, Paris tenus (nombre et %), Paris 0 (réussis / tentés), Meilleure manche, Pire manche, Meilleur score de partie. Règles : résumé écrit pour l'app (déroulé, ordre de force des cartes, barème, bonus, cartes avancées, 2 et 8 joueurs) et le lien vers le livret officiel en anglais donné dans les sources de la spécification.
+- [x] **Step 6 : Lancer** les vérifications. Attendu : `pass 83`, `check : OK`.
+- [x] **Step 7 : Essai dans le navigateur**, à 375×812, en clair et en sombre :
   - paris saisis, page rechargée, reprise par « Saisir les résultats » ; corriger la manche précédente pendant l'attente ;
   - partie à 3 joueurs jusqu'à la manche 10, égalité, manche supplémentaire, classement final ;
   - partie à 8 joueurs : 8 cartes aux manches 8 à 10, saisie et tableau lisibles ;
   - partie à 2 joueurs : pas de section Butin, pas d'avertissement de plis ;
   - une partie de Tarot et une d'Uno restent identiques ; console sans erreur.
-- [ ] **Step 8 : Commit** `feat: Skull King jouable, des paris au classement`
+- [x] **Step 8 : Commit** `feat: Skull King jouable, des paris au classement`
 
 ---
 
@@ -360,9 +360,9 @@ Total des paris : 3 pour 3 cartes
 **Files:**
 - Modify: `README.md`, `CLAUDE.md`, `package.json` (description), `memory/{INDEX,decisions,lessons,backlog}.md`
 
-- [ ] **Step 1 : Mise à jour depuis la version publiée**, dans un Edge sans fenêtre, avec un serveur qui envoie `Cache-Control: max-age` : données de Tarot et d'Uno intactes, aucun ancien fichier dans le cache, les trois jeux s'ouvrent hors ligne.
-- [ ] **Step 2 : Documents** : README (tableau des jeux, section Skull King), mémoire, lot 2 retiré de `backlog.md`.
-- [ ] **Step 3 : Vérifications**, puis commit `docs: README et mémoire du Skull King`.
+- [x] **Step 1 : Mise à jour depuis la version publiée**, dans un Edge sans fenêtre, avec un serveur qui envoie `Cache-Control: max-age` : données de Tarot et d'Uno intactes, aucun ancien fichier dans le cache, les trois jeux s'ouvrent hors ligne.
+- [x] **Step 2 : Documents** : README (tableau des jeux, section Skull King), mémoire, lot 2 retiré de `backlog.md`.
+- [x] **Step 3 : Vérifications**, puis commit `docs: README et mémoire du Skull King`.
 - [ ] **Step 4 : Relecture finale** de la branche par un relecteur neuf, puis une passe de correction.
 - [ ] **Step 5 : Demander l'accord du propriétaire** pour publier. **Ne pas continuer sans un oui.**
 - [ ] **Step 6 : Publier** : `git switch master`, `git merge --ff-only skull-king`, `git push origin master:main`, suivre jusqu'à `built`, puis comparer les fichiers en ligne avec ceux du projet.

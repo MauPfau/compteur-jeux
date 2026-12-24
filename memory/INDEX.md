@@ -7,6 +7,7 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - backlog.md: ideas and tasks not yet planned
 
 ## Current state
+- 2026-12-24 : lot 2 du multi-jeux (Skull King) terminé sur la branche skull-king, pas encore publié ; la publication demande l'accord du propriétaire. Il emporte aussi deux corrections de l'Uno. Plan : docs/plans/2026-12-24-multi-jeux-lot-2.md.
 - 2026-12-24 : lot 1 du multi-jeux terminé (page de choix, Tarot inchangé, Uno). Publié le 2026-12-24 avec son accord ; reste à vérifier sur son téléphone. Plan : docs/plans/2026-12-24-multi-jeux-lot-1.md. Suite dans backlog.md.
 - 2026-12-19 : app en ligne et installée sur le téléphone du propriétaire (Brave). Ajout le même jour (publié) : suppression de parties (« Trier » dans l'historique + bouton sur l'écran d'une partie).
 - Web app statique (HTML/CSS/JS sans dépendance) : compteur multi-jeux (js/games/<id>/ pour chaque jeu, js/views/ pour les écrans communs), historique, stats, courbe, règles, sauvegarde par fichier, installable et hors ligne (manifest + sw.js).
