@@ -24,6 +24,12 @@ export function computeGame(type, game) {
   return { deals, totals, cumulative, ranking: rank(ids, totals) };
 }
 
+/** Joueurs qui ont atteint le score visé de la partie ([] si elle n'en a pas). */
+export function targetReached(game, totals) {
+  const target = game.options?.target;
+  return target ? game.playerIds.filter((id) => totals[id] >= target) : [];
+}
+
 /** Classement : rang partagé en cas d'égalité (1, 1, 3…). */
 export function rank(ids, totals) {
   const sorted = [...ids].sort((a, b) => totals[b] - totals[a]);

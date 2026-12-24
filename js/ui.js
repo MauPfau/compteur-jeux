@@ -52,6 +52,12 @@ export const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
 export const capital = (word) => word[0].toUpperCase() + word.slice(1);
 
+/** Texte saisi → nombre entier positif ou nul. NaN si vide ou invalide. */
+export function parseWhole(text) {
+  const t = String(text).trim();
+  return /^\d+$/.test(t) ? Number(t) : NaN;
+}
+
 /** Classe CSS selon le signe. */
 export const tone = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : 'zero');
 

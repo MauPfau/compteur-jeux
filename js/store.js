@@ -1,6 +1,7 @@
 // Données d'un jeu : joueurs, parties, donnes. Chaque jeu a sa propre clé dans le stockage du
 // navigateur (localStorage), sous forme de JSON versionné. Rien n'est envoyé ailleurs.
 import { capital } from './ui.js';
+import { GAMES } from './games.js';
 
 export const DATA_VERSION = 1;
 
@@ -17,6 +18,9 @@ const sameName = (a, b) => a.trim().toLocaleLowerCase('fr') === b.trim().toLocal
 /** Identifiant utilisable dans les adresses de l'app (#/<jeu>/partie/<id>). */
 const isId = (id) => typeof id === 'string' && /^[\w-]{1,64}$/.test(id);
 
+const TARGET_ERROR = 'Le score visé doit être un nombre entier supérieur à zéro.';
+const isTarget = (n) => Number.isSafeInteger(n) && n > 0;
+
 /** Vérifie qu'un objet a la forme des données de ce type de jeu. Renvoie un message ou null. */
 export function checkShape(data, type) {
   if (!data || typeof data !== 'object') return 'Ce fichier ne contient pas de données.';
@@ -32,8 +36,19 @@ export function checkShape(data, type) {
     }
     if (g.playerIds.length < type.players.min || g.playerIds.length > type.players.max) return 'Partie avec un nombre de joueurs impossible.';
     if (g.deals.some((d) => !d || (d.id != null && !isId(d.id)))) return `${capital(type.dealWord)} mal formée.`;
+    if (type.targetScore !== null && g.options?.target != null && !isTarget(g.options.target)) return TARGET_ERROR;
   }
   return null;
+}
+
+/** Refuse la sauvegarde d'un autre jeu. Les tout premiers fichiers, sans champ `app`, viennent du Tarot. */
+function checkOrigin(data, type) {
+  const app = data?.app ?? (Array.isArray(data?.games) ? 'compteur-tarot' : type.storageKey);
+  if (app === type.storageKey) return null;
+  const other = GAMES.find((g) => g.storageKey === app);
+  return other
+    ? `c'est une sauvegarde de ${other.name}. Ouvre ce jeu pour l'importer.`
+    : 'ce fichier ne vient pas de ce compteur.';
 }
 
 /**
@@ -102,6 +117,11 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     return n;
   }
 
+  /** Réglages d'une partie : le score visé, pour les jeux qui en ont un. */
+  const gameOptions = (options) => (type.targetScore === null
+    ? {}
+    : { options: { target: options?.target ?? type.targetScore } });
+
   const api = {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     sync,
@@ -141,13 +161,15 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     game: (id) => state.games.find((g) => g.id === id) ?? null,
     currentGame: () => state.games.find((g) => g.id === state.currentGameId && !g.finishedAt) ?? null,
 
-    createGame(playerIds) {
+    createGame(playerIds, options = {}) {
       const ids = [...new Set(playerIds)];
       if (ids.length !== playerIds.length) throw new Error('Un joueur est choisi deux fois.');
       if (ids.length < type.players.min || ids.length > type.players.max) throw new Error(type.players.error);
       if (ids.some((id) => !findPlayer(id))) throw new Error('Joueur inconnu.');
+      const settings = gameOptions(options);
+      if (settings.options && !isTarget(settings.options.target)) throw new Error(TARGET_ERROR);
       const t = now();
-      const game = { id: newId(), createdAt: t, updatedAt: t, finishedAt: null, playerIds: ids, deals: [] };
+      const game = { id: newId(), createdAt: t, updatedAt: t, finishedAt: null, playerIds: ids, ...settings, deals: [] };
       state.games.push(game);
       state.currentGameId = game.id;
       save();
@@ -247,7 +269,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       } catch {
         throw new Error('Ce fichier n\'est pas une sauvegarde du compteur (format illisible).');
       }
-      const problem = checkShape(data, type);
+      const problem = checkOrigin(data, type) ?? checkShape(data, type);
       if (problem) throw new Error(`Sauvegarde refusée : ${problem}`);
 
       const next = clone(state);
@@ -285,7 +307,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
         });
         next.games.push({
           id: g.id, createdAt: g.createdAt ?? now(), updatedAt: g.updatedAt ?? now(),
-          finishedAt: g.finishedAt ?? null, playerIds, deals,
+          finishedAt: g.finishedAt ?? null, playerIds, ...gameOptions(g.options), deals,
         });
         gamesAdded++;
       }
