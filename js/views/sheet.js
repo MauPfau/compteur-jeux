@@ -31,7 +31,7 @@ export function sheetBoard({ type, store, render, link }, game, { deals, totals 
   function table() {
     const column = (id) => (finished ? {} : { onclick: () => { globalThis.location.hash = href(id); } });
     return h('div', { class: 'score-wrap' },
-      h('table', { class: 'scores sheets' },
+      h('table', { class: `scores sheets ${game.playerIds.length > 4 ? 'many' : ''}`, style: `--players:${game.playerIds.length}` },
         h('caption', { class: 'sr-only' }, 'Points par ligne et par joueur.'),
         h('thead', {}, h('tr', {},
           h('th', { scope: 'col' }, h('span', { class: 'sr-only' }, 'Ligne')),

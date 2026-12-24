@@ -47,3 +47,8 @@ test('annonce du score visé atteint', () => {
   assert.equal(targetMessage(['Alice'], 500), 'Alice a atteint 500 points.');
   assert.equal(targetMessage(['Alice', 'Bob'], 500), 'Alice et Bob ont atteint 500 points.');
 });
+
+test('un score négatif garde le vrai signe moins, même sans signe +', () => {
+  assert.equal(scoreText({ signedScores: false }, -10), '−10');
+  assert.equal(scoreText({ signedScores: true }, -10), '−10');
+});

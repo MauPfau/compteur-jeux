@@ -2,6 +2,10 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-24: (propriétaire) 7 Wonders puis 7 Wonders Duel, en deux livraisons. On saisit des points par couleur, pas les cartes ; l'app calcule trésor et science.
+2026-12-24: (Claude) 7 Wonders : égalité départagée par les pièces déjà sur la feuille. `tieBreak` sans `apply` = rien à demander.
+2026-12-24: (Claude) 7 Wonders : Aristote est une case de la science, car il peut changer le meilleur choix des symboles ; Midas et Alexandre vont sur la ligne Leaders.
+2026-12-24: (Claude) Les statistiques des jeux à feuilles sont communes (js/sheetstats.js, js/views/sheetstats.js).
 2026-12-24: (propriétaire) Adresse de l'app : maupfau.github.io/compteur-jeux/, car l'app ne sert plus seulement au Tarot. Même domaine, donc mêmes données (localStorage) ; la clé `compteur-tarot` ne change pas.
 2026-12-24: (Claude) L'ancienne adresse redirige, avec un service worker qui remplace celui des apps installées (GitHub Pages ne redirige pas un dépôt renommé). `id` du manifeste = `/compteur-jeux/` : `./` désignait la racine du domaine.
 2026-12-24: (propriétaire) Magic est une app companion (vie en direct, téléphone au milieu de la table), pas un compteur de manches. Proposition validée, puis réalisation directe demandée.

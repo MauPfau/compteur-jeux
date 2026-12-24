@@ -39,9 +39,9 @@ export function signed(n) {
   return '0';
 }
 
-/** Nombre au format français (virgule pour les demi-points). */
+/** Nombre au format français (virgule pour les demi-points, vrai signe moins). */
 export function fmt(n) {
-  return Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+  return Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 1 }).replace('-', '−');
 }
 
 /** Score selon le jeu : « +12 » s'il y a des gains et des pertes, « 12 » sinon. */

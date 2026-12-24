@@ -432,6 +432,8 @@ input.target { max-width: 8em; }
 /* Feuilles de score : tableau par ligne, liens vers les feuilles, saisie d'une feuille */
 .sheet-options { font-weight: 600; margin: 0 0 var(--s3); text-align: center; }
 table.sheets { table-layout: fixed; }
+/* À partir de cinq joueurs, les colonnes gardent leur largeur : le tableau défile dans son cadre. */
+table.sheets.many { min-width: calc(7.5em + var(--players) * 3.6em); }
 table.sheets thead th:first-child { width: 7.5em; }
 table.sheets tbody th { font-size: 0.88rem; font-weight: 600; white-space: normal; padding-right: var(--s2); }
 table.sheets tbody tr, table.sheets tbody tr:active td { cursor: inherit; background: none; }

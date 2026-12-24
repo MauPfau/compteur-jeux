@@ -7,6 +7,7 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - backlog.md: ideas and tasks not yet planned
 
 ## Current state
+- 2026-12-24 : 7 Wonders (Leaders, Cities, Armada) réalisé sur la branche `7-wonders`, pas encore publié. Conception (7 Wonders et Duel) : docs/plans/2026-12-24-7-wonders-design.md ; plan : docs/plans/2026-12-24-7-wonders.md. Suite : 7 Wonders Duel, voir backlog.md.
 - 2026-12-24 : adresse changée en https://maupfau.github.io/compteur-jeux/ (demande du propriétaire). Le dépôt public MauPfau/compteur-tarot ne contient plus que la redirection : ne pas le supprimer. Le propriétaire confirme que c'est bon sur son téléphone.
 - 2026-12-24 : Magic (app companion, points de vie en direct) publié avec l'accord du propriétaire. Reste à essayer sur son téléphone (écran qui reste allumé, appuis à plusieurs doigts). Conception : docs/plans/2026-12-24-magic-design.md ; plan : docs/plans/2026-12-24-magic.md.
 - 2026-12-24 : design « Soirée jeux » (charte : docs/charte-rendu.md) et corrections des petits défauts, publiés avec l'accord du propriétaire (2859dd3). Reste à essayer sur son téléphone.

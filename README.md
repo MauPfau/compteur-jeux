@@ -9,6 +9,7 @@ Une web app pour compter les points pendant une soirée jeux. Au démarrage, ell
 | **Skull King** | 2 à 8 | officiel, Grandpa Beck's Games ; 10 manches |
 | **Coinche** | 4, en deux équipes | officiel, Fédération Française de Belote (FFB), avec annonces ; premier à 1 000 points, modifiable |
 | **Harmonies** | 2 à 4 | officiel, Libellud, avec ou sans les extensions Pulse et Crescendo ; une feuille de score par joueur |
+| **7 Wonders** | 3 à 7 | officiel, Repos Production, avec ou sans les extensions Leaders, Cities et Armada ; une feuille de score par joueur |
 | **Magic** | 2 à 6 | app companion : points de vie suivis en direct, en Commander ou en Classique |
 
 Chaque jeu est indépendant : ses joueurs, ses parties, ses statistiques et sa sauvegarde.
@@ -21,7 +22,7 @@ Pour tous les jeux (Magic a son propre écran de partie, décrit plus bas) :
 
 - **Résultat affiché avant de valider**, et correction possible : touche une ligne du tableau pour la modifier ou la supprimer, les totaux se recalculent.
 - **Fin de partie** : classement final. Une partie terminée reste dans l'historique et peut être rouverte.
-- **Courbe** de l'évolution des scores au fil de la partie (sauf à Harmonies, qui se compte en une fois).
+- **Courbe** de l'évolution des scores au fil de la partie (sauf à Harmonies et à 7 Wonders, qui se comptent en une fois).
 - **Statistiques par joueur**, **règles** résumées avec le lien vers la notice officielle, et **sauvegarde** dans un fichier.
 - **Thème clair ou sombre**, selon le réglage du téléphone.
 
@@ -60,6 +61,14 @@ Au Skull King :
 - **Une feuille par joueur**, remplie à la fin de la partie, dans l'ordre que tu veux. On saisit ce qu'on voit sur la table (arbres, montagnes, champs, bâtiments, eau, cartes Animal), l'app calcule les points.
 - **Réglages de la partie** : face du plateau (A, B, C ou D), Esprits de la nature, Sanctuaires et Murmures. Sans extension, il n'y a rien à changer. La feuille ne montre que les lignes utiles et rappelle la condition de chacune.
 - **Égalité en tête** : l'app demande le nombre de cubes Animal posés pour départager.
+- **Statistiques** : parties gagnées, meilleur score, score moyen, points moyens par ligne.
+
+À 7 Wonders :
+
+- **Une feuille par joueur**, remplie à la fin de la partie. On saisit les points de chaque couleur de cartes, l'app calcule le trésor (dettes comprises), le militaire et la science.
+- **Science** : indique le nombre de chaque symbole. L'app place elle-même les symboles « au choix » là où ils rapportent le plus. Avec Leaders, une case compte Aristote.
+- **Réglages de la partie** : Leaders, Cities et Armada. La feuille ne montre que les lignes utiles.
+- **Égalité en tête** : départagée toute seule par le nombre de pièces.
 - **Statistiques** : parties gagnées, meilleur score, score moyen, points moyens par ligne.
 
 À Magic :
@@ -102,6 +111,7 @@ js/app.js, js/routes.js      le démarrage et les adresses (#/, #/tarot/..., #/u
 js/games.js                  la liste des jeux et la description d'un « type de jeu »
 js/games/<jeu>/              ce qui est propre à un jeu : calcul, saisie, stats, règles
 js/store.js, js/results.js   les données, l'import/export, les totaux et le classement
+js/sheetstats.js             les statistiques des jeux à feuilles de score
 js/views/                    les écrans communs à tous les jeux
 sw.js, manifest.webmanifest  l'installation et le mode hors ligne
 tests/                       les tests (lanceur intégré de Node)
@@ -131,4 +141,4 @@ Sa clé de stockage doit commencer par `compteur-` et ne plus jamais changer : c
 
 ## Règles des jeux
 
-Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Au Skull King, il suit le [livret de Grandpa Beck's Games](https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf) (barème classique). À la Coinche, il suit le [règlement de la Fédération Française de Belote](https://www.ffbelote.org/wp-content/uploads/2015/11/REGLES-DE-LA-BELOTE-COINCHEE.pdf). À Harmonies, il suit les livrets de Libellud : [jeu de base](https://cdn.svc.asmodee.net/production-libellud/uploads/2024/03/HAR_Rules_FR.pdf), [Crescendo](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/08/HC_RULES_FR_compressed.pdf) et [Pulse](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/07/HARMONIES_PULSE_RULES_ML.pdf). Pour Magic, l'aide-mémoire renvoie aux [règles officielles de Wizards of the Coast](https://magic.wizards.com/fr/rules). Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.
+Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Au Skull King, il suit le [livret de Grandpa Beck's Games](https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf) (barème classique). À la Coinche, il suit le [règlement de la Fédération Française de Belote](https://www.ffbelote.org/wp-content/uploads/2015/11/REGLES-DE-LA-BELOTE-COINCHEE.pdf). À Harmonies, il suit les livrets de Libellud : [jeu de base](https://cdn.svc.asmodee.net/production-libellud/uploads/2024/03/HAR_Rules_FR.pdf), [Crescendo](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/08/HC_RULES_FR_compressed.pdf) et [Pulse](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/07/HARMONIES_PULSE_RULES_ML.pdf). À 7 Wonders, il suit les livrets de [Repos Production](https://www.rprod.com/en/games/7-wonders). Pour Magic, l'aide-mémoire renvoie aux [règles officielles de Wizards of the Coast](https://magic.wizards.com/fr/rules). Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.
