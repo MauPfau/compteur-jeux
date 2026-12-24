@@ -126,10 +126,11 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
   }
 
   /** Réglages d'une partie : le score visé, pour les jeux qui en ont un, et ceux du jeu. */
-  function gameOptions(options) {
+  function gameOptions(options, playerIds, mapId = (id) => id) {
+    const own = ownOptions(type, options);
     const all = {
       ...(type.targetScore !== null && { target: options?.target ?? type.targetScore }),
-      ...ownOptions(type, options),
+      ...(type.options?.clean?.(own, playerIds, mapId) ?? own),
     };
     return Object.keys(all).length ? { options: all } : {};
   }
@@ -211,7 +212,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       if (ids.length !== playerIds.length) throw new Error('Un joueur est choisi deux fois.');
       if (ids.length < type.players.min || ids.length > type.players.max) throw new Error(type.players.error);
       if (ids.some((id) => !findPlayer(id))) throw new Error('Joueur inconnu.');
-      const settings = gameOptions(options);
+      const settings = gameOptions(options, ids);
       if (type.targetScore !== null && !isTarget(settings.options.target)) throw new Error(TARGET_ERROR);
       const problem = type.options?.validate(settings.options);
       if (problem) throw new Error(problem);
@@ -385,7 +386,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
         if (new Set(playerIds).size !== playerIds.length) {
           throw new Error('Sauvegarde refusée : une partie contient deux fois le même joueur.');
         }
-        const { options } = gameOptions(g.options);
+        const { options } = gameOptions(g.options, playerIds, mapId);
         const deals = g.deals.map((d) => {
           const deal = type.cleanDeal(type.mapDeal(d, mapId));
           const errors = type.validateDeal(deal, playerIds, options);

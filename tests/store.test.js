@@ -336,3 +336,29 @@ test('une page restée ouverte ne change pas une partie terminée', () => {
   stale.addDeal(g.id, deal(ids[1]));
   assert.equal(stale.game(g.id).deals.length, 2);
 });
+
+const seatType = {
+  ...roundGame, storageKey: 'compteur-places', isPending: undefined,
+  options: {
+    defaults: { decks: {} },
+    validate: () => null,
+    clean: (o, ids, mapId = (x) => x) => ({
+      decks: Object.fromEntries(Object.entries(o.decks).map(([id, d]) => [mapId(id), d]).filter(([id]) => ids.includes(id))),
+    }),
+  },
+};
+test('réglages par joueur : seuls ceux de la partie sont gardés', () => {
+  const store = createStore(seatType, memoryStorage());
+  const [a, b, c] = ['A', 'B', 'C'].map((n) => store.addPlayer(n).id);
+  const g = store.createGame([a, b], { decks: { [a]: 'Elfes', [c]: 'Gobelins' } });
+  assert.deepEqual(g.options.decks, { [a]: 'Elfes' });
+});
+test('réglages par joueur : ils suivent un joueur de même nom à l\'import', () => {
+  const from = createStore(seatType, memoryStorage());
+  const [a, b] = ['A', 'B'].map((n) => from.addPlayer(n).id);
+  from.createGame([a, b], { decks: { [a]: 'Elfes' } });
+  const to = createStore(seatType, memoryStorage());
+  const local = to.addPlayer('a').id;
+  to.importData(from.exportData());
+  assert.deepEqual(to.games()[0].options.decks, { [local]: 'Elfes' });
+});

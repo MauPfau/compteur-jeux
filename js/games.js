@@ -33,11 +33,19 @@ import { harmonies } from './games/harmonies/index.js';
  * @property {(playerIds: string[]) => {id: string, playerIds: string[]}[]} [sides]
  *   équipes, dans l'ordre du tableau ; `scoreDeal` rend alors un score par équipe (par défaut : un camp par joueur)
  * @property {{defaults: object, validate: (options: object) => string|null, describe: (options: object) => string,
- *   view: (options: object, onChange: (options: object) => void) => Node}} [options] réglages choisis à la création
+ *   view: (options: object, onChange: (options: object, how?: {redraw?: boolean}) => void, players: {id: string, name: string}[]) => Node,
+ *   clean?: (options: object, playerIds: string[], mapId?: (id: string) => string) => object}} [options]
+ *   réglages choisis à la création. `view` reçoit les joueurs choisis ; `redraw: false` pendant une saisie de texte,
+ *   sinon le clavier perd le curseur. `clean` : pour des réglages par joueur, ne garde que ceux de la partie
+ *   (`playerIds`), après avoir remplacé leur identifiant par `mapId` (import)
  * @property {{rows: (options: object) => {key: string, label: string}[]}} [sheet]
  *   feuilles de score : une « donne » par joueur (champ `playerId`), et `scoreDeal` rend aussi `parts`, les points par ligne
  * @property {{label: string, question: string, value: (deal: object) => number|null, apply: (deal: object, n: number) => object}} [tieBreak]
  *   valeur demandée aux joueurs à égalité en tête ; la plus grande l'emporte
+ * @property {(game: object) => {deals: object[], totals: Record<string, number>, cumulative: object[], ranking: object[]}} [compute]
+ *   remplace le calcul commun d'une partie (js/results.js), pour un jeu qui n'additionne pas des points
+ * @property {(ctx: object, gameId: string) => Node} [gameView] écran de partie propre au jeu ; avec la classe `no-nav`, sans onglets
+ * @property {(game: object, name: (id: string) => string) => string} [liveText] partie en cours, sur la tuile du jeu
  * @property {(ctx: object, gameId: string, dealId?: string) => Node} dealView saisie d'une donne
  * @property {(ctx: object) => Node} statsView
  * @property {(ctx: object) => Node} rulesView

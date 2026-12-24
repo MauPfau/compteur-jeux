@@ -86,3 +86,8 @@ test('fin de partie : le jeu reçoit le nom des équipes', () => {
   const type = { ...teams, ending: (game, totals, name) => ({ message: name('t1'), canAdd: true }) };
   assert.equal(gameEnding(type, { playerIds: FOUR, deals: [{ t1: 1, t2: 0 }] }, { t1: 1, t2: 0 }, (id) => id).message, 'a et c');
 });
+
+test('un jeu peut fournir son propre calcul', () => {
+  const out = { deals: [], totals: { a: 3 }, cumulative: [], ranking: [{ id: 'a', total: 3, rank: 1 }] };
+  assert.equal(computeGame({ compute: () => out }, { playerIds: ['a'], deals: [] }), out);
+});

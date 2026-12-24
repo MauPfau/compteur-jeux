@@ -14,6 +14,7 @@ export function tileStatus(store) {
 export function leaderText(type, store) {
   const game = store.currentGame();
   if (!game) return null;
+  if (type.liveText) return type.liveText(game, store.playerName);
   if (missingSheets(type, game).length) return progress(type, game);
   const { ranking, deals } = computeGame(type, game);
   if (!deals.some((d) => d.result)) return plural(game.playerIds.length, 'joueur');

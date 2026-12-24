@@ -16,9 +16,10 @@ export function sideNamer(type, playerIds, playerName) {
  * Une donne illisible (ne devrait pas arriver) est ignorée dans les totaux.
  * Totaux et classement portent sur les camps (joueurs ou équipes).
  * Une manche qui attend ses résultats ne compte pas encore.
- * @param {object} type type de jeu (voir js/games.js), pour son calcul des points
+ * @param {object} type type de jeu (voir js/games.js), pour son calcul des points ; `compute` remplace tout ce calcul
  */
 export function computeGame(type, game) {
+  if (type.compute) return type.compute(game);
   const ids = sidesOf(type, game.playerIds).map((s) => s.id);
   const running = Object.fromEntries(ids.map((id) => [id, 0]));
   const cumulative = [{ ...running }];

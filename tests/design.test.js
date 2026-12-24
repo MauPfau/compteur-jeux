@@ -91,3 +91,9 @@ test('ordre des tuiles : la partie en cours la plus récente devant, sinon le de
   assert.equal(order({ b: [{ updatedAt: 5, finishedAt: 5 }], a: [{ updatedAt: 3, finishedAt: 3 }] }), 'bac');
   assert.equal(order({ b: [{ updatedAt: 5, finishedAt: 5 }], c: [{ updatedAt: 1 }] }), 'cab');
 });
+
+test('tuile : texte propre au jeu', () => {
+  const type = { ...uno, liveText: (g, name) => g.playerIds.map(name).join(' · ') };
+  const { store } = open(type, ['Anne', 'Benoît']);
+  assert.equal(leaderText(type, store), 'Anne · Benoît');
+});

@@ -37,7 +37,7 @@ const routes = [
   [/^\/$/, () => homeView],
   [/^\/nouvelle$/, () => newGameView],
   [/^\/joueurs$/, () => playersView],
-  [/^\/partie\/([\w-]+)$/, () => gameView],
+  [/^\/partie\/([\w-]+)$/, (type) => type.gameView ?? gameView],
   [/^\/partie\/([\w-]+)\/donne(?:\/([\w-]+))?$/, (type) => type.dealView],
   [/^\/stats$/, (type) => type.statsView],
   [/^\/regles$/, (type) => type.rulesView],
@@ -83,7 +83,9 @@ function gamePage(type, path) {
     }
     break;
   }
-  return { content: content || notFound(link('/')), nav: !isDealPath(path) && navBar(path, link) };
+  // Une page peut demander tout l'écran (classe no-nav).
+  const bare = isDealPath(path) || content?.classList.contains('no-nav');
+  return { content: content || notFound(link('/')), nav: !bare && navBar(path, link) };
 }
 
 // Pendant la saisie d'une donne : pas d'onglets, et pas de mise à jour qui effacerait la saisie.
