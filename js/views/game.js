@@ -3,10 +3,12 @@ import { h, header, fill, fmt, scoreText, capital, tone, fmtDate, fmtTime, confi
 import { computeGame, gameEnding, pendingDeal, sideNamer, sidesOf } from '../results.js';
 import { scoreChart } from './chart.js';
 import { deleteGamesMessage } from './home.js';
+import { sheetBoard } from './sheet.js';
 
 let lastTab = 'scores';
 
-export function gameView({ type, store, go, render, link }, gameId) {
+export function gameView(ctx, gameId) {
+  const { type, store, go, render, link } = ctx;
   const word = type.dealWord;
   const score = (n) => scoreText(type, n);
   const game = store.game(gameId);
@@ -16,7 +18,8 @@ export function gameView({ type, store, go, render, link }, gameId) {
   const ids = sides.map((s) => s.id); // colonnes du tableau : les joueurs, ou les équipes
   const name = (id) => store.playerName(id);
   const sideName = sideNamer(type, game.playerIds, name);
-  const { deals, totals, ranking, cumulative } = computeGame(type, game);
+  const result = computeGame(type, game);
+  const { deals, totals, ranking, cumulative } = result;
   const finished = !!game.finishedAt;
   const target = game.options?.target;
   const ending = finished ? null : gameEnding(type, game, totals, name);
@@ -56,8 +59,8 @@ export function gameView({ type, store, go, render, link }, gameId) {
     }
   }
 
-  const podium = () => h('div', {},
-    h('h2', {}, 'Classement final'),
+  const podium = (title) => h('div', {},
+    h('h2', {}, title),
     h('ol', { class: 'podium' }, ranking.map((r) => h('li', {},
       h('span', { class: 'rank' }, r.rank),
       h('span', { class: 'item-title' }, sideName(r.id)),
@@ -93,18 +96,13 @@ export function gameView({ type, store, go, render, link }, gameId) {
           h('td', {}, 'Total'),
           ids.map((id) => h('td', { class: tone(totals[id]) }, score(totals[id]))))))));
 
-  function draw() {
-    lastTab = tab;
-    fill(root,
-      header(finished ? 'Partie terminée' : 'Partie en cours', {
-        back: link('/'),
-      }),
-      h('p', { class: 'hint', style: 'text-align:center;margin-top:-4px' },
-        `${fmtDate(game.createdAt)} à ${fmtTime(game.createdAt)} · ${game.playerIds.length} joueurs${target ? ` · premier à ${fmt(target)}` : ''}`),
+  /** Tableau des donnes et courbe, avec la saisie d'une nouvelle donne. */
+  function dealsBoard() {
+    return [
       ending && h('div', { class: 'card current', role: 'status' },
         h('p', { class: 'item-title' }, ending.message),
         h('button', { class: 'btn primary block', onclick: finish }, 'Terminer la partie')),
-      finished && podium(),
+      finished && podium('Classement final'),
       h('div', { class: 'tabs', role: 'tablist' },
         [['scores', 'Scores'], ['courbe', 'Courbe']].map(([key, label]) => h('button', {
           type: 'button', role: 'tab', class: `btn ${tab === key ? 'primary' : ''}`,
@@ -116,14 +114,23 @@ export function gameView({ type, store, go, render, link }, gameId) {
           ? `${type.highlightHint} Rouvre la partie pour corriger une ${word}.`
           : `Touche une ${word} pour la corriger${type.removable === 'last' ? '. Seule la dernière peut être supprimée.' : ' ou la supprimer.'} ${type.highlightHint}`)]
         : scoreChart(type, ids.map((id) => ({ id, name: sideName(id) })), cumulative),
-      finished
-        ? h('button', { class: 'btn block', style: 'margin-top:16px', onclick: reopen }, 'Rouvrir la partie')
-        : [
-          (pending || !ending || ending.canAdd) && h('div', { class: 'sticky-action' },
-            h('a', { class: 'btn primary block big', href: link(`/partie/${game.id}/donne${pending ? `/${pending.id}` : ''}`) },
-              pending ? 'Saisir les résultats' : `+ Nouvelle ${word}`)),
-          deals.length > 0 && !pending && !ending && h('button', { class: 'btn block', style: 'margin-top:8px', onclick: finish }, 'Terminer la partie'),
-        ],
+      !finished && (pending || !ending || ending.canAdd) && h('div', { class: 'sticky-action' },
+        h('a', { class: 'btn primary block big', href: link(`/partie/${game.id}/donne${pending ? `/${pending.id}` : ''}`) },
+          pending ? 'Saisir les résultats' : `+ Nouvelle ${word}`)),
+      !finished && deals.length > 0 && !pending && !ending && h('button', { class: 'btn block', style: 'margin-top:8px', onclick: finish }, 'Terminer la partie'),
+    ];
+  }
+
+  function draw() {
+    lastTab = tab;
+    fill(root,
+      header(finished ? 'Partie terminée' : 'Partie en cours', {
+        back: link('/'),
+      }),
+      h('p', { class: 'hint', style: 'text-align:center;margin-top:-4px' },
+        `${fmtDate(game.createdAt)} à ${fmtTime(game.createdAt)} · ${game.playerIds.length} joueurs${target ? ` · premier à ${fmt(target)}` : ''}`),
+      type.sheet ? sheetBoard(ctx, game, result, { podium, finish, attempt }) : dealsBoard(),
+      finished && h('button', { class: 'btn block', style: 'margin-top:16px', onclick: reopen }, 'Rouvrir la partie'),
       h('button', { class: 'btn ghost block danger-text', style: 'margin-top:8px', onclick: remove }, 'Supprimer cette partie'),
     );
   }

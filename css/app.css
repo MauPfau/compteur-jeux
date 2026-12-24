@@ -318,6 +318,20 @@ input.target { max-width: 8em; }
 .announce-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .announce-buttons .btn { justify-content: space-between; padding: 0 12px; text-align: left; line-height: 1.2; }
 
+/* Feuilles de score : tableau par ligne, liens vers les feuilles, saisie d'une feuille */
+.sheet-options { text-align: center; font-weight: 600; margin: 0 0 12px; }
+table.sheets { table-layout: fixed; }
+table.sheets thead th:first-child { width: 7.9em; }
+table.sheets tbody th { font-size: 0.88rem; font-weight: 600; white-space: normal; padding-right: 8px; }
+table.sheets tbody tr, table.sheets tbody tr:active td { cursor: inherit; background: none; }
+table.sheets tbody tr:active th:first-child { background: var(--bg); }
+.sheet-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.sheet-links .btn { flex: 1 1 40%; padding: 8px 12px; text-align: center; overflow-wrap: anywhere; }
+.card-head h2.item-title { margin: 0; font-size: 1.05rem; }
+.sheet-points { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.sheet-total { display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 700; margin: 16px 0 8px; }
+.counter-row input[type='text'] { max-width: 6em; text-align: center; }
+
 /* Classement final */
 .podium { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .podium li {

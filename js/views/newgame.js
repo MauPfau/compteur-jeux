@@ -7,6 +7,7 @@ export function newGameView({ type, store, go, link }) {
   const selected = [];
   const hasTarget = type.targetScore !== null;
   let targetText = String(type.targetScore ?? '');
+  let options = { ...type.options?.defaults }; // réglages propres au jeu
   const root = h('section', { class: 'page' });
 
   function toggle(id) {
@@ -33,7 +34,7 @@ export function newGameView({ type, store, go, link }) {
 
   function start() {
     try {
-      const g = store.createGame(selected, hasTarget ? { target: parseWhole(targetText) } : {});
+      const g = store.createGame(selected, { ...options, ...(hasTarget && { target: parseWhole(targetText) }) });
       go(link(`/partie/${g.id}`));
     } catch (err) {
       toast(err.message, 'error');
@@ -73,6 +74,7 @@ export function newGameView({ type, store, go, link }) {
           id: 'target', class: 'target', type: 'text', inputmode: 'numeric', autocomplete: 'off', value: targetText,
           oninput: (e) => { targetText = e.target.value; },
         })),
+      type.options?.view(options, (next) => { options = next; draw(); }),
       h('div', { class: 'sticky-action' },
         h('button', { class: 'btn primary block big', disabled: n < min || n > max, onclick: start },
           n < min ? `Choisis encore ${plural(min - n, 'joueur')}` : `Commencer à ${n} joueurs`)),

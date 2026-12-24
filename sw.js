@@ -22,9 +22,13 @@ const ASSETS = [
   './js/games/coinche/scoring.js',
   './js/games/coinche/stats.js',
   './js/games/coinche/statsview.js',
+  './js/games/harmonies/deal.js',
   './js/games/harmonies/index.js',
+  './js/games/harmonies/options.js',
+  './js/games/harmonies/rules.js',
   './js/games/harmonies/scoring.js',
   './js/games/harmonies/stats.js',
+  './js/games/harmonies/statsview.js',
   './js/games/skullking/deal.js',
   './js/games/skullking/index.js',
   './js/games/skullking/rules.js',
@@ -55,6 +59,7 @@ const ASSETS = [
   './js/views/home.js',
   './js/views/newgame.js',
   './js/views/players.js',
+  './js/views/sheet.js',
 ];
 
 // Sans 'reload', le navigateur peut rendre une copie de moins de 10 minutes (GitHub Pages) : le cache

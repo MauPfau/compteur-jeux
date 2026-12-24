@@ -2,6 +2,10 @@
 import {
   DEFAULTS, cleanDeal, describeOptions, mapDeal, rows, scoreDeal, tieBreak, validateDeal, validateOptions,
 } from './scoring.js';
+import { dealView } from './deal.js';
+import { optionsView } from './options.js';
+import { statsView } from './statsview.js';
+import { rulesView } from './rules.js';
 
 export const harmonies = {
   id: 'harmonies',
@@ -17,7 +21,7 @@ export const harmonies = {
   targetScore: null,
   signedScores: false,
   highlightHint: '',
-  options: { defaults: DEFAULTS, validate: validateOptions, describe: describeOptions },
+  options: { defaults: DEFAULTS, validate: validateOptions, describe: describeOptions, view: optionsView },
   sheet: { rows },
   tieBreak,
   cleanDeal,
@@ -25,4 +29,7 @@ export const harmonies = {
   scoreDeal,
   mapDeal,
   describeDeal: (deal, result, name) => ({ title: name(deal.playerId), detail: '', highlight: null }),
+  dealView,
+  statsView,
+  rulesView,
 };

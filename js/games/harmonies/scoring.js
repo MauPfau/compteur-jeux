@@ -17,12 +17,18 @@ const TREES = [1, 3, 7];
 const TREES_D = [2, 4, 9];
 const MOUNTAINS = [1, 3, 7];
 const RIVER = [0, 0, 2, 5, 8, 11, 15];
-const ISLAND = 5;
-const SANCTUARY = 3;
-const WHISPER_ALONE = 2;
-const WHISPER_SHARED = 5;
-const fieldValue = (side) => (side === 'D' ? 6 : 5);
-const buildingValue = (side) => (side === 'C' ? 8 : 5);
+
+/** Points d'un élément, selon la face jouée (l'eau des faces A, C et D se compte à part). */
+export const unitValues = ({ side }) => ({
+  trees: side === 'D' ? TREES_D : TREES,
+  mountains: MOUNTAINS,
+  fields: side === 'D' ? 6 : 5,
+  buildings: side === 'C' ? 8 : 5,
+  island: 5,
+  sanctuary: 3,
+  whispers: { alone: 2, shared: 5 },
+});
+
 /** Points d'une rivière : 6 jetons font 15 points, puis 4 par jeton. */
 const riverValue = (length) => RIVER[length] ?? 15 + 4 * (length - 6);
 
@@ -107,17 +113,17 @@ export function validateDeal(deal, playerIds, options) {
 
 /** Points de chaque ligne utile, et leur total. */
 export function sheetPoints(deal, options) {
-  const { side } = options;
+  const units = unitValues(options);
   const values = {
-    trees: () => bySize(deal.trees, side === 'D' ? TREES_D : TREES),
-    mountains: () => bySize(deal.mountains, MOUNTAINS),
-    fields: () => deal.fields * fieldValue(side),
-    buildings: () => deal.buildings * buildingValue(side),
-    water: () => (side === 'B' ? deal.water * ISLAND : riverValue(deal.water)),
+    trees: () => bySize(deal.trees, units.trees),
+    mountains: () => bySize(deal.mountains, units.mountains),
+    fields: () => deal.fields * units.fields,
+    buildings: () => deal.buildings * units.buildings,
+    water: () => (options.side === 'B' ? deal.water * units.island : riverValue(deal.water)),
     animals: () => sum(deal.animals),
     spirit: () => deal.spirit,
-    sanctuaries: () => sum(deal.sanctuaries) * SANCTUARY,
-    whispers: () => deal.whispers.alone * WHISPER_ALONE + deal.whispers.shared * WHISPER_SHARED,
+    sanctuaries: () => sum(deal.sanctuaries) * units.sanctuary,
+    whispers: () => deal.whispers.alone * units.whispers.alone + deal.whispers.shared * units.whispers.shared,
   };
   const parts = Object.fromEntries(rows(options).map(({ key }) => [key, values[key]()]));
   return { parts, total: sum(Object.values(parts)) };
@@ -134,6 +140,7 @@ export function scoreDeal(deal, playerIds, options) {
 /** Égalité en tête : le plus grand nombre de cubes Animal posés l'emporte. */
 export const tieBreak = {
   label: 'Cubes Animal posés',
+  question: 'Combien de cubes Animal chacun a-t-il posés ?',
   value: (deal) => deal.cubes,
   apply: (deal, cubes) => ({ ...deal, cubes }),
 };

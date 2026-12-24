@@ -1,7 +1,8 @@
 // Accueil d'un jeu : partie en cours, nouvelle partie, historique (avec un mode « Trier » pour
 // sélectionner et supprimer des parties).
 import { h, header, fill, fmtDate, scoreText, plural, tone, confirmDialog, toast } from '../ui.js';
-import { computeGame, sideNamer, sidesOf } from '../results.js';
+import { computeGame, missingSheets, sideNamer, sidesOf } from '../results.js';
+import { progress } from './sheet.js';
 
 // Gardé hors de la vue : une mise à jour venue d'une autre page redessine l'accueil
 // sans faire perdre la sélection en cours.
@@ -99,11 +100,12 @@ export function homeView({ type, store, go, link }) {
 
     const currentCard = current && !sorting && (() => {
       const { ranking } = computeGame(type, current);
+      const filling = missingSheets(type, current).length > 0; // le classement n'a pas encore de sens
       return h('a', { class: 'card current', href: link(`/partie/${current.id}`) },
         h('div', { class: 'card-head' },
           h('span', { class: 'badge live' }, 'En cours'),
-          h('span', { class: 'muted' }, plural(current.deals.length, type.dealWord))),
-        h('ol', { class: 'mini-rank' },
+          h('span', { class: 'muted' }, filling ? progress(type, current) : plural(current.deals.length, type.dealWord))),
+        !filling && h('ol', { class: 'mini-rank' },
           ranking.map((r) => h('li', {},
             h('span', {}, namer(current)(r.id)),
             h('strong', { class: tone(r.total) }, scoreText(type, r.total))))),

@@ -4,6 +4,7 @@ import { tarot } from './games/tarot/index.js';
 import { uno } from './games/uno/index.js';
 import { skullking } from './games/skullking/index.js';
 import { coinche } from './games/coinche/index.js';
+import { harmonies } from './games/harmonies/index.js';
 
 /**
  * Un type de jeu décrit tout ce qui lui est propre. Les écrans et les données communs ne
@@ -33,7 +34,7 @@ import { coinche } from './games/coinche/index.js';
  *   view: (options: object, onChange: (options: object) => void) => Node}} [options] réglages choisis à la création
  * @property {{rows: (options: object) => {key: string, label: string}[]}} [sheet]
  *   feuilles de score : une « donne » par joueur (champ `playerId`), et `scoreDeal` rend aussi `parts`, les points par ligne
- * @property {{label: string, value: (deal: object) => number|null, apply: (deal: object, n: number) => object}} [tieBreak]
+ * @property {{label: string, question: string, value: (deal: object) => number|null, apply: (deal: object, n: number) => object}} [tieBreak]
  *   valeur demandée aux joueurs à égalité en tête ; la plus grande l'emporte
  * @property {(ctx: object, gameId: string, dealId?: string) => Node} dealView saisie d'une donne
  * @property {(ctx: object) => Node} statsView
@@ -41,4 +42,4 @@ import { coinche } from './games/coinche/index.js';
  */
 
 /** @type {GameType[]} */
-export const GAMES = [tarot, uno, skullking, coinche];
+export const GAMES = [tarot, uno, skullking, coinche, harmonies];
