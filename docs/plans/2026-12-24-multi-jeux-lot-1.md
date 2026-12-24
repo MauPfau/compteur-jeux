@@ -87,7 +87,7 @@ Fige le comportement actuel **avant** toute modification.
 **Interfaces:**
 - Produces: `tests/fixtures/tarot-v1.json` = `{ raw, backup, totals, stats }` : `raw` est le texte exact du stockage, `backup` le texte exporté, `totals` les totaux par identifiant de partie, `stats` le résultat de `playerStats`.
 
-- [ ] **Step 1 : Générer les données avec le code actuel.** Écrire ce script hors du projet (dossier temporaire), le lancer depuis la racine du projet avec `node <script>`, puis ne pas le garder :
+- [x] **Step 1 : Générer les données avec le code actuel.** Écrire ce script hors du projet (dossier temporaire), le lancer depuis la racine du projet avec `node <script>`, puis ne pas le garder :
 
 ```js
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -120,7 +120,7 @@ writeFileSync('tests/fixtures/tarot-v1.json', JSON.stringify({
 }, null, 2) + '\n');
 ```
 
-- [ ] **Step 2 : Écrire `tests/compat.test.js`**
+- [x] **Step 2 : Écrire `tests/compat.test.js`**
 
 ```js
 import { test } from 'node:test';
@@ -158,8 +158,8 @@ test('une sauvegarde Tarot exportée avant le multi-jeux s\'importe', () => {
 });
 ```
 
-- [ ] **Step 3 : Lancer** `npm test`. Attendu : `pass 42`, `fail 0` (39 tests existants + 3).
-- [ ] **Step 4 : Commit** `test: données Tarot de référence avant le multi-jeux`
+- [x] **Step 3 : Lancer** `npm test`. Attendu : `pass 42`, `fail 0` (39 tests existants + 3).
+- [x] **Step 4 : Commit** `test: données Tarot de référence avant le multi-jeux`
 
 ---
 
@@ -178,8 +178,8 @@ test('une sauvegarde Tarot exportée avant le multi-jeux s\'importe', () => {
   - `js/games/tarot/index.js` : `export const tarot` (GameType sans les trois vues, ajoutées à la tâche 3)
   - `js/store.js` : `createStore(type, storage?, now?)`, `checkShape(data, type)`, `memoryStorage`, `newId`, `DATA_VERSION`. `STORAGE_KEY` et `EXPORT_APP` disparaissent au profit de `type.storageKey`.
 
-- [ ] **Step 1 : Adapter les tests existants.** Nouveaux chemins ; `createStore(storage, now)` devient `createStore(tarot, storage, now)` ; dans `store.test.js`, `const STORAGE_KEY = tarot.storageKey;`. Aucune valeur attendue ne change.
-- [ ] **Step 2 : Écrire `tests/results.test.js`** avec un jeu fictif, pour prouver que le commun ne dépend pas du Tarot :
+- [x] **Step 1 : Adapter les tests existants.** Nouveaux chemins ; `createStore(storage, now)` devient `createStore(tarot, storage, now)` ; dans `store.test.js`, `const STORAGE_KEY = tarot.storageKey;`. Aucune valeur attendue ne change.
+- [x] **Step 2 : Écrire `tests/results.test.js`** avec un jeu fictif, pour prouver que le commun ne dépend pas du Tarot :
 
 ```js
 const fake = {
@@ -222,13 +222,13 @@ test('import : les joueurs fusionnés sont remplacés dans les donnes du jeu', (
 });
 ```
 
-- [ ] **Step 3 : Lancer** `npm test`. Attendu : échec, modules introuvables.
-- [ ] **Step 4 : Déplacer les fichiers et écrire `js/results.js`.** Le corps de `computeGame` est celui de l'actuel `stats.js`, avec `type.scoreDeal`.
-- [ ] **Step 5 : Écrire `js/games/tarot/index.js`.** Valeurs : `id: 'tarot'`, `name: 'Tarot'`, `storageKey: 'compteur-tarot'`, `dealWord: 'donne'`, `players: { min: 3, max: 5, error: 'Choisis 3, 4 ou 5 joueurs.', hint: 'Touche les joueurs dans l\'ordre autour de la table (3 à 5 joueurs).' }`, `targetScore: null`, `signedScores: true`, `highlightHint: 'Case verte = preneur.'`. `cleanDeal` vient de `store.js`. `mapDeal` reprend le remplacement des identifiants d'`importData` (preneur, partenaire en gardant `undefined`, petit au bout, poignées). `describeDeal` rend le libellé du contrat, « gagnée de 11 » / « chutée de 3 » (« invalide » sans résultat) et le preneur.
-- [ ] **Step 6 : Adapter `js/store.js`.** Remplacer chaque référence au Tarot par le type : clé, limites de joueurs (création et `checkShape`), `cleanDeal`, `validateDeal`, `mapDeal`, « Donne introuvable. » et « donne invalide » d'après `dealWord`. `store.js` n'importe plus rien du Tarot.
-- [ ] **Step 7 : Raccorder** `js/app.js` (`createStore(tarot, storage)`, `tarot.storageKey` pour l'événement `storage`), les imports des vues et `ASSETS`.
-- [ ] **Step 8 : Lancer** les vérifications. Attendu : `pass 45`, `check : OK`. Ouvrir l'app sur le port 8081 : créer une partie, saisir une donne, voir les stats ; aucune erreur en console.
-- [ ] **Step 9 : Commit** `refactor: calculs et données configurés par un type de jeu`
+- [x] **Step 3 : Lancer** `npm test`. Attendu : échec, modules introuvables.
+- [x] **Step 4 : Déplacer les fichiers et écrire `js/results.js`.** Le corps de `computeGame` est celui de l'actuel `stats.js`, avec `type.scoreDeal`.
+- [x] **Step 5 : Écrire `js/games/tarot/index.js`.** Valeurs : `id: 'tarot'`, `name: 'Tarot'`, `storageKey: 'compteur-tarot'`, `dealWord: 'donne'`, `players: { min: 3, max: 5, error: 'Choisis 3, 4 ou 5 joueurs.', hint: 'Touche les joueurs dans l\'ordre autour de la table (3 à 5 joueurs).' }`, `targetScore: null`, `signedScores: true`, `highlightHint: 'Case verte = preneur.'`. `cleanDeal` vient de `store.js`. `mapDeal` reprend le remplacement des identifiants d'`importData` (preneur, partenaire en gardant `undefined`, petit au bout, poignées). `describeDeal` rend le libellé du contrat, « gagnée de 11 » / « chutée de 3 » (« invalide » sans résultat) et le preneur.
+- [x] **Step 6 : Adapter `js/store.js`.** Remplacer chaque référence au Tarot par le type : clé, limites de joueurs (création et `checkShape`), `cleanDeal`, `validateDeal`, `mapDeal`, « Donne introuvable. » et « donne invalide » d'après `dealWord`. `store.js` n'importe plus rien du Tarot.
+- [x] **Step 7 : Raccorder** `js/app.js` (`createStore(tarot, storage)`, `tarot.storageKey` pour l'événement `storage`), les imports des vues et `ASSETS`.
+- [x] **Step 8 : Lancer** les vérifications. Attendu : `pass 45`, `check : OK`. Ouvrir l'app sur le port 8081 : créer une partie, saisir une donne, voir les stats ; aucune erreur en console.
+- [x] **Step 9 : Commit** `refactor: calculs et données configurés par un type de jeu`
 
 ---
 
@@ -250,7 +250,7 @@ Aucun changement visible à la fin de cette tâche.
   - `deleteGamesMessage(games, dealWord = 'donne')`, `backupFileName(date = new Date(), storageKey = 'compteur-tarot')`, `scoreChart(type, players, cumulative)`
   - `ctx.type` et `ctx.link(path)`. Ici, `link` rend `'#' + path`.
 
-- [ ] **Step 1 : Compléter `tests/views.test.js`** (imports mis à jour) :
+- [x] **Step 1 : Compléter `tests/views.test.js`** (imports mis à jour) :
 
 ```js
 test('textes selon le jeu : mot employé et nom de fichier', () => {
@@ -266,12 +266,12 @@ test('affichage des scores avec ou sans signe', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec sur ces deux tests.
-- [ ] **Step 3 : Déplacer les écrans du Tarot**, extraire `dealform.js`, ajouter les trois vues à l'objet `tarot`. `app.js` appelle `type.dealView`, `type.statsView` et `type.rulesView`.
-- [ ] **Step 4 : Rendre les écrans communs génériques.** Remplacer les adresses écrites en dur par `ctx.link(...)`, « donne » par `type.dealWord`, `signed` par `scoreText`, 3 et 5 par `type.players`. Le tableau de `game.js` utilise `type.describeDeal` et `type.highlightHint`. La page Sauvegarde ajoute la phrase « Chaque jeu a sa propre sauvegarde : celle-ci ne contient que le jeu <nom>. »
-- [ ] **Step 5 : Contrôler** : `grep -rnE "scoring|CONTRACTS|games/|preneur" js/views js/store.js js/results.js` ne rend rien.
-- [ ] **Step 6 : Lancer** les vérifications. Attendu : `pass 47`, `check : OK`. Dans le navigateur, à 375×812 : saisir, corriger et supprimer une donne à 4 et à 5 joueurs, terminer et rouvrir la partie, courbe, stats, règles, export puis import, mode « Trier ». Comparer avec la version publiée : seule la phrase ajoutée à la page Sauvegarde diffère.
-- [ ] **Step 7 : Commit** `refactor: écrans communs séparés de ceux du Tarot`
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec sur ces deux tests.
+- [x] **Step 3 : Déplacer les écrans du Tarot**, extraire `dealform.js`, ajouter les trois vues à l'objet `tarot`. `app.js` appelle `type.dealView`, `type.statsView` et `type.rulesView`.
+- [x] **Step 4 : Rendre les écrans communs génériques.** Remplacer les adresses écrites en dur par `ctx.link(...)`, « donne » par `type.dealWord`, `signed` par `scoreText`, 3 et 5 par `type.players`. Le tableau de `game.js` utilise `type.describeDeal` et `type.highlightHint`. La page Sauvegarde ajoute la phrase « Chaque jeu a sa propre sauvegarde : celle-ci ne contient que le jeu <nom>. »
+- [x] **Step 5 : Contrôler** : `grep -rnE "scoring|CONTRACTS|games/|preneur" js/views js/store.js js/results.js` ne rend rien.
+- [x] **Step 6 : Lancer** les vérifications. Attendu : `pass 47`, `check : OK`. Dans le navigateur, à 375×812 : saisir, corriger et supprimer une donne à 4 et à 5 joueurs, terminer et rouvrir la partie, courbe, stats, règles, export puis import, mode « Trier ». Comparer avec la version publiée : seule la phrase ajoutée à la page Sauvegarde diffère.
+- [x] **Step 7 : Commit** `refactor: écrans communs séparés de ceux du Tarot`
 
 ---
 
@@ -290,7 +290,7 @@ test('affichage des scores avec ou sans signe', () => {
   - `ctx.link(path)` rend `#/<id><path>`, et `#/<id>` pour `'/'`
   - `header(title, { back, backLabel, actions })`, `backLabel` valant « Retour » par défaut
 
-- [ ] **Step 1 : Écrire `tests/routes.test.js`**
+- [x] **Step 1 : Écrire `tests/routes.test.js`**
 
 ```js
 const ids = ['tarot', 'uno'];
@@ -315,14 +315,14 @@ test('état affiché sur la tuile d\'un jeu', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, modules introuvables.
-- [ ] **Step 3 : Écrire** `routes.js`, `games.js` et `choice.js`. Page : titre « Compteur de points », sous-titre « À quoi on joue ? », grille de deux colonnes de tuiles (lien vers `#/<id>`, nom, état), au moins 96 px de haut, avec les couleurs existantes. Pas de barre d'onglets sur cette page.
-- [ ] **Step 4 : Raccorder `app.js`.** Un magasin par jeu, créé à la première demande et gardé. Une redirection utilise `location.replace`. Les onglets passent par `ctx.link`. L'événement `storage` retrouve le jeu par `e.key`, met à jour son magasin, et ne redessine que si ce jeu ou la page de choix est affiché, jamais pendant une saisie.
-- [ ] **Step 5 : Accueil d'un jeu** : titre `type.name`, bouton retour vers `#/` avec le libellé « Choisir un autre jeu ».
-- [ ] **Step 6 : Nouveau nom.** `index.html` : titre « Compteur de points », description « Compteur de points pour les soirées jeux : Tarot, Uno. ». Manifeste : `name` « Compteur de points », `short_name` « Compteur », même description. `id`, `start_url`, `scope` et icônes inchangés.
-- [ ] **Step 7 : `sw.js`** : `CACHE = 'compteur-v2'`. À l'activation, ne supprimer que les caches dont le nom commence par `compteur-` : l'adresse `maupfau.github.io` est partagée avec les autres sites du propriétaire, dont les caches sont effacés aujourd'hui.
-- [ ] **Step 8 : Lancer** les vérifications. Attendu : `pass 50`, `check : OK`. Navigateur : choix → Tarot → retour ; `#/stats` mène à `#/tarot/stats`, et le bouton retour du navigateur ne boucle pas ; page inconnue ; clair et sombre à 375×812.
-- [ ] **Step 9 : Commit** `feat: page de choix du jeu et adresses par jeu`
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec, modules introuvables.
+- [x] **Step 3 : Écrire** `routes.js`, `games.js` et `choice.js`. Page : titre « Compteur de points », sous-titre « À quoi on joue ? », grille de deux colonnes de tuiles (lien vers `#/<id>`, nom, état), au moins 96 px de haut, avec les couleurs existantes. Pas de barre d'onglets sur cette page.
+- [x] **Step 4 : Raccorder `app.js`.** Un magasin par jeu, créé à la première demande et gardé. Une redirection utilise `location.replace`. Les onglets passent par `ctx.link`. L'événement `storage` retrouve le jeu par `e.key`, met à jour son magasin, et ne redessine que si ce jeu ou la page de choix est affiché, jamais pendant une saisie.
+- [x] **Step 5 : Accueil d'un jeu** : titre `type.name`, bouton retour vers `#/` avec le libellé « Choisir un autre jeu ».
+- [x] **Step 6 : Nouveau nom.** `index.html` : titre « Compteur de points », description « Compteur de points pour les soirées jeux : Tarot, Uno. ». Manifeste : `name` « Compteur de points », `short_name` « Compteur », même description. `id`, `start_url`, `scope` et icônes inchangés.
+- [x] **Step 7 : `sw.js`** : `CACHE = 'compteur-v2'`. À l'activation, ne supprimer que les caches dont le nom commence par `compteur-` : l'adresse `maupfau.github.io` est partagée avec les autres sites du propriétaire, dont les caches sont effacés aujourd'hui.
+- [x] **Step 8 : Lancer** les vérifications. Attendu : `pass 50`, `check : OK`. Navigateur : choix → Tarot → retour ; `#/stats` mène à `#/tarot/stats`, et le bouton retour du navigateur ne boucle pas ; page inconnue ; clair et sombre à 375×812.
+- [x] **Step 9 : Commit** `feat: page de choix du jeu et adresses par jeu`
 
 ---
 
@@ -341,7 +341,7 @@ test('état affiché sur la tuile d\'un jeu', () => {
   - `results.js` : `targetReached(game, totals)` → identifiants ayant atteint `game.options.target`, ou `[]`
   - `store.js` : `createGame(playerIds, options = {})` ; si `type.targetScore` n'est pas `null`, la partie a `options: { target }`, sinon aucun champ `options`
 
-- [ ] **Step 1 : Écrire `tests/uno.test.js`**
+- [x] **Step 1 : Écrire `tests/uno.test.js`**
 
 ```js
 const hand = (playerId, points) => ({ playerId, points });
@@ -449,12 +449,12 @@ test('statistiques d\'Uno', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, modules introuvables.
-- [ ] **Step 3 : Écrire le calcul et les stats.** `avgHand` est la moyenne sur les manches que le joueur n'a pas gagnées (`null` s'il n'y en a pas), `bestRound` le plus grand gain sur une manche gagnée. Partie gagnée = premier (ex æquo compris) d'une partie terminée ayant au moins une manche, comme au Tarot. Tri : parties gagnées, puis manches gagnées, puis nom.
-- [ ] **Step 4 : Écrire `uno/index.js`** : `id: 'uno'`, `name: 'Uno'`, `storageKey: 'compteur-uno'`, `dealWord: 'manche'`, `players: { min: 2, max: 10, error: 'Choisis 2 à 10 joueurs.', hint: 'Touche les joueurs de la partie (2 à 10).' }`, `targetScore: 500`, `signedScores: false`, `highlightHint: 'Case verte = gagnant de la manche.'`. `describeDeal` : titre = nom du gagnant, détail = « 77 points », mise en valeur = gagnant.
-- [ ] **Step 5 : Compléter `store.js` et `results.js`.** Message : « Le score visé doit être un nombre entier supérieur à zéro. » À l'import, un fichier sans champ `app` est traité comme du Tarot (règle actuelle). Un fichier d'un autre jeu de `GAMES` donne « Sauvegarde refusée : c'est une sauvegarde de Tarot. Ouvre ce jeu pour l'importer. » ; un `app` inconnu donne « Sauvegarde refusée : ce fichier ne vient pas de ce compteur. »
-- [ ] **Step 6 : Lancer** les vérifications. Attendu : `pass 60`, `check : OK`.
-- [ ] **Step 7 : Commit** `feat: calcul, données et statistiques de l'Uno`
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec, modules introuvables.
+- [x] **Step 3 : Écrire le calcul et les stats.** `avgHand` est la moyenne sur les manches que le joueur n'a pas gagnées (`null` s'il n'y en a pas), `bestRound` le plus grand gain sur une manche gagnée. Partie gagnée = premier (ex æquo compris) d'une partie terminée ayant au moins une manche, comme au Tarot. Tri : parties gagnées, puis manches gagnées, puis nom.
+- [x] **Step 4 : Écrire `uno/index.js`** : `id: 'uno'`, `name: 'Uno'`, `storageKey: 'compteur-uno'`, `dealWord: 'manche'`, `players: { min: 2, max: 10, error: 'Choisis 2 à 10 joueurs.', hint: 'Touche les joueurs de la partie (2 à 10).' }`, `targetScore: 500`, `signedScores: false`, `highlightHint: 'Case verte = gagnant de la manche.'`. `describeDeal` : titre = nom du gagnant, détail = « 77 points », mise en valeur = gagnant.
+- [x] **Step 5 : Compléter `store.js` et `results.js`.** Message : « Le score visé doit être un nombre entier supérieur à zéro. » À l'import, un fichier sans champ `app` est traité comme du Tarot (règle actuelle). Un fichier d'un autre jeu de `GAMES` donne « Sauvegarde refusée : c'est une sauvegarde de Tarot. Ouvre ce jeu pour l'importer. » ; un `app` inconnu donne « Sauvegarde refusée : ce fichier ne vient pas de ce compteur. »
+- [x] **Step 6 : Lancer** les vérifications. Attendu : `pass 60`, `check : OK`.
+- [x] **Step 7 : Commit** `feat: calcul, données et statistiques de l'Uno`
 
 ---
 
@@ -469,7 +469,7 @@ test('statistiques d\'Uno', () => {
 - Consumes: `dealform.js`, `dealFromForm`, `unoStats`, `targetReached`, `stat`, `orDash`, `scoreText`
 - Produces: `GAMES = [tarot, uno]` ; `chart.js` : `seriesStyle(k)` → `{ color: 'var(--pN)', dashed: boolean }` ; `game.js` : `targetMessage(names, target)`
 
-- [ ] **Step 1 : Écrire les tests**
+- [x] **Step 1 : Écrire les tests**
 
 ```js
 // chart.test.js
@@ -499,19 +499,19 @@ test('annonce du score visé atteint', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec sur ces quatre tests.
-- [ ] **Step 3 : Saisie d'une manche (`deal.js`).** « Qui a fini ? » (choix d'un joueur), puis pour chaque autre joueur : nom, champ numérique (`inputmode="numeric"`), boutons « +20 » et « +50 » qui ajoutent au nombre saisi (vide = 0). Aide : « +20 : +2, Inversion, Passe. +50 : Joker, +4. Les autres cartes valent leur chiffre. » Aperçu : « Indique encore … », ou « Alice marque 77 points. » « Valider la manche » reste inactif tant que `validateDeal` signale un problème. Taper dans un champ ne redessine pas la page, pour garder le curseur. Correction et suppression passent par `dealform.js`.
-- [ ] **Step 4 : Stats et règles.** Stats : une carte dépliable par joueur, avec Parties jouées, Parties gagnées (gagnées / terminées), Manches gagnées (nombre et %), Plus grosse manche, Points laissés en main (moyenne). Règles : résumé écrit pour l'app (but, valeur des cartes : chiffre, 20, 50 ; le gagnant marque la main des autres ; premier à 500 ; crier « Uno » à une carte) et le lien `https://service.mattel.com/instruction_sheets/GVP48-FR.pdf` (notice Mattel en français, vérifiée le 2026-12-24).
-- [ ] **Step 5 : Nouvelle partie.** Si `type.targetScore` existe, un champ « Score visé » prérempli ; sa valeur survit au choix d'un joueur, et une valeur refusée affiche l'erreur du magasin.
-- [ ] **Step 6 : Écran de partie.** Sous le titre, ajouter « premier à 500 » s'il y a un score visé. Partie non terminée et `targetReached` non vide : encadré avec `targetMessage` et un bouton « Terminer la partie », qui remplace celui du bas. « + Nouvelle manche » reste disponible.
-- [ ] **Step 7 : Plus de 5 joueurs.** Courbe et légende utilisent `seriesStyle` (trait `stroke-dasharray: 6 4`, pastille pointillée). Tableau : première colonne fixe au défilement de côté (`position: sticky; left: 0`, fond `var(--bg)`).
-- [ ] **Step 8 : Ajouter `uno` à `GAMES`** et les fichiers à `ASSETS`. Lancer les vérifications. Attendu : `pass 64`, `check : OK`.
-- [ ] **Step 9 : Essai dans le navigateur**, à 375×812, en clair et en sombre :
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec sur ces quatre tests.
+- [x] **Step 3 : Saisie d'une manche (`deal.js`).** « Qui a fini ? » (choix d'un joueur), puis pour chaque autre joueur : nom, champ numérique (`inputmode="numeric"`), boutons « +20 » et « +50 » qui ajoutent au nombre saisi (vide = 0). Aide : « +20 : +2, Inversion, Passe. +50 : Joker, +4. Les autres cartes valent leur chiffre. » Aperçu : « Indique encore … », ou « Alice marque 77 points. » « Valider la manche » reste inactif tant que `validateDeal` signale un problème. Taper dans un champ ne redessine pas la page, pour garder le curseur. Correction et suppression passent par `dealform.js`.
+- [x] **Step 4 : Stats et règles.** Stats : une carte dépliable par joueur, avec Parties jouées, Parties gagnées (gagnées / terminées), Manches gagnées (nombre et %), Plus grosse manche, Points laissés en main (moyenne). Règles : résumé écrit pour l'app (but, valeur des cartes : chiffre, 20, 50 ; le gagnant marque la main des autres ; premier à 500 ; crier « Uno » à une carte) et le lien `https://service.mattel.com/instruction_sheets/GVP48-FR.pdf` (notice Mattel en français, vérifiée le 2026-12-24).
+- [x] **Step 5 : Nouvelle partie.** Si `type.targetScore` existe, un champ « Score visé » prérempli ; sa valeur survit au choix d'un joueur, et une valeur refusée affiche l'erreur du magasin.
+- [x] **Step 6 : Écran de partie.** Sous le titre, ajouter « premier à 500 » s'il y a un score visé. Partie non terminée et `targetReached` non vide : encadré avec `targetMessage` et un bouton « Terminer la partie », qui remplace celui du bas. « + Nouvelle manche » reste disponible.
+- [x] **Step 7 : Plus de 5 joueurs.** Courbe et légende utilisent `seriesStyle` (trait `stroke-dasharray: 6 4`, pastille pointillée). Tableau : première colonne fixe au défilement de côté (`position: sticky; left: 0`, fond `var(--bg)`).
+- [x] **Step 8 : Ajouter `uno` à `GAMES`** et les fichiers à `ASSETS`. Lancer les vérifications. Attendu : `pass 64`, `check : OK`.
+- [x] **Step 9 : Essai dans le navigateur**, à 375×812, en clair et en sombre :
   - partie à 2 joueurs avec un score visé de 100 : l'atteindre, corriger la manche pour repasser dessous (l'annonce disparaît), l'atteindre de nouveau, terminer, classement final ;
   - partie à 10 joueurs : saisie, tableau qui défile, courbe et légende lisibles ;
   - les noms des joueurs du Tarot n'apparaissent pas dans l'Uno ;
   - console sans erreur.
-- [ ] **Step 10 : Commit** `feat: Uno jouable, de la saisie au classement`
+- [x] **Step 10 : Commit** `feat: Uno jouable, de la saisie au classement`
 
 ---
 
@@ -520,10 +520,10 @@ test('annonce du score visé atteint', () => {
 **Files:**
 - Modify: `README.md`, `CLAUDE.md` (section « About this project »), `memory/{INDEX,decisions,lessons,backlog}.md`, `package.json` (description)
 
-- [ ] **Step 1 : Mise à jour depuis la version publiée.** Dans un dossier temporaire, récupérer la version en ligne (`git worktree add <dossier> origin/main`) et la servir sur le port 8082. Y charger `raw` de `tests/fixtures/tarot-v1.json` sous la clé `compteur-tarot`, recharger. Arrêter ce serveur, servir la nouvelle version sur ce même port 8082, recharger deux fois. Attendu : 3 parties, mêmes totaux, contenu de `compteur-tarot` identique, un seul cache nommé `compteur-v2`. Retirer ensuite le dossier avec `git worktree remove`.
-- [ ] **Step 2 : Hors ligne.** Arrêter le serveur et recharger : choix du jeu, Tarot et Uno s'ouvrent.
-- [ ] **Step 3 : Documents.** README : nom, liste des jeux, une sauvegarde par jeu, arborescence, marche à suivre pour ajouter un jeu (dossier `js/games/<id>/`, `GAMES`, `ASSETS`, tests). Mémoire : décisions du lot, piège du cache partagé sur `maupfau.github.io`, lots 2 à 4 dans `backlog.md` avec les questions ouvertes (Coinche : barème FFB sans annonces ; Skull King : cartes avancées).
-- [ ] **Step 4 : Vérifications**, puis commit `docs: README et mémoire du compteur multi-jeux`.
+- [x] **Step 1 : Mise à jour depuis la version publiée.** Dans un dossier temporaire, récupérer la version en ligne (`git worktree add <dossier> origin/main`) et la servir sur le port 8082. Y charger `raw` de `tests/fixtures/tarot-v1.json` sous la clé `compteur-tarot`, recharger. Arrêter ce serveur, servir la nouvelle version sur ce même port 8082, recharger deux fois. Attendu : 3 parties, mêmes totaux, contenu de `compteur-tarot` identique, un seul cache nommé `compteur-v2`. Retirer ensuite le dossier avec `git worktree remove`.
+- [x] **Step 2 : Hors ligne.** Arrêter le serveur et recharger : choix du jeu, Tarot et Uno s'ouvrent.
+- [x] **Step 3 : Documents.** README : nom, liste des jeux, une sauvegarde par jeu, arborescence, marche à suivre pour ajouter un jeu (dossier `js/games/<id>/`, `GAMES`, `ASSETS`, tests). Mémoire : décisions du lot, piège du cache partagé sur `maupfau.github.io`, lots 2 à 4 dans `backlog.md` avec les questions ouvertes (Coinche : barème FFB sans annonces ; Skull King : cartes avancées).
+- [x] **Step 4 : Vérifications**, puis commit `docs: README et mémoire du compteur multi-jeux`.
 - [ ] **Step 5 : Demander l'accord du propriétaire** pour publier, en lui conseillant d'exporter d'abord une sauvegarde du Tarot depuis son téléphone. **Ne pas continuer sans un oui.**
 - [ ] **Step 6 : Publier** : `git switch master`, `git merge --ff-only multi-jeux`, `git push origin master:main`. Suivre avec `gh api repos/MauPfau/compteur-tarot/pages/builds/latest` jusqu'à `built`, puis vérifier que l'adresse affiche la page de choix.
 - [ ] **Step 7 : À vérifier par le propriétaire sur son téléphone** : parties de Tarot présentes, app en mode avion, nouveau nom (il peut mettre du temps à apparaître).

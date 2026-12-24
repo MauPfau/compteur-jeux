@@ -1,22 +1,39 @@
-# Compteur de Tarot
+# Compteur de points
 
-Une web app pour compter les points au Tarot, à 3, 4 ou 5 joueurs, selon le barème officiel de la Fédération Française de Tarot (FFT). Elle s'installe sur un téléphone Android comme une vraie application et fonctionne sans réseau.
+Une web app pour compter les points pendant une soirée jeux. Au démarrage, elle demande à quoi on joue. Elle s'installe sur un téléphone Android comme une vraie application et fonctionne sans réseau.
+
+| Jeu | Joueurs | Barème |
+|---|---|---|
+| **Tarot** | 3, 4 ou 5 | officiel, Fédération Française de Tarot (FFT) |
+| **Uno** | 2 à 10 | officiel, Mattel ; premier à 500 points, modifiable |
+
+Chaque jeu est indépendant : ses joueurs, ses parties, ses statistiques et sa sauvegarde.
 
 **Ouvrir l'app : https://maupfau.github.io/compteur-tarot/**
 
 ## Ce qu'elle fait
 
+Pour tous les jeux :
+
+- **Résultat affiché avant de valider**, et correction possible : touche une ligne du tableau pour la modifier ou la supprimer, les totaux se recalculent.
+- **Fin de partie** : classement final. Une partie terminée reste dans l'historique et peut être rouverte.
+- **Courbe** de l'évolution des scores au fil de la partie.
+- **Statistiques par joueur**, **règles** résumées avec le lien vers la notice officielle, et **sauvegarde** dans un fichier.
+- **Thème clair ou sombre**, selon le réglage du téléphone.
+
+Au Tarot :
+
 - **Parties à 3, 4 ou 5 joueurs**, avec l'appel au Roi à 5 (et le cas du preneur qui joue seul).
 - **Saisie d'une donne** : preneur, contrat (Prise, Garde, Garde sans, Garde contre), partenaire, nombre de bouts et points de l'attaque ou de la défense, plus les primes : petit au bout, poignées et chelem.
 - **Résultat affiché avant de valider** : « Garde gagnée de 11 », le détail du calcul et les points de chaque joueur.
 - **Barème FFT complet** : (25 + écart) × coefficient, petit au bout, poignées, chelem, demi-point au camp gagnant, répartition à 3, 4 et 5 joueurs. La somme des scores d'une donne vaut toujours zéro.
-- **Corriger une erreur** : touche une donne pour la modifier ou la supprimer, et les totaux se recalculent.
-- **Fin de partie** : classement final. Une partie terminée reste dans l'historique et peut être rouverte.
-- **Courbe** de l'évolution des scores au fil de la partie.
-- **Statistiques par joueur** sur toutes les parties : parties jouées et gagnées, prises réussies par contrat, records, petits au bout, poignées, chelems.
-- **Règles** : un résumé clair des règles et le lien vers le règlement officiel de la FFT.
-- **Sauvegarde** : exporte toutes tes données dans un fichier, et réimporte-les sur un autre téléphone sans rien effacer.
-- **Thème clair ou sombre**, selon le réglage du téléphone.
+- **Statistiques** : parties jouées et gagnées, prises réussies par contrat, records, petits au bout, poignées, chelems.
+
+À l'Uno :
+
+- **Saisie d'une manche** : qui a fini, puis les points restés dans la main des autres. Les boutons « +20 » et « +50 » additionnent les cartes spéciales.
+- **Score visé** choisi en créant la partie (500 par défaut). L'app annonce quand il est atteint et propose de terminer.
+- **Statistiques** : parties et manches gagnées, plus grosse manche, points laissés en main en moyenne.
 
 Tes scores restent sur ton téléphone : rien n'est envoyé sur internet, et il n'y a ni compte ni publicité.
 
@@ -25,7 +42,7 @@ Tes scores restent sur ton téléphone : rien n'est envoyé sur internet, et il 
 1. Ouvre **https://maupfau.github.io/compteur-tarot/** dans **Chrome**.
 2. Touche le menu **⋮** en haut à droite.
 3. Choisis **« Installer l'application »** (ou **« Ajouter à l'écran d'accueil »**), puis confirme.
-4. L'icône **Tarot** apparaît sur l'écran d'accueil. L'app s'ouvre en plein écran, sans la barre du navigateur.
+4. L'icône **Compteur** apparaît sur l'écran d'accueil. L'app s'ouvre en plein écran, sans la barre du navigateur.
 
 Ouvre-la une première fois avec du réseau : elle se garde alors en mémoire et marche ensuite en mode avion. Quand une nouvelle version est publiée, l'app se met à jour toute seule la prochaine fois que tu l'ouvres avec du réseau.
 
@@ -37,15 +54,19 @@ Les parties sont enregistrées dans le navigateur du téléphone. Si tu effaces 
 
 Pense à faire une sauvegarde de temps en temps : onglet **Sauvegarde** → **Exporter mes données**. Garde le fichier en lieu sûr (Drive, mail…). Pour le récupérer : **Sauvegarde** → **Choisir un fichier de sauvegarde**. L'import ajoute les joueurs et les parties manquants sans rien effacer.
 
+**Chaque jeu a son propre fichier** : fais une sauvegarde dans le Tarot et une autre dans l'Uno. Un fichier du mauvais jeu est refusé.
+
 ## Pour les développeurs
 
 L'app est faite en HTML, CSS et JavaScript simples, sans framework, sans dépendance et sans étape de construction. Les fichiers à la racine sont servis tels quels par GitHub Pages.
 
 ```
 index.html, css/, js/        l'application
-js/scoring.js                le barème FFT (fonctions pures)
-js/store.js, js/stats.js     les données, l'import/export et les statistiques
-js/views/                    les écrans
+js/app.js, js/routes.js      le démarrage et les adresses (#/, #/tarot/..., #/uno/...)
+js/games.js                  la liste des jeux et la description d'un « type de jeu »
+js/games/<jeu>/              ce qui est propre à un jeu : calcul, saisie, stats, règles
+js/store.js, js/results.js   les données, l'import/export, les totaux et le classement
+js/views/                    les écrans communs à tous les jeux
 sw.js, manifest.webmanifest  l'installation et le mode hors ligne
 tests/                       les tests (lanceur intégré de Node)
 scripts/                     vérifications, serveur local, génération des icônes
@@ -62,6 +83,15 @@ node scripts/make-icons.mjs  # régénère les icônes
 
 Tout nouveau fichier dans `css/`, `js/` ou `icons/` doit être ajouté à la liste `ASSETS` de `sw.js`, sinon `scripts/check.mjs` échoue.
 
-## Règles du jeu
+### Ajouter un jeu
 
-Le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). Le résumé affiché dans l'app est écrit pour elle et ne reproduit pas ce document.
+1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court.
+2. L'ajouter à la liste `GAMES` de `js/games.js`.
+3. Ajouter ses fichiers à `ASSETS` dans `sw.js`.
+4. Écrire ses tests dans `tests/<id>.test.js`.
+
+Sa clé de stockage doit commencer par `compteur-` et ne plus jamais changer : c'est là que sont les parties. Les écrans communs ne doivent citer aucun jeu.
+
+## Règles des jeux
+
+Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.
