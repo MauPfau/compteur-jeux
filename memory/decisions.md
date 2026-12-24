@@ -2,6 +2,8 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-24: (propriétaire) 7 Wonders Duel : une seule feuille par partie, qui la termine ; les suprématies comptent dans les victoires mais pas dans les moyennes ; une victoire partagée compte pour les deux.
+2026-12-24: (Claude) 7 Wonders Duel a son propre écran (`gameView`) et son propre calcul (`compute`), comme Magic : la feuille commune par joueur ne convient ni au militaire (un seul joueur) ni aux suprématies.
 2026-12-24: (propriétaire) 7 Wonders puis 7 Wonders Duel, en deux livraisons. On saisit des points par couleur, pas les cartes ; l'app calcule trésor et science.
 2026-12-24: (Claude) 7 Wonders : égalité départagée par les pièces déjà sur la feuille. `tieBreak` sans `apply` = rien à demander.
 2026-12-24: (Claude) 7 Wonders : Aristote est une case de la science, car il peut changer le meilleur choix des symboles ; Midas et Alexandre vont sur la ligne Leaders.

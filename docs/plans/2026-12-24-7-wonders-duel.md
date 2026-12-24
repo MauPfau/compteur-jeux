@@ -50,7 +50,7 @@ risk: normal
   - `compute(game): {deals, totals, cumulative, ranking}` ; `deals[0].result.parts[playerId]` : points par ligne, absent pour une suprématie
 - Produces dans `stats.js` : `duelStats(state): PlayerStats[]`, même forme que `sheetStats` (`js/sheetstats.js`), plus `wins: { points, military, science, politics }`
 
-- [ ] **Step 1 : tests qui échouent**
+- [x] **Step 1 : tests qui échouent**
 
 ```js
 const IDS = ['a', 'b'];
@@ -129,10 +129,10 @@ test('statistiques : victoires par type, moyennes aux points seulement', () => {
 
 Vérification du total : 20 + 8 + 6 + 12 + 9 + 4 + 3 + 5 + 9 + 3 = 79 ; sans extension, les guildes remplacent les temples : 20 + 8 + 6 + 7 + 9 + 4 + 3 + 5 = 62.
 
-- [ ] **Step 2 :** `node --test tests/7wondersduel.test.js` → échec, module introuvable.
-- [ ] **Step 3 : écrire `scoring.js` et `stats.js`.** Points de `temples` : `[0, 5, 12, 21]`. Libellés : Bleu, Vert, Jaune, Guildes, Grands Temples, Merveilles, Progrès, Pièces, Militaire, Divinités, Sénat. `validateDeal` contrôle `end` avec `endsFor(options)`, puis les joueurs des feuilles (les deux, dans l'ordre de la partie). Une partie sans feuille : totaux à 0, tout le monde au rang 1, `deals` vide. Une suprématie : totaux à 0, vainqueur au rang 1, l'autre au rang 2. Statistiques : ex æquo = gagné pour les deux, comme les autres jeux à feuilles ; `best`, `average` et `parts` sur les parties aux points.
-- [ ] **Step 4 :** même commande → tout passe ; ajouter les deux fichiers à `ASSETS`, puis `bash .claude/verify.sh` → tout passe.
-- [ ] **Step 5 : commit** `feat: calcul et statistiques de 7 Wonders Duel`
+- [x] **Step 2 :** `node --test tests/7wondersduel.test.js` → échec, module introuvable.
+- [x] **Step 3 : écrire `scoring.js` et `stats.js`.** Points de `temples` : `[0, 5, 12, 21]`. Libellés : Bleu, Vert, Jaune, Guildes, Grands Temples, Merveilles, Progrès, Pièces, Militaire, Divinités, Sénat. `validateDeal` contrôle `end` avec `endsFor(options)`, puis les joueurs des feuilles (les deux, dans l'ordre de la partie). Une partie sans feuille : totaux à 0, tout le monde au rang 1, `deals` vide. Une suprématie : totaux à 0, vainqueur au rang 1, l'autre au rang 2. Statistiques : ex æquo = gagné pour les deux, comme les autres jeux à feuilles ; `best`, `average` et `parts` sur les parties aux points.
+- [x] **Step 4 :** même commande → tout passe ; ajouter les deux fichiers à `ASSETS`, puis `bash .claude/verify.sh` → tout passe.
+- [x] **Step 5 : commit** `feat: calcul et statistiques de 7 Wonders Duel`
 
 ### Task 2: Le jeu dans l'app, sans la saisie
 
@@ -148,7 +148,7 @@ Vérification du total : 20 + 8 + 6 + 12 + 9 + 4 + 3 + 5 + 9 + 3 = 79 ; sans ext
   - `resultText(game, name): string|null` dans `result.js`
   - `sheetStatsView(ctx, stats, labels, extra?: (s: PlayerStats) => Node[])` : cases de plus sous « Score moyen » ; sans `extra`, page inchangée
 
-- [ ] **Step 1 : tests qui échouent**
+- [x] **Step 1 : tests qui échouent**
 
 ```js
 test('résultat en une phrase', () => {
@@ -165,14 +165,14 @@ test('résultat en une phrase', () => {
 
 Ajouter au test « une seule feuille par partie » : après `store.reopenGame(g.id)`, `compute(store.game(g.id)).totals` est inchangé, et `store.updateDeal` puis `store.finishGame` réussissent. Dans `tests/sw.test.js` : `'compteur-v7'` donné, `'compteur-v6'` supprimé.
 
-- [ ] **Step 2 :** `node --test tests/7wondersduel.test.js tests/sw.test.js` → échec.
-- [ ] **Step 3 : écrire le type de jeu**, après `7wonders` dans `GAMES`. Couleurs : clair `--game: #5c5e14; --game-ink: #5c5e14; --game-soft: #eff0d3` ; sombre `--game: #6b6e1c; --game-ink: #cdd07a; --game-soft: #2f3012`. Emblème : deux pyramides côte à côte, l'une à demi effacée. Joueurs : `min: 2, max: 2, error: 'Choisis 2 joueurs.'`.
-- [ ] **Step 4 : écrire `resultView`** (écran de partie) :
+- [x] **Step 2 :** `node --test tests/7wondersduel.test.js tests/sw.test.js` → échec.
+- [x] **Step 3 : écrire le type de jeu**, après `7wonders` dans `GAMES`. Couleurs : clair `--game: #5c5e14; --game-ink: #5c5e14; --game-soft: #eff0d3` ; sombre `--game: #6b6e1c; --game-ink: #cdd07a; --game-soft: #2f3012`. Emblème : deux pyramides côte à côte, l'une à demi effacée. Joueurs : `min: 2, max: 2, error: 'Choisis 2 joueurs.'`.
+- [x] **Step 4 : écrire `resultView`** (écran de partie) :
   - partie sans feuille : bandeau commun, « Anne contre Benoît », bouton « Saisir le résultat » vers `/partie/<id>/donne`, « Supprimer cette partie » ;
   - avec une feuille : `resultText` en titre ; aux points, classement (`podium`) et tableau à deux colonnes par ligne utile, avec le total ; bouton « Corriger le résultat » (rouvre la partie si elle est terminée, puis va à la saisie) ; « Supprimer cette partie ».
-- [ ] **Step 5 : réglages, stats, règles.** Réglages : deux cases sous « Avec ». Stats : `sheetStatsView` avec, en plus, les victoires aux points, militaires, scientifiques et politiques. Règles : résumé écrit pour l'app (fin de partie et suprématies : jeton Conflit dans la capitale adverse, 6 symboles scientifiques différents, les 6 chambres du Sénat avec Agora ; tableau des points ; égalité ; Grands Temples 5, 12 et 21 ; Sénat 1 à 3 points par chambre contrôlée), avec un lien vers https://www.rprod.com/en/games/7-wonders-duel.
-- [ ] **Step 6 :** `bash .claude/verify.sh` → tout passe. `dealView` peut n'être, à ce stade, que l'écran de partie.
-- [ ] **Step 7 : commit** `feat: 7 Wonders Duel, écran de partie, stats et règles`
+- [x] **Step 5 : réglages, stats, règles.** Réglages : deux cases sous « Avec ». Stats : `sheetStatsView` avec, en plus, les victoires aux points, militaires, scientifiques et politiques. Règles : résumé écrit pour l'app (fin de partie et suprématies : jeton Conflit dans la capitale adverse, 6 symboles scientifiques différents, les 6 chambres du Sénat avec Agora ; tableau des points ; égalité ; Grands Temples 5, 12 et 21 ; Sénat 1 à 3 points par chambre contrôlée), avec un lien vers https://www.rprod.com/en/games/7-wonders-duel.
+- [x] **Step 6 :** `bash .claude/verify.sh` → tout passe. `dealView` peut n'être, à ce stade, que l'écran de partie.
+- [x] **Step 7 : commit** `feat: 7 Wonders Duel, écran de partie, stats et règles`
 
 ### Task 3: La saisie
 
@@ -184,26 +184,26 @@ Ajouter au test « une seule feuille par partie » : après `store.reopenGame(g.
 - Consumes: `seg`, `field`, `keepFocus`, `problemBox`, `messagePage` de `js/views/dealform.js` ; `fieldValue` de `js/ui.js` ; tâches 1 et 2.
 - Produces: `dealView(ctx, gameId): Node`
 
-- [ ] **Step 1 : écrire l'écran.**
+- [x] **Step 1 : écrire l'écran.**
   - « Comment la partie s'est-elle terminée ? » : boutons `endsFor(options)`, « Aux points » choisi au départ.
   - Suprématie : « Qui a gagné ? », un bouton par joueur, aucun choisi au départ.
   - Aux points : grille à trois colonnes (ligne, joueur 1, joueur 2), un champ numérique par case, vide = 0, `aria-label` « Bleu, Anne ». Libellés de saisie « Pièces (1 point par 3) » et « Grands Temples (nombre) ». Militaire à part : « Personne », Anne, Benoît, puis 2, 5 ou 10 points si quelqu'un avance.
   - En bas, `.sticky-action` : le problème s'il y en a un, sinon `resultText` en direct ; bouton « Enregistrer et terminer » : `addDeal` ou `updateDeal`, puis `finishGame`, puis retour à la partie.
   - Les points tapés restent en mémoire de la page quand on change de fin. Partie déjà terminée : page « Partie terminée » (`messagePage`).
-- [ ] **Step 2 : essai** dans un navigateur sans fenêtre, profil temporaire, port libre, comme pour 7 Wonders, à 320, 360 et 768 px, en clair et en sombre :
+- [x] **Step 2 : essai** dans un navigateur sans fenêtre, profil temporaire, port libre, comme pour 7 Wonders, à 320, 360 et 768 px, en clair et en sombre :
   - feuille d'Anne du test (79 points avec les deux extensions), « 1o » dans Bleu (message, bouton désactivé) ;
   - aux points → science → aux points : les points sont toujours là ;
   - suprématie politique, correction d'une partie terminée, abandon de la correction puis reprise ;
   - historique (« 1er : … »), tuile (« Anne contre Benoît »), stats, règles, ouverture hors ligne sur `#/7wondersduel`.
   Attendu : aucune erreur dans la console, aucun défilement horizontal de la page.
-- [ ] **Step 3 :** `bash .claude/verify.sh` → tout passe.
-- [ ] **Step 4 : commit** `feat: saisie du résultat de 7 Wonders Duel`
+- [x] **Step 3 :** `bash .claude/verify.sh` → tout passe.
+- [x] **Step 4 : commit** `feat: saisie du résultat de 7 Wonders Duel`
 
 ### Task 4: Documents et publication
 
 **Files:**
 - Modify: `README.md`, `CLAUDE.md`, `index.html`, `manifest.webmanifest`, `package.json`, `memory/INDEX.md`, `memory/decisions.md`, `memory/backlog.md`
 
-- [ ] **Step 1 : documents.** README : ligne du tableau, section « À 7 Wonders Duel », Magic et Duel comme exemples de `gameView` et `compute`, sources des règles. Mémoire : décisions du lot, Duel retiré de `backlog.md`.
-- [ ] **Step 2 :** `bash .claude/verify.sh`, puis commit `docs: 7 Wonders Duel`.
+- [x] **Step 1 : documents.** README : ligne du tableau, section « À 7 Wonders Duel », Magic et Duel comme exemples de `gameView` et `compute`, sources des règles. Mémoire : décisions du lot, Duel retiré de `backlog.md`.
+- [x] **Step 2 :** `bash .claude/verify.sh`, puis commit `docs: 7 Wonders Duel`.
 - [ ] **Step 3 : demander l'accord du propriétaire**, puis publier (`git push origin master:main`) et comparer les fichiers en ligne aux fichiers locaux.

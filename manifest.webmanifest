@@ -1,7 +1,7 @@
 {
   "name": "Compteur de points",
   "short_name": "Compteur",
-  "description": "Compteur de points pour les soirées jeux : Tarot, Uno, Skull King, Coinche, Harmonies, 7 Wonders, Magic.",
+  "description": "Compteur de points pour les soirées jeux : Tarot, Uno, Skull King, Coinche, Harmonies, 7 Wonders, 7 Wonders Duel, Magic.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
