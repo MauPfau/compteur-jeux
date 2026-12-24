@@ -2,6 +2,8 @@
 
 Traps met in this project: `YYYY-MM-DD: what went wrong. What to do instead.` Delete what is no longer true.
 
+2026-12-24: Une erreur de saisie se place dans `.sticky-action`, au-dessus du bouton (`problemBox` de js/views/dealform.js) : ailleurs, elle finit hors de l'écran sur les longs formulaires.
+2026-12-24: Changer CACHE dans sw.js à chaque publication, même sans nouveau fichier : le cache hors ligne est alors refait d'un bloc. Mettre à jour le numéro dans tests/sw.test.js.
 2026-12-24: Le texte français du livret d'Harmonies dit « emplacement vide le plus bas » pour une carte Animal, mais son exemple illustré (total 63) montre le plus grand nombre découvert. Vérifier un barème sur les exemples chiffrés et les images, pas seulement sur le texte extrait d'un PDF.
 2026-12-24: Une page de saisie restée ouverte garde un formulaire périmé (elle n'est pas redessinée quand une autre page écrit). Les règles qui protègent les données doivent être dans js/store.js, pas seulement dans l'écran.
 2026-12-24: GitHub Pages sert les fichiers avec `max-age=600`. Un service worker qui remplit son cache sans `cache: 'reload'` peut y mettre d'anciens fichiers, et l'app s'ouvre vide hors ligne. Essayer les mises à jour avec un serveur qui envoie un max-age : scripts/serve.mjs envoie `no-cache` et cache ce défaut.
