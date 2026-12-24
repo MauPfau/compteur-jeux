@@ -1,6 +1,6 @@
 // Saisie ou correction d'une manche d'Uno : qui a fini, puis les points restés dans les autres mains.
 import { h, header, fill, plural } from '../../ui.js';
-import { seg, field, openDeal, saveDeal, removeDeal } from '../../views/dealform.js';
+import { seg, field, openDeal, saveDeal, removeDeal, problemBox } from '../../views/dealform.js';
 import { MAX_HAND, dealFromForm, parseWhole, scoreDeal, validateDeal } from './scoring.js';
 
 export function dealView(ctx, gameId, dealId) {
@@ -15,6 +15,7 @@ export function dealView(ctx, gameId, dealId) {
 
   const root = h('section', { class: 'page no-nav' });
   const previewBox = h('div', { 'aria-live': 'polite' });
+  const problem = problemBox();
   const submit = h('button', { class: 'btn primary block big', type: 'button', onclick: () => saveDeal(ctx, game, existing, dealFromForm(form, ids)) },
     existing ? 'Enregistrer les modifications' : 'Valider la manche');
 
@@ -25,12 +26,12 @@ export function dealView(ctx, gameId, dealId) {
     let content;
     if (!form.winnerId) content = h('p', { class: 'hint' }, 'Indique encore qui a fini.');
     else if (empty.length) content = h('p', { class: 'hint' }, `Indique encore les points de ${empty.map((x) => name(x.playerId)).join(', ')}.`);
-    else if (errors.length) content = h('p', { class: 'neg' }, errors[0]);
-    else {
+    else if (!errors.length) {
       content = h('div', { class: 'preview won' },
         h('p', { class: 'verdict' }, `${name(form.winnerId)} marque ${plural(scoreDeal(deal, ids).total, 'point')}.`));
     }
     fill(previewBox, content);
+    problem.textContent = form.winnerId && !empty.length ? errors[0] ?? '' : '';
     submit.disabled = errors.length > 0;
   }
 
@@ -61,7 +62,7 @@ export function dealView(ctx, gameId, dealId) {
         h('p', { class: 'hint' }, '+20 : +2, Inversion, Passe. +50 : Joker, +4. Les autres cartes valent leur chiffre.'),
         ids.filter((id) => id !== form.winnerId).map(handRow)),
       previewBox,
-      h('div', { class: 'sticky-action' }, submit),
+      h('div', { class: 'sticky-action' }, problem, submit),
       existing && h('button', { class: 'btn ghost block danger-text', type: 'button', style: 'margin-top:8px', onclick: () => removeDeal(ctx, game, existing, number) }, 'Supprimer cette manche'),
     );
     drawPreview();

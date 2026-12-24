@@ -147,6 +147,8 @@ a { color: var(--game-ink); }
 .topbar :focus-visible { outline-color: var(--on-game); outline-offset: -4px; border-radius: 50%; }
 .topbar::after, .banner::after { right: -16px; width: 150px; height: 150px; }
 .topbar::after { top: calc(var(--safe-t) - 14px); }
+/* Sans suite colorée, l'emblème tient en entier dans la barre */
+.topbar:not(:has(+ .banner))::after { top: calc(var(--safe-t) + 5px); right: 10px; width: 54px; height: 54px; opacity: 0.2; }
 .icon-btn, .icon-spacer {
   min-width: var(--tap); height: var(--tap);
   display: inline-flex; align-items: center; justify-content: center;
@@ -203,7 +205,7 @@ input[type='text'], input[type='number'], input[inputmode] {
   border: 1px solid var(--muted); background: var(--surface); color: var(--text);
   font: inherit; font-size: 1.05rem;
 }
-.add-row { margin: var(--s4) 0; }
+.add-row { margin: var(--s4) 0; padding: var(--s3); background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); }
 .add-row input { flex: 1; }
 
 /* Choix du jeu */
@@ -295,6 +297,7 @@ form.card.current, div.card.current { box-shadow: var(--shadow), inset 0 0 0 2px
   display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%;
   background: var(--on-game); color: var(--game); font-size: var(--t-xs); font-weight: 700;
 }
+.chip-num.none { background: none; border: 2px dashed currentColor; opacity: 0.45; }
 
 /* Choix segmentés (contrat, bouts…) */
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
@@ -327,6 +330,10 @@ fieldset.field { border: 0; min-width: 0; }
   background: linear-gradient(to top, var(--bg) 70%, transparent);
 }
 .no-nav .sticky-action { bottom: 0; padding-bottom: calc(var(--safe-b) + var(--s2)); }
+
+.problem { margin: 0; padding: var(--s1) 0 var(--s2); background: var(--bg); font-weight: 600; }
+.problem:empty { display: none; }
+input[aria-invalid='true'] { border: 2px solid var(--neg); }
 
 /* Barre de navigation */
 .tabbar {
@@ -389,6 +396,7 @@ td.taker { background: var(--game-soft); border-radius: 8px; }
 /* Points : saisie */
 .points-row { display: flex; gap: var(--s2); align-items: stretch; }
 .points-row input { font-size: 1.4rem; font-weight: 700; text-align: center; max-width: 8em; }
+.points-row input::placeholder { font-size: var(--t-md); font-weight: 400; }
 .stepper { min-width: var(--tap); font-size: 1.3rem; }
 
 /* Points restés en main */
@@ -429,8 +437,6 @@ table.sheets tbody tr:active th:first-child { background: var(--surface); }
 .card-head h2.item-title { margin: 0; font-size: 1.05rem; font-weight: 700; }
 .sheet-points { font-size: var(--t-lg); font-variant-numeric: tabular-nums; color: var(--game-ink); }
 .sheet-total { display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 700; margin: var(--s4) var(--s1) var(--s2); }
-.sheet-problem { margin: 0; padding: var(--s1) 0 var(--s2); background: var(--bg); font-weight: 600; }
-.sheet-problem:empty { display: none; }
 .counter-row input[type='text'] { max-width: 6em; text-align: center; }
 
 /* Classement : le meneur en grand, les autres sur deux colonnes à partir de cinq */
@@ -438,6 +444,7 @@ table.sheets tbody tr:active th:first-child { background: var(--surface); }
 .podium.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .podium li { display: flex; align-items: center; gap: 10px; min-height: 46px; border-top: 1px solid var(--line); }
 .podium li.first { grid-column: 1 / -1; min-height: 60px; gap: var(--s3); }
+.podium li.wide { grid-column: 1 / -1; }
 .podium li:first-child { border-top: 0; }
 .podium .rank {
   width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center;
@@ -492,6 +499,8 @@ details.card summary { cursor: pointer; font-weight: 700; display: flex; justify
   width: max-content; max-width: min(92vw, 480px); padding: var(--s3) 18px; border-radius: var(--r-md);
   background: var(--text); color: var(--bg); font-weight: 600; box-shadow: var(--shadow-btn);
 }
+/* Au-dessus du bouton collé en bas, pour ne pas le cacher */
+body:has(.sticky-action) .toast { bottom: calc(var(--nav-h) + var(--safe-b) + 80px); }
 .toast.error { background: var(--danger); color: var(--bg); }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
@@ -522,16 +531,23 @@ details.card summary { cursor: pointer; font-weight: 700; display: flex; justify
 }
 
 @media (min-width: 700px) {
-  .topbar, .banner { border-radius: 0; }
+  .topbar:not(:has(+ .banner)), .banner { border-radius: 0 0 var(--r-lg) var(--r-lg); }
   .tiles { gap: var(--s4); }
 }
 
 @media print {
+  /* Encre sombre sur blanc, même depuis le thème sombre */
+  :root, [data-game] {
+    --bg: #ffffff; --surface: #ffffff; --surface-2: #ffffff; --text: #000000; --muted: #444444; --line: #bbbbbb;
+    --game-ink: #000000; --game-soft: #ffffff; --pos: #146942; --neg: #b42318;
+  }
   body { background: #ffffff; color: #000000; }
   .tabbar, .toast, .sticky-action, .tabs, .btn, .icon-btn { display: none !important; }
   .topbar { position: static; }
   .topbar, .banner { background: none; color: inherit; }
   .topbar::after, .banner::after { display: none; }
+  .banner { padding-bottom: 0; }
+  .podium .first .rank { background: none; color: inherit; border: 2px solid; }
   .overlap { margin-top: var(--s3); }
   .card, .field, .score-wrap, .list-item, .preview { box-shadow: none; border: 1px solid #999999; break-inside: avoid; }
 }

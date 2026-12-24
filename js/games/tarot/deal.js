@@ -1,6 +1,6 @@
 // Saisie ou modification d'une donne, avec aperçu du résultat avant validation.
 import { h, header, fill, signed, fmt, tone } from '../../ui.js';
-import { seg, field, openDeal, saveDeal, removeDeal } from '../../views/dealform.js';
+import { seg, field, openDeal, saveDeal, removeDeal, problemBox } from '../../views/dealform.js';
 import {
   CONTRACTS, THRESHOLDS, POIGNEES, POIGNEE_CARDS, TOTAL_POINTS, BASE, validateDeal, scoreDeal, dealWarnings,
 } from './scoring.js';
@@ -58,6 +58,7 @@ export function dealView(ctx, gameId, dealId) {
 
   const root = h('section', { class: 'page no-nav' });
   const previewBox = h('div', { 'aria-live': 'polite' });
+  const problem = problemBox();
   const needBox = h('span', { class: 'hint' });
   let primesOpen = !!(s.petitAuBoutBy || Object.values(s.poignees).some(Boolean) || s.chelem.announced || s.chelem.result !== 'none');
 
@@ -83,9 +84,7 @@ export function dealView(ctx, gameId, dealId) {
     let content;
     if (missing.length) {
       content = h('p', { class: 'hint' }, `Indique encore ${missing.join(', ')}.`);
-    } else if (errors.length) {
-      content = h('p', { class: 'neg' }, errors[0]);
-    } else {
+    } else if (!errors.length) {
       const r = scoreDeal(deal, ids);
       const parts = [`(${BASE} + ${Math.abs(r.diff)}) × ${r.mult} = ${Math.abs(r.contractPart)}`];
       if (r.petitAuBout) parts.push(`petit au bout ${signed(r.petitAuBout)}`);
@@ -104,6 +103,9 @@ export function dealView(ctx, gameId, dealId) {
           h('strong', { class: tone(r.scores[id]) }, signed(r.scores[id]))))));
     }
     fill(previewBox, content);
+    problem.textContent = missing.length ? '' : errors[0] ?? '';
+    const points = parsePoints(s.pointsText);
+    root.querySelector('#points')?.setAttribute('aria-invalid', String(!!s.pointsText.trim() && !(points >= 0 && points <= TOTAL_POINTS)));
     const submit = root.querySelector('#submit-deal');
     if (submit) submit.disabled = missing.length > 0 || errors.length > 0;
   }
@@ -144,7 +146,7 @@ export function dealView(ctx, gameId, dealId) {
       n === 5 && field('Partenaire (Roi appelé)', seg(
         [...ids.filter((id) => id !== s.takerId).map((id) => [id, name(id)]), [null, 'Seul']],
         s.partnerId, (id) => set({ partnerId: id }), { cols: 3, label: 'Partenaire' }),
-      h('p', { class: 'hint' }, '« Seul » si le preneur a appelé un Roi de son jeu ou du chien : il joue contre 4.')),
+      h('p', { class: 'hint' }, '« Seul » si le preneur a appelé un Roi de son jeu ou du chien : il joue contre 4.')),
 
       field('Bouts de l\'attaque', seg(
         [0, 1, 2, 3].map((b) => [b, String(b), `${THRESHOLDS[b]} pts`]),
@@ -192,7 +194,7 @@ export function dealView(ctx, gameId, dealId) {
 
       previewBox,
 
-      h('div', { class: 'sticky-action' },
+      h('div', { class: 'sticky-action' }, problem,
         h('button', { id: 'submit-deal', class: 'btn primary block big', type: 'button', onclick: save },
           existing ? 'Enregistrer les modifications' : 'Valider la donne')),
       existing && h('button', { class: 'btn ghost block danger-text', type: 'button', style: 'margin-top:8px', onclick: remove }, 'Supprimer cette donne'),

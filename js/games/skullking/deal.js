@@ -1,7 +1,7 @@
 // Saisie d'une manche de Skull King, en deux temps : les paris avant de jouer (la manche est
 // enregistrée et attend), puis les plis et les bonus. Les paris restent corrigeables.
 import { h, header, fill, plural, signed, tone } from '../../ui.js';
-import { counter, fold as foldIn, keepFocus, seg, field, openDeal, saveDeal, removeDeal } from '../../views/dealform.js';
+import { counter, fold as foldIn, keepFocus, seg, field, openDeal, saveDeal, removeDeal, problemBox } from '../../views/dealform.js';
 import {
   CAPTURES, LOOT_CARDS, NO_BONUS, cardsFor, dealFromForm, isPending, scoreDeal, tricksWarning, validateDeal,
 } from './scoring.js';
@@ -124,8 +124,7 @@ export function dealView(ctx, gameId, dealId) {
     const warning = result && tricksWarning(deal);
     let preview;
     if (left.length) preview = h('p', { class: 'hint' }, `Indique encore les plis de ${names(left)}. Plis saisis : ${sum(form.tricks)} sur ${cards}.`);
-    else if (error) preview = h('p', { class: 'neg' }, error);
-    else {
+    else if (!error) {
       preview = h('div', { class: 'preview' },
         warning && h('p', { class: 'neg' }, warning),
         h('ul', {}, ids.map((id) => h('li', {},
@@ -137,7 +136,7 @@ export function dealView(ctx, gameId, dealId) {
       ids.map((id) => playerCard(id, result)),
       ids.length > 2 && lootFields(),
       h('div', { 'aria-live': 'polite' }, preview),
-      h('div', { class: 'sticky-action' },
+      h('div', { class: 'sticky-action' }, !left.length && error && problemBox(error),
         h('button', { class: 'btn primary block big', type: 'button', disabled: !result, onclick: () => save(waiting ? 'Manche enregistrée.' : undefined) },
           waiting ? 'Valider la manche' : 'Enregistrer les modifications')),
     ];

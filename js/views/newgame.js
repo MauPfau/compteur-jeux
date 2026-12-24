@@ -63,7 +63,7 @@ export function newGameView({ type, store, go, link }) {
           return h('button', {
             type: 'button', class: `chip ${pos >= 0 ? 'on' : ''}`, 'aria-pressed': pos >= 0 ? 'true' : 'false',
             onclick: () => toggle(p.id),
-          }, pos >= 0 && h('span', { class: 'chip-num' }, pos + 1), p.name);
+          }, h('span', { class: `chip-num ${pos >= 0 ? '' : 'none'}` }, pos >= 0 && pos + 1), p.name);
         })),
       teams(),
       h('form', { class: 'row add-row', onsubmit: addPlayer },

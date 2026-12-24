@@ -1,7 +1,7 @@
 // Saisie ou correction d'une donne de Coinche : prise, points, belote, annonces.
 import { h, header, fill, fmt, parseWhole } from '../../ui.js';
 import { sideNamer } from '../../results.js';
-import { seg, field, openDeal, saveDeal, removeDeal } from '../../views/dealform.js';
+import { seg, field, openDeal, saveDeal, removeDeal, problemBox } from '../../views/dealform.js';
 import {
   ANNOUNCES, CAPOT, CONTRACTS, LEVELS, MAX_ANNOUNCES, TOTAL, scoreDeal, sideOf, validateDeal,
 } from './scoring.js';
@@ -75,6 +75,7 @@ export function dealView(ctx, gameId, dealId) {
   const root = h('section', { class: 'page no-nav' });
   const otherBox = h('p', { class: 'hint' });
   const previewBox = h('div', { 'aria-live': 'polite' });
+  const problem = problemBox();
   const submit = h('button', { class: 'btn primary block big', type: 'button', onclick: () => saveDeal(ctx, game, existing, dealFromForm(form, ids)) },
     existing ? 'Enregistrer les modifications' : 'Valider la donne');
   const set = (patch) => { Object.assign(form, patch); draw(); };
@@ -96,14 +97,15 @@ export function dealView(ctx, gameId, dealId) {
       ? `Les points vont de 0 à ${TOTAL}.` : errors[0];
     let content;
     if (missing.length) content = h('p', { class: 'hint' }, `Indique encore ${missing.join(', ')}.`);
-    else if (error) content = h('p', { class: 'neg' }, error);
-    else {
+    else if (!error) {
       const result = scoreDeal(deal, ids);
       content = h('div', { class: `preview ${result.made ? 'won' : 'lost'}` },
         h('p', { class: 'verdict' }, verdict(deal, result)),
         h('ul', {}, teams.map(([side, label]) => h('li', {}, h('span', {}, label), h('strong', {}, fmt(result.scores[side]))))));
     }
     fill(previewBox, content);
+    problem.textContent = missing.length ? '' : error ?? '';
+    root.querySelector('#points')?.setAttribute('aria-invalid', String(!!form.pointsText.trim() && !(typed <= TOTAL)));
     submit.disabled = missing.length > 0 || errors.length > 0;
   }
 
@@ -152,7 +154,7 @@ export function dealView(ctx, gameId, dealId) {
       field('Belote', seg([[null, 'Aucune'], ...teams], form.belote, (side) => set({ belote: side }), { cols: 3, label: 'Équipe qui a la belote' })),
       announcesField(),
       previewBox,
-      h('div', { class: 'sticky-action' }, submit),
+      h('div', { class: 'sticky-action' }, problem, submit),
       existing && h('button', { class: 'btn ghost block danger-text', type: 'button', style: 'margin-top:8px', onclick: () => removeDeal(ctx, game, existing, number) }, 'Supprimer cette donne'),
     );
     drawPreview();

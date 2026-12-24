@@ -1,6 +1,6 @@
 // Saisie ou correction de la feuille de score d'un joueur d'Harmonies.
 import { h, header, fill, fmt, ofName, parseWhole, plural } from '../../ui.js';
-import { counter, keepFocus, saveDeal } from '../../views/dealform.js';
+import { counter, keepFocus, saveDeal, problemBox } from '../../views/dealform.js';
 import { openSheet, removeSheet } from '../../views/sheet.js';
 import {
   MAX_CARD, MAX_NEIGHBOURS, SPACES, cleanDeal, describeOptions, emptySheet, rows, sheetPoints, unitValues, validateDeal,
@@ -18,7 +18,7 @@ export function dealView(ctx, gameId, askedId) {
   const root = h('section', { class: 'page no-nav' });
   const partBoxes = new Map();
   const totalBox = h('strong', {});
-  const problemBox = h('p', { class: 'neg sheet-problem', 'aria-live': 'polite' });
+  const problemLine = problemBox();
   const submit = h('button', { class: 'btn primary block big', type: 'button', onclick: () => saveDeal(ctx, game, existing, sheet) }, 'Enregistrer la feuille');
 
   function problem() {
@@ -35,8 +35,8 @@ export function dealView(ctx, gameId, askedId) {
     const { parts, total } = sheetPoints(sheet, options);
     for (const [key, box] of partBoxes) box.textContent = Number.isNaN(parts[key]) ? '—' : fmt(parts[key]);
     totalBox.textContent = Number.isNaN(total) ? '—' : fmt(total);
-    problemBox.textContent = problem();
-    submit.disabled = !!problemBox.textContent;
+    problemLine.textContent = problem();
+    submit.disabled = !!problemLine.textContent;
   }
 
   const set = (change) => { change(); draw(); };
@@ -113,7 +113,7 @@ export function dealView(ctx, gameId, askedId) {
       h('p', { class: 'sheet-options' }, describeOptions(options)),
       rows(options).map(card),
       h('p', { class: 'sheet-total' }, h('span', {}, 'Total'), totalBox),
-      h('div', { class: 'sticky-action' }, problemBox, submit),
+      h('div', { class: 'sticky-action' }, problemLine, submit),
       existing && h('button', { class: 'btn ghost block danger-text', type: 'button', style: 'margin-top:8px', onclick: () => removeSheet(ctx, game, existing) }, 'Effacer cette feuille'),
     );
     refresh();

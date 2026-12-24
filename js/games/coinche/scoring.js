@@ -68,7 +68,7 @@ export function validateDeal(deal, playerIds) {
   if (deal.belote !== null && !SIDES.includes(deal.belote)) errors.push('Belote : équipe inconnue.');
   if (deal.announces) {
     if (!SIDES.includes(deal.announces.side)) errors.push('Équipe des annonces inconnue.');
-    else if (!isAnnounceTotal(deal.announces.points)) errors.push('Indique les annonces de l\'équipe, ou choisis « Aucune ».');
+    else if (!isAnnounceTotal(deal.announces.points)) errors.push('Indique les annonces de l\'équipe, ou choisis « Aucune ».');
   }
   return errors;
 }

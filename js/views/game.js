@@ -64,7 +64,7 @@ export function gameView(ctx, gameId) {
   /** Classement, posé à cheval sur l'en-tête : le meneur en grand. */
   const standings = () => h('section', { class: 'card' },
     h('h2', { class: finished ? 'card-title' : 'sr-only' }, finished ? 'Classement final' : 'Classement'),
-    h('ol', { class: `podium ${ranking.length > 4 ? 'many' : ''}` }, ranking.map((r) => h('li', { class: r.rank === 1 ? 'first' : '' },
+    h('ol', { class: `podium ${ranking.length > 4 ? 'many' : ''}` }, ranking.map((r) => h('li', { class: r.rank === 1 ? 'first' : sideName(r.id).length > 14 ? 'wide' : '' },
       h('span', { class: 'rank' }, r.rank),
       h('span', { class: 'item-title' }, sideName(r.id)),
       h('span', { class: `total ${tone(r.total)}` }, score(r.total))))));

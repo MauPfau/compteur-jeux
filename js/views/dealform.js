@@ -29,6 +29,9 @@ export function counter({ value, min = 0, max, label, key, onChange }) {
     button('+', (value ?? min) + 1, value === max, 'plus'));
 }
 
+/** Erreur de saisie, à placer dans `.sticky-action` au-dessus du bouton : elle reste visible où qu'on soit dans la page. */
+export const problemBox = (text) => h('p', { class: 'neg problem', 'aria-live': 'polite' }, text);
+
 /** Section dépliable ; `opened` (un Set) retient celles qui sont ouvertes d'un dessin à l'autre. */
 export const fold = (opened, key, title, ...content) => h('details', {
   class: 'fold', open: opened.has(key),
