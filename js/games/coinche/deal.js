@@ -22,6 +22,21 @@ function initialForm(deal, ids) {
   };
 }
 
+/**
+ * Formulaire après le choix du preneur. Tant qu'aucun point n'est saisi, on compte ceux de son équipe.
+ * Si l'équipe change, on ne sait plus qui a fait le capot : il est redemandé.
+ */
+export function changeTaker(form, takerId, ids) {
+  const side = sideOf(takerId, ids);
+  const moved = form.takerId !== null && sideOf(form.takerId, ids) !== side;
+  return {
+    ...form,
+    takerId,
+    pointsSide: form.pointsText.trim() ? form.pointsSide : side,
+    ...(moved && { capot: false, capotMade: null }),
+  };
+}
+
 /** Donne décrite par le formulaire ; les points saisis pour la défense sont convertis. */
 export function dealFromForm(form, ids) {
   const typed = parseWhole(form.pointsText);
@@ -126,15 +141,10 @@ export function dealView(ctx, gameId, dealId) {
       ]);
   }
 
-  function pickTaker(id) {
-    // Tant qu'aucun point n'est saisi, on compte ceux de l'équipe qui prend.
-    set({ takerId: id, pointsSide: form.pointsText.trim() ? form.pointsSide : sideOf(id, ids) });
-  }
-
   function draw() {
     fill(root,
       header(existing ? `Donne n° ${number}` : `Nouvelle donne (n° ${number})`, { back }),
-      field('Qui prend ?', seg(ids.map((id) => [id, name(id)]), form.takerId, pickTaker, { cols: 2, label: 'Qui prend ?' })),
+      field('Qui prend ?', seg(ids.map((id) => [id, name(id)]), form.takerId, (id) => set(changeTaker(form, id, ids)), { cols: 2, label: 'Qui prend ?' })),
       field('Contrat',
         seg(CONTRACTS.map((c) => [c, c === CAPOT ? 'Capot' : String(c)]), form.contract, (c) => set({ contract: c }), { cols: 6, label: 'Contrat' }),
         h('div', { style: 'margin-top:8px' }, seg(LEVELS, form.level, (n) => set({ level: n }), { label: 'Coinche' }))),

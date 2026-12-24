@@ -117,3 +117,20 @@ test('statistiques, sans compter une manche en attente', () => {
   assert.equal(st.B.bestGame, 40);
   assert.equal(st.C.zeroTried, 1);
 });
+
+test('import modifié à la main : nombre de bonus entre guillemets refusé', () => {
+  assert.match(validateDeal(deal(2, [[1, 1, { fourteens: '1' }], [1, 1], [0, 0]]), IDS).join(' '), /14 de couleur/);
+});
+
+test('deux pages ouvertes : pas de manche au mauvais nombre de cartes, ni supprimée deux fois', () => {
+  const storage = memoryStorage();
+  const a = createStore(skullking, storage);
+  const ids = ['Anne', 'Benoît', 'Chloé'].map((n) => a.addPlayer(n).id);
+  const g = a.createGame(ids);
+  const b = createStore(skullking, storage);
+  const round = (cards) => ({ cards, entries: ids.map((id, i) => entry(id, i ? 0 : cards, i ? 0 : cards)), alliances: [] });
+  const first = a.addDeal(g.id, round(1));
+  assert.throws(() => b.addDeal(g.id, round(1)), /La manche 2 se joue avec 2 cartes/);
+  a.deleteDeal(g.id, first.id);
+  assert.throws(() => b.deleteDeal(g.id, first.id), /Cette manche a déjà été supprimée\./);
+});

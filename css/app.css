@@ -188,7 +188,7 @@ input[type='text'], input[type='number'], input[inputmode] {
   background: var(--surface-2); color: var(--muted); font-size: 0.8rem; font-weight: 600; white-space: nowrap;
 }
 .badge.live { background: var(--felt); color: var(--on-felt); }
-.winner { font-size: 0.85rem; font-weight: 600; color: var(--felt-strong); text-align: right; max-width: 45%; }
+.winner { font-size: 0.85rem; font-weight: 600; color: var(--felt-strong); text-align: right; max-width: 45%; overflow-wrap: anywhere; }
 
 .pos { color: var(--pos); }
 .neg { color: var(--neg); }

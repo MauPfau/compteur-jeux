@@ -20,6 +20,7 @@ import { harmonies } from './games/harmonies/index.js';
  * @property {string} highlightHint légende de la case en vert du tableau
  * @property {(input: object) => object} cleanDeal ne garde que les champs connus
  * @property {(deal: object, playerIds: string[], options?: object) => string[]} validateDeal problèmes, vide si tout va bien
+ * @property {(deal: object, game: object) => string|null} [validateNew] problème propre à une donne ajoutée maintenant à cette partie
  * @property {(deal: object, playerIds: string[], options?: object) => {scores: Record<string, number>}} scoreDeal
  * @property {(deal: object, mapId: (id: string) => string) => object} mapDeal remplace les joueurs (import)
  * @property {(deal: object, result: object|null, name: (id: string) => string) => {title: string, detail: string, highlight: string|null}} describeDeal

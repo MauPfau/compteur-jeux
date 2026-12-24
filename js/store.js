@@ -78,6 +78,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       const data = JSON.parse(raw);
       const problem = checkShape(data, type);
       if (problem) throw new Error(problem);
+      if (type.options) for (const g of data.games) g.options = { ...g.options, ...ownOptions(type, g.options) };
       return { ...emptyState(), ...data, version: DATA_VERSION };
     } catch {
       // Données illisibles : on les met de côté au lieu de les écraser.
@@ -229,6 +230,8 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       const deal = type.cleanDeal(input);
       const errors = type.validateDeal(deal, g.playerIds, g.options);
       if (errors.length) throw new Error(errors.join(' '));
+      const problem = type.validateNew?.(deal, g);
+      if (problem) throw new Error(problem);
       checkPending(g, deal);
       checkSheet(g, deal);
       const full = { id: newId(), createdAt: now(), ...deal };
@@ -279,7 +282,9 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     deleteDeal(gameId, dealId) {
       const g = findGame(gameId);
       refuseFinished(g);
-      if (type.removable === 'last' && g.deals.findIndex((d) => d.id === dealId) < g.deals.length - 1) {
+      const i = g.deals.findIndex((d) => d.id === dealId);
+      if (i < 0) throw new Error(`Cette ${type.dealWord} a déjà été supprimée.`);
+      if (type.removable === 'last' && i < g.deals.length - 1) {
         throw new Error(`Seule la dernière ${type.dealWord} peut être supprimée.`);
       }
       g.deals = g.deals.filter((d) => d.id !== dealId);

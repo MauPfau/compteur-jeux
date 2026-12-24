@@ -87,3 +87,14 @@ test('statistiques : moyennes par ligne sur les parties où elle existait', () =
   assert.deepEqual([anne.parts.trees, anne.parts.water, anne.parts.spirit, anne.parts.sanctuaries], [0.5, 10, 14, null]);
   assert.deepEqual([benoit.gamesPlayed, benoit.best, benoit.average, benoit.parts.spirit], [2, 10, 10, null]);
 });
+
+test('réglages absents du stockage : complétés à l\'ouverture', () => {
+  const storage = memoryStorage();
+  const store = createStore(harmonies, storage);
+  const ids = ['Anne', 'Benoît'].map((n) => store.addPlayer(n).id);
+  const g = store.createGame(ids, { side: 'B' });
+  const data = JSON.parse(storage.getItem(harmonies.storageKey));
+  delete data.games[0].options;
+  storage.setItem(harmonies.storageKey, JSON.stringify(data));
+  assert.deepEqual(createStore(harmonies, storage).game(g.id).options, DEFAULTS);
+});

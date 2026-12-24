@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
 import { computeGame, gameEnding } from '../js/results.js';
 import { coinche } from '../js/games/coinche/index.js';
+import { changeTaker } from '../js/games/coinche/deal.js';
 import { coincheStats } from '../js/games/coinche/stats.js';
 import { cleanDeal, scoreDeal, validateDeal } from '../js/games/coinche/scoring.js';
 
@@ -114,4 +115,13 @@ test('statistiques : prises au preneur, victoire et capots à l\'équipe', () =>
     taken: 2, takenMade: 1, takenPct: 50, doubledMade: 0, doubledLost: 1, capots: 0, bestDeal: 210,
   });
   assert.deepEqual([st.David.gamesWon, st.David.taken, st.David.takenPct, st.David.capots, st.David.bestDeal], [1, 0, null, 1, 520]);
+});
+
+test('changer de preneur : le capot est redemandé si l\'équipe change', () => {
+  const ids = ['a', 'b', 'c', 'd'];
+  const form = { takerId: 'a', pointsText: '', pointsSide: 't1', capot: true, capotMade: true };
+  assert.deepEqual(changeTaker(form, 'c', ids), { ...form, takerId: 'c' });
+  assert.deepEqual(changeTaker(form, 'b', ids), { ...form, takerId: 'b', pointsSide: 't2', capot: false, capotMade: null });
+  assert.equal(changeTaker({ ...form, pointsText: '110' }, 'b', ids).pointsSide, 't1', 'points déjà saisis : ils restent à leur équipe');
+  assert.equal(changeTaker({ ...form, takerId: null, pointsSide: null }, 'b', ids).capot, true, 'premier choix du preneur');
 });

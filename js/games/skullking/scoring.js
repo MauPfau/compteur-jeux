@@ -77,7 +77,7 @@ export function validateDeal(deal, playerIds) {
   if (tricks > cards) return [`${plural(tricks, 'pli')} pour ${plural(cards, 'carte')} : il y en a trop.`];
 
   for (const [key, { max: most, label }] of Object.entries(CAPTURES)) {
-    const counts = entries.map((e) => (typeof NO_BONUS[key] === 'boolean' && typeof e.bonus[key] !== 'boolean' ? NaN : Number(e.bonus[key])));
+    const counts = entries.map((e) => (typeof e.bonus[key] === typeof NO_BONUS[key] ? Number(e.bonus[key]) : NaN));
     if (counts.some((n) => !isCount(n, most)) || counts.reduce((a, b) => a + b, 0) > most) {
       return [`${label} : ${most} au plus dans une manche.`];
     }
@@ -90,6 +90,14 @@ export function validateDeal(deal, playerIds) {
     return ['Une alliance de Butin unit deux joueurs différents.'];
   }
   return [];
+}
+
+/** Nouvelle manche saisie dans une page périmée : son nombre de cartes ne correspond plus à son numéro. */
+export function validateNew(deal, game) {
+  const round = game.deals.length + 1;
+  const cards = cardsFor(round, game.playerIds.length);
+  return deal.cards === cards ? null
+    : `La manche ${round} se joue avec ${plural(cards, 'carte')} : la partie a changé dans une autre page. Reviens à la partie pour la saisir.`;
 }
 
 /** Moins de plis que de cartes : possible (Kraken, Baleine blanche), mais à vérifier. */

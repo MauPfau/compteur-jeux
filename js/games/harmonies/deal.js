@@ -11,7 +11,7 @@ export function dealView(ctx, gameId, askedId) {
   if (locked) return locked;
   const { options } = game;
   const units = unitValues(options);
-  const sheet = existing ? cleanDeal(existing) : emptySheet(playerId, options);
+  const sheet = cleanDeal({ ...emptySheet(playerId, options), ...existing });
   let animalText = ''; // carte tapée, pas encore ajoutée
   let spiritText = existing ? String(sheet.spirit) : '';
 
@@ -69,7 +69,7 @@ export function dealView(ctx, gameId, askedId) {
     water: () => (options.side === 'B' ? single('water', 'Îles', units.island, 1) : single('water', 'Longueur', null)),
     animals: () => [
       sheet.animals.length > 0 && h('div', { class: 'chips' }, sheet.animals.map((n, i) => h('button', {
-        type: 'button', class: 'chip', 'aria-label': `Retirer la carte de ${plural(n, 'point')}`, onclick: () => set(() => { sheet.animals.splice(i, 1); }),
+        type: 'button', class: 'chip', 'aria-label': `Retirer la carte de ${plural(n, 'point')}`, onclick: () => { set(() => { sheet.animals.splice(i, 1); }); root.querySelector('#animal').focus({ preventScroll: true }); },
       }, n, h('span', { 'aria-hidden': 'true', class: 'muted' }, '✕')))),
       h('div', { class: 'row' },
         h('input', {
@@ -90,7 +90,7 @@ export function dealView(ctx, gameId, askedId) {
         counter({
           value: n, max: MAX_NEIGHBOURS, label: `Cases du sanctuaire ${i + 1}`, key: `sanctuary${i}`, onChange: (v) => set(() => { sheet.sanctuaries[i] = v; }),
         }),
-        h('button', { type: 'button', class: 'btn small', 'aria-label': `Retirer le sanctuaire ${i + 1}`, onclick: () => set(() => { sheet.sanctuaries.splice(i, 1); }) }, '✕'))),
+        h('button', { type: 'button', class: 'btn small', 'aria-label': `Retirer le sanctuaire ${i + 1}`, onclick: () => { set(() => { sheet.sanctuaries.splice(i, 1); }); root.querySelector('[data-key="add-sanctuary"]').focus({ preventScroll: true }); } }, '✕'))),
       h('button', { type: 'button', class: 'btn block', 'data-key': 'add-sanctuary', onclick: () => set(() => { sheet.sanctuaries.push(0); }) }, '+ Ajouter un sanctuaire'),
     ],
     whispers: () => [['alone', 'Cubes seuls'], ['shared', 'Cubes avec un Animal ou un Esprit']].map(([key, label]) => line(label, units.whispers[key], {

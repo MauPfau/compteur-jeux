@@ -1,7 +1,7 @@
 // Le Skull King, décrit pour les écrans et les données communs (forme du type de jeu : voir js/games.js).
 import { plural } from '../../ui.js';
 import {
-  cleanDeal, ending, isPending, mapDeal, scoreDeal, validateDeal,
+  cleanDeal, ending, isPending, mapDeal, scoreDeal, validateDeal, validateNew,
 } from './scoring.js';
 import { dealView } from './deal.js';
 import { statsView } from './statsview.js';
@@ -38,6 +38,7 @@ export const skullking = {
   removable: 'last',
   cleanDeal,
   validateDeal,
+  validateNew,
   scoreDeal,
   mapDeal,
   isPending,
