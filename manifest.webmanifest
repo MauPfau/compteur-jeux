@@ -1,7 +1,7 @@
 {
-  "name": "Compteur de Tarot",
-  "short_name": "Tarot",
-  "description": "Compteur de points de Tarot à 3, 4 et 5 joueurs, barème FFT.",
+  "name": "Compteur de points",
+  "short_name": "Compteur",
+  "description": "Compteur de points pour les soirées jeux : Tarot, Uno.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

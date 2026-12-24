@@ -2,7 +2,9 @@
 // Stratégie « réseau d'abord » : en ligne, on prend toujours la dernière version publiée
 // (et on rafraîchit le cache) ; hors ligne, on sert la copie en cache.
 // La liste ASSETS est vérifiée par scripts/check.mjs : tout fichier de l'app doit y être.
-const CACHE = 'compteur-tarot-v1';
+const CACHE = 'compteur-v2';
+// L'adresse est partagée avec d'autres sites : on ne supprime que les anciens caches de cette app.
+const isOldCache = (key) => key.startsWith('compteur-') && key !== CACHE;
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +15,7 @@ const ASSETS = [
   './icons/icon-512.png',
   './icons/icon.svg',
   './js/app.js',
+  './js/games.js',
   './js/games/tarot/deal.js',
   './js/games/tarot/index.js',
   './js/games/tarot/rules.js',
@@ -20,10 +23,12 @@ const ASSETS = [
   './js/games/tarot/stats.js',
   './js/games/tarot/statsview.js',
   './js/results.js',
+  './js/routes.js',
   './js/store.js',
   './js/ui.js',
   './js/views/backup.js',
   './js/views/chart.js',
+  './js/views/choice.js',
   './js/views/dealform.js',
   './js/views/game.js',
   './js/views/home.js',
@@ -38,7 +43,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter(isOldCache).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

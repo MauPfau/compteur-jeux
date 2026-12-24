@@ -1,7 +1,9 @@
-// Point d'entrée : crée le magasin de données et affiche la vue qui correspond à l'adresse (#/...).
+// Point d'entrée : affiche la vue qui correspond à l'adresse, avec les données du jeu ouvert.
 import { createStore, memoryStorage } from './store.js';
-import { tarot } from './games/tarot/index.js';
+import { GAMES } from './games.js';
+import { parseRoute } from './routes.js';
 import { h, toast, fill } from './ui.js';
+import { choiceView } from './views/choice.js';
 import { homeView } from './views/home.js';
 import { newGameView } from './views/newgame.js';
 import { playersView } from './views/players.js';
@@ -20,34 +22,41 @@ function openStorage() {
 }
 
 const { storage, persistent } = openStorage();
-const type = tarot;
-const store = createStore(type, storage);
+
+// Un magasin de données par jeu, ouvert à la première demande.
+const stores = new Map();
+function storeOf(type) {
+  if (!stores.has(type.id)) stores.set(type.id, createStore(type, storage));
+  return stores.get(type.id);
+}
+
 const app = document.getElementById('app');
 
+// Pages d'un jeu (après #/<jeu>). Chaque entrée rend la vue à afficher pour ce type de jeu.
 const routes = [
-  [/^\/$/, homeView],
-  [/^\/nouvelle$/, newGameView],
-  [/^\/joueurs$/, playersView],
-  [/^\/partie\/([\w-]+)$/, gameView],
-  [/^\/partie\/([\w-]+)\/donne(?:\/([\w-]+))?$/, type.dealView],
-  [/^\/stats$/, type.statsView],
-  [/^\/regles$/, type.rulesView],
-  [/^\/sauvegarde$/, backupView],
+  [/^\/$/, () => homeView],
+  [/^\/nouvelle$/, () => newGameView],
+  [/^\/joueurs$/, () => playersView],
+  [/^\/partie\/([\w-]+)$/, () => gameView],
+  [/^\/partie\/([\w-]+)\/donne(?:\/([\w-]+))?$/, (type) => type.dealView],
+  [/^\/stats$/, (type) => type.statsView],
+  [/^\/regles$/, (type) => type.rulesView],
+  [/^\/sauvegarde$/, () => backupView],
 ];
 
 const NAV = [
-  ['#/', 'Parties', 'M4 5h16v14H4z M8 9h8 M8 13h5'],
-  ['#/joueurs', 'Joueurs', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3 19c0-3 3-5 6-5s6 2 6 5 M16 11a2.5 2.5 0 1 0 0-5 M17 14c2 .5 4 2 4 5'],
-  ['#/stats', 'Stats', 'M5 19V11 M12 19V5 M19 19v-6'],
-  ['#/regles', 'Règles', 'M6 4h9l3 3v13H6z M9 10h6 M9 14h6'],
-  ['#/sauvegarde', 'Sauvegarde', 'M12 4v11 M7 10l5 5 5-5 M5 20h14'],
+  ['/', 'Parties', 'M4 5h16v14H4z M8 9h8 M8 13h5'],
+  ['/joueurs', 'Joueurs', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3 19c0-3 3-5 6-5s6 2 6 5 M16 11a2.5 2.5 0 1 0 0-5 M17 14c2 .5 4 2 4 5'],
+  ['/stats', 'Stats', 'M5 19V11 M12 19V5 M19 19v-6'],
+  ['/regles', 'Règles', 'M6 4h9l3 3v13H6z M9 10h6 M9 14h6'],
+  ['/sauvegarde', 'Sauvegarde', 'M12 4v11 M7 10l5 5 5-5 M5 20h14'],
 ];
 
-function navBar(path) {
-  const section = '#/' + (path.split('/')[1] || '');
-  const active = section === '#/partie' || section === '#/nouvelle' ? '#/' : section;
+function navBar(path, link) {
+  const section = '/' + path.split('/')[1];
+  const active = section === '/partie' || section === '/nouvelle' ? '/' : section;
   return h('nav', { class: 'tabbar', 'aria-label': 'Navigation principale' },
-    NAV.map(([href, label, d]) => h('a', { href, class: href === active ? 'active' : '', 'aria-current': href === active ? 'page' : false },
+    NAV.map(([page, label, d]) => h('a', { href: link(page), class: page === active ? 'active' : '', 'aria-current': page === active ? 'page' : false },
       h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, h('path', { d })),
       h('span', {}, label))));
 }
@@ -57,26 +66,42 @@ function go(hash) {
   else location.hash = hash;
 }
 
+const currentRoute = () => parseRoute(location.hash, GAMES.map((g) => g.id));
+
+function gamePage(type, path) {
+  const link = (p) => `#/${type.id}${p === '/' ? '' : p}`;
+  const ctx = { type, store: storeOf(type), go, render, link };
+  let content = null;
+  for (const [re, viewOf] of routes) {
+    const m = path.match(re);
+    if (!m) continue;
+    try {
+      content = viewOf(type)(ctx, ...m.slice(1));
+    } catch (e) {
+      console.error(e);
+      content = h('section', { class: 'page' }, h('p', { class: 'empty' }, `Erreur : ${e.message}`), h('a', { class: 'btn', href: link('/') }, 'Accueil'));
+    }
+    break;
+  }
+  return { content: content || notFound(link('/')), nav: !isDealPath(path) && navBar(path, link) };
+}
+
+// Pendant la saisie d'une donne : pas d'onglets, et pas de mise à jour qui effacerait la saisie.
+const isDealPath = (path) => /\/donne/.test(path);
+
 function render({ keepScroll = false } = {}) {
   const y = window.scrollY;
-  const path = location.hash.replace(/^#/, '') || '/';
-  let view = null;
-  let params = [];
-  for (const [re, fn] of routes) {
-    const m = path.match(re);
-    if (m) { view = fn; params = m.slice(1); break; }
+  const route = currentRoute();
+  if (route.page === 'redirect') {
+    location.replace(route.to);
+    return;
   }
-  const ctx = { type, store, go, render, link: (p) => `#${p}` };
   let content;
-  try {
-    content = view ? view(ctx, ...params) : notFound();
-  } catch (e) {
-    console.error(e);
-    content = h('section', { class: 'page' }, h('p', { class: 'empty' }, `Erreur : ${e.message}`), h('a', { class: 'btn', href: '#/' }, 'Accueil'));
-  }
-  const showNav = !/\/donne/.test(path);
-  fill(app, content, showNav && navBar(path));
-  app.classList.toggle('with-nav', showNav);
+  let nav = false;
+  if (route.page === 'game') ({ content, nav } = gamePage(GAMES.find((g) => g.id === route.gameId), route.path));
+  else content = route.page === 'choice' ? choiceView({ games: GAMES, storeOf }) : notFound('#/');
+  fill(app, content, nav);
+  app.classList.toggle('with-nav', !!nav);
   if (keepScroll) {
     window.scrollTo(0, y);
   } else {
@@ -85,10 +110,10 @@ function render({ keepScroll = false } = {}) {
   }
 }
 
-function notFound() {
+function notFound(home) {
   return h('section', { class: 'page' },
     h('p', { class: 'empty' }, 'Cette page n\'existe pas.'),
-    h('a', { class: 'btn primary', href: '#/' }, 'Retour à l\'accueil'));
+    h('a', { class: 'btn primary', href: home }, 'Retour à l\'accueil'));
 }
 
 window.addEventListener('hashchange', () => render());
@@ -96,8 +121,11 @@ window.addEventListener('hashchange', () => render());
 // Une autre page de l'app (onglet, app installée) a modifié les données : on se met à jour,
 // sauf pendant une saisie de donne pour ne pas effacer ce qui est en cours.
 window.addEventListener('storage', (e) => {
-  if (e.key !== type.storageKey) return;
-  if (store.sync() && !/\/donne/.test(location.hash)) render({ keepScroll: true });
+  const type = GAMES.find((g) => g.storageKey === e.key);
+  if (!type || !storeOf(type).sync()) return;
+  const route = currentRoute();
+  const shown = route.page === 'choice' || (route.page === 'game' && route.gameId === type.id && !isDealPath(route.path));
+  if (shown) render({ keepScroll: true });
 });
 render();
 

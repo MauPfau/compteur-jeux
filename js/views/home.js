@@ -1,4 +1,4 @@
-// Accueil : partie en cours, nouvelle partie, historique (avec un mode « Trier » pour
+// Accueil d'un jeu : partie en cours, nouvelle partie, historique (avec un mode « Trier » pour
 // sélectionner et supprimer des parties).
 import { h, header, fill, fmtDate, scoreText, plural, tone, confirmDialog, toast } from '../ui.js';
 import { computeGame } from '../results.js';
@@ -124,7 +124,7 @@ export function homeView({ type, store, go, link }) {
     updateBar();
 
     fill(root,
-      header(`Compteur de ${type.name}`),
+      header(type.name, { back: '#/', backLabel: 'Choisir un autre jeu' }),
       currentCard,
       !sorting && h('a', { class: `btn ${current ? '' : 'primary'} block big`, href: link('/nouvelle') }, '+ Nouvelle partie'),
       h('div', { class: 'section-head' },

@@ -67,9 +67,9 @@ export function fmtTime(ts) {
 export const PLAYER_COLORS = [0, 1, 2, 3, 4].map((i) => `var(--p${i})`);
 
 /** En-tête de page avec bouton retour facultatif. */
-export function header(title, { back, actions } = {}) {
+export function header(title, { back, backLabel = 'Retour', actions } = {}) {
   return h('header', { class: 'topbar' },
-    back ? h('a', { class: 'icon-btn', href: back, 'aria-label': 'Retour' }, '‹') : h('span', { class: 'icon-spacer' }),
+    back ? h('a', { class: 'icon-btn', href: back, 'aria-label': backLabel }, '‹') : h('span', { class: 'icon-spacer' }),
     h('h1', {}, title),
     actions || h('span', { class: 'icon-spacer' }),
   );

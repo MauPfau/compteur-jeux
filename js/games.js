@@ -1,0 +1,28 @@
+// Les jeux de l'app, dans l'ordre d'affichage. Ajouter un jeu : créer js/games/<id>/index.js,
+// l'ajouter ici et ajouter ses fichiers à la liste ASSETS de sw.js.
+import { tarot } from './games/tarot/index.js';
+
+/**
+ * Un type de jeu décrit tout ce qui lui est propre. Les écrans et les données communs ne
+ * connaissent que cette forme, jamais un jeu en particulier.
+ * @typedef {object} GameType
+ * @property {string} id premier morceau de l'adresse (#/tarot)
+ * @property {string} name nom affiché
+ * @property {string} storageKey clé dans le stockage du navigateur ; sert aussi à reconnaître une sauvegarde
+ * @property {'donne'|'manche'} dealWord mot employé (toujours féminin)
+ * @property {{min: number, max: number, error: string, hint: string}} players
+ * @property {number|null} targetScore score visé par défaut, ou null
+ * @property {boolean} signedScores true : « +12 » ; false : « 12 »
+ * @property {string} highlightHint légende de la case en vert du tableau
+ * @property {(input: object) => object} cleanDeal ne garde que les champs connus
+ * @property {(deal: object, playerIds: string[]) => string[]} validateDeal problèmes, vide si tout va bien
+ * @property {(deal: object, playerIds: string[]) => {scores: Record<string, number>}} scoreDeal
+ * @property {(deal: object, mapId: (id: string) => string) => object} mapDeal remplace les joueurs (import)
+ * @property {(deal: object, result: object|null, name: (id: string) => string) => {title: string, detail: string, highlight: string|null}} describeDeal
+ * @property {(ctx: object, gameId: string, dealId?: string) => Node} dealView saisie d'une donne
+ * @property {(ctx: object) => Node} statsView
+ * @property {(ctx: object) => Node} rulesView
+ */
+
+/** @type {GameType[]} */
+export const GAMES = [tarot];

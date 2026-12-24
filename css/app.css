@@ -1,4 +1,4 @@
-/* Compteur de Tarot — thème clair/sombre automatique, accents vert « tapis ». */
+/* Compteur de points — thème clair/sombre automatique, accents vert « tapis ». */
 
 :root {
   color-scheme: light dark;
@@ -137,6 +137,21 @@ input[type='text'], input[type='number'], input[inputmode] {
 }
 .add-row { margin: 16px 0; }
 .add-row input { flex: 1; }
+
+/* Choix du jeu */
+.choice-title { text-align: center; }
+.tiles { list-style: none; margin: 16px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tile {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px;
+  min-height: 112px; padding: 14px 10px; text-align: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  color: inherit; text-decoration: none;
+}
+.tile:active { background: var(--surface-2); }
+.tile.live { border-color: var(--felt); border-width: 2px; }
+.tile-name { font-size: 1.2rem; font-weight: 700; }
+.tile-status { font-size: 0.88rem; color: var(--muted); }
+.tile.live .tile-status { color: var(--felt-strong); font-weight: 600; }
 
 /* Cartes et listes */
 .card {
