@@ -123,7 +123,7 @@ Exemple : A finit, B a 27, C a 50 → A +77, B 0, C 0.
 | Sirène prise par un Pirate | +20 chacune |
 | Pirate pris par le Skull King | +30 chacun |
 | Skull King pris par une Sirène | +40 |
-| Alliance de Butin | +20 à chaque allié ayant réussi son propre pari |
+| Alliance de Butin (pas à 2 joueurs) | +20 à chacun des deux alliés, seulement si **les deux** ont réussi leur pari |
 
 - **Pari de Rascal** (10 ou 20) : gagné si le pari est réussi, perdu sinon. C'est le seul bonus qui peut coûter des points.
 - **Contrôles** : total des plis supérieur au nombre de cartes = refusé. Total inférieur = simple avertissement, car le Kraken ou la Baleine blanche peuvent annuler un pli ; pas d'avertissement à 2 joueurs, où le fantôme Barbe Grise gagne aussi des plis. Un joueur sans pli ne peut pas avoir de bonus de capture (14, Sirène, Pirate, Skull King).
