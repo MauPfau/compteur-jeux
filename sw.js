@@ -16,6 +16,8 @@ const ASSETS = [
   './icons/icon.svg',
   './js/app.js',
   './js/games.js',
+  './js/games/skullking/index.js',
+  './js/games/skullking/scoring.js',
   './js/games/tarot/deal.js',
   './js/games/tarot/index.js',
   './js/games/tarot/rules.js',
