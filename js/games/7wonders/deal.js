@@ -1,8 +1,8 @@
 // Saisie ou correction de la feuille de score d'un joueur de 7 Wonders.
-import { h, header, fill, fmt, ofName } from '../../ui.js';
+import { h, header, fieldValue, fill, fmt, ofName } from '../../ui.js';
 import { counter, keepFocus, saveDeal, problemBox } from '../../views/dealform.js';
 import { openSheet, removeSheet } from '../../views/sheet.js';
-import { MAX_SYMBOLS, cleanDeal, describeOptions, fieldValue, rows, sheetPoints, validateDeal } from './scoring.js';
+import { MAX_SYMBOLS, cleanDeal, describeOptions, rows, sheetPoints, validateDeal } from './scoring.js';
 
 const SYMBOLS = ['Rouages', 'Compas', 'Tablettes'];
 

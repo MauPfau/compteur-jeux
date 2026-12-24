@@ -1,6 +1,5 @@
 // Calcul d'une feuille de score de 7 Wonders (jeu de base, Leaders, Cities et Armada).
 // Une feuille garde ce qui est compté sur la table ; l'app calcule le trésor et la science.
-import { parseWhole } from '../../ui.js';
 
 /** Réglages au départ : le jeu de base. */
 export const DEFAULTS = { leaders: false, cities: false, armada: false };
@@ -53,9 +52,6 @@ export const emptySheet = (playerId) => cleanDeal({ playerId });
 
 /** Remplace l'identifiant du joueur (import dans un téléphone qui le connaît déjà). */
 export const mapDeal = (deal, mapId) => ({ ...deal, playerId: mapId(deal.playerId) });
-
-/** Nombre tapé dans un champ : vide = 0, illisible = NaN. */
-export const fieldValue = (text) => (text.trim() ? parseWhole(text) : 0);
 
 /** Lignes utiles de la feuille, dans l'ordre du carnet de score. */
 export const rows = ({ leaders, cities, armada }) => [

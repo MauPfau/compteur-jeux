@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { fieldValue } from '../js/ui.js';
 import { createStore, memoryStorage } from '../js/store.js';
 import { computeGame } from '../js/results.js';
 import { sevenWonders } from '../js/games/7wonders/index.js';
 import { sevenWondersStats } from '../js/games/7wonders/stats.js';
 import {
-  DEFAULTS, describeOptions, emptySheet, fieldValue, rows, sciencePoints, scoreDeal, validateDeal, validateOptions,
+  DEFAULTS, describeOptions, emptySheet, rows, sciencePoints, scoreDeal, validateDeal, validateOptions,
 } from '../js/games/7wonders/scoring.js';
 
 const ALL = { leaders: true, cities: true, armada: true };

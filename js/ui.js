@@ -61,6 +61,9 @@ export function parseWhole(text) {
   return /^(\d+|\d{1,3}(\s\d{3})+)$/.test(t) ? Number(t.replace(/\s/g, '')) : NaN;
 }
 
+/** Nombre tapé dans un champ facultatif : vide = 0, illisible = NaN. */
+export const fieldValue = (text) => (text.trim() ? parseWhole(text) : 0);
+
 /** Classe CSS selon le signe. */
 export const tone = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : 'zero');
 
