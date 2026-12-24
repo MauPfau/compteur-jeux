@@ -5,6 +5,7 @@ import {
   DEFAULTS, cleanDeal, cleanOptions, compute, describeAction, describeOptions, gameState, liveText, mapDeal, outReason,
   sameTarget, validateDeal, validateNew, validateOptions,
 } from '../js/games/magic/state.js';
+import { magicStats } from '../js/games/magic/stats.js';
 
 const name = (id) => id.toUpperCase();
 /** Partie à trois ; B joue avec deux commandants. */
@@ -84,4 +85,17 @@ test('même cible : même action, même joueur, même commandant', () => {
   assert.ok(!sameTarget(hit, { ...hit, slot: 1 }));
   assert.ok(!sameTarget(hit, { ...hit, fromId: 'c' }));
   assert.ok(!sameTarget({ kind: 'out', playerId: 'a' }, { kind: 'out', playerId: 'a' }));
+});
+
+test('statistiques : match nul sans gagnant, decks regroupés', () => {
+  const g = (createdAt, winnerIds, deck, extra = {}) => game([{ kind: 'winner', winnerIds }],
+    { createdAt, finishedAt: 1, options: { ...DEFAULTS, decks: { a: deck } }, ...extra });
+  const state = { players: ['a', 'b', 'c'].map((id) => ({ id, name: id })), games: [
+    g(1, ['a'], 'elfes'), g(2, ['a', 'b'], 'Elfes'), g(3, ['b'], 'Gobelins'), g(4, ['a'], 'Elfes', { finishedAt: null }),
+  ] };
+  const a = magicStats(state).find((s) => s.id === 'a');
+  assert.equal(a.gamesPlayed, 4);
+  assert.equal(a.gamesFinished, 3);
+  assert.deepEqual(a.wins, { commander: 1, classic: 0 });
+  assert.deepEqual(a.decks, [{ name: 'Elfes', played: 2, won: 1 }, { name: 'Gobelins', played: 1, won: 0 }]);
 });
