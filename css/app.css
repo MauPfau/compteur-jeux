@@ -293,6 +293,19 @@ td.taker { background: var(--felt-soft); border-radius: 6px; }
 .hand-row .btn { padding: 0 12px; }
 input.target { max-width: 8em; }
 
+/* Skull King : compteurs « − n + », cartes par joueur, sections dépliables */
+.counter { display: inline-grid; grid-template-columns: var(--tap) 2.2em var(--tap); align-items: center; }
+.counter .btn { padding: 0; font-size: 1.3rem; }
+.counter .btn[aria-disabled='true'] { color: var(--muted); background: var(--surface-2); cursor: default; }
+.counter output { text-align: center; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.counter-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: var(--tap); margin: 8px 0; }
+.counter-row > :first-child { flex: 1; min-width: 0; }
+.counter-row input[type='checkbox'] { width: 26px; height: 26px; margin: 0 11px; accent-color: var(--felt); }
+.tricks-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.fold { margin: 10px 0 0; }
+.fold summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; font-weight: 600; }
+.fold-label { font-weight: 600; margin: 12px 0 8px; }
+
 /* Classement final */
 .podium { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .podium li {

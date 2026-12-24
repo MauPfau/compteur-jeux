@@ -1,7 +1,7 @@
 {
   "name": "Compteur de points",
   "short_name": "Compteur",
-  "description": "Compteur de points pour les soirées jeux : Tarot, Uno.",
+  "description": "Compteur de points pour les soirées jeux : Tarot, Uno, Skull King.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

@@ -2,6 +2,7 @@
 // l'ajouter ici et ajouter ses fichiers à la liste ASSETS de sw.js.
 import { tarot } from './games/tarot/index.js';
 import { uno } from './games/uno/index.js';
+import { skullking } from './games/skullking/index.js';
 
 /**
  * Un type de jeu décrit tout ce qui lui est propre. Les écrans et les données communs ne
@@ -31,4 +32,4 @@ import { uno } from './games/uno/index.js';
  */
 
 /** @type {GameType[]} */
-export const GAMES = [tarot, uno];
+export const GAMES = [tarot, uno, skullking];

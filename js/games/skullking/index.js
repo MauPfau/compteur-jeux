@@ -3,6 +3,9 @@ import { plural } from '../../ui.js';
 import {
   cleanDeal, ending, isPending, mapDeal, scoreDeal, validateDeal,
 } from './scoring.js';
+import { dealView } from './deal.js';
+import { statsView } from './statsview.js';
+import { rulesView } from './rules.js';
 
 function describeDeal(deal, result) {
   const kept = result && Object.values(result.made).filter(Boolean).length;
@@ -41,4 +44,7 @@ export const skullking = {
   ending,
   describeDeal,
   cellNote,
+  dealView,
+  statsView,
+  rulesView,
 };
