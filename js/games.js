@@ -3,6 +3,7 @@
 import { tarot } from './games/tarot/index.js';
 import { uno } from './games/uno/index.js';
 import { skullking } from './games/skullking/index.js';
+import { coinche } from './games/coinche/index.js';
 
 /**
  * Un type de jeu décrit tout ce qui lui est propre. Les écrans et les données communs ne
@@ -34,4 +35,4 @@ import { skullking } from './games/skullking/index.js';
  */
 
 /** @type {GameType[]} */
-export const GAMES = [tarot, uno, skullking];
+export const GAMES = [tarot, uno, skullking, coinche];

@@ -2,6 +2,9 @@
 import {
   LEVELS, cleanDeal, ending, mapDeal, scoreDeal, sides, validateDeal,
 } from './scoring.js';
+import { dealView } from './deal.js';
+import { statsView } from './statsview.js';
+import { rulesView } from './rules.js';
 
 function describeDeal(deal, result, name) {
   const level = deal.level > 1 ? `, ${LEVELS.find(([n]) => n === deal.level)?.[1].toLowerCase()}` : '';
@@ -33,4 +36,7 @@ export const coinche = {
   mapDeal,
   ending,
   describeDeal,
+  dealView,
+  statsView,
+  rulesView,
 };

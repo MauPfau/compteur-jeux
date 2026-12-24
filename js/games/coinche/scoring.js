@@ -78,8 +78,8 @@ const round10 = (n) => Math.round(n / 10) * 10;
 
 /**
  * Points de chaque équipe.
- * @returns {{scores: {t1: number, t2: number}, made: boolean, takers: string, reached: number|null}}
- *   `reached` : total des preneurs comparé au contrat (null pour un capot demandé)
+ * @returns {{scores: {t1: number, t2: number}, made: boolean, takers: string, reached: number|null, against: number}}
+ *   `reached` : total des preneurs comparé au contrat (null pour un capot demandé) ; `against` : total de la défense
  */
 export function scoreDeal(deal, playerIds) {
   const errors = validateDeal(deal, playerIds);
@@ -109,7 +109,7 @@ export function scoreDeal(deal, playerIds) {
     scores[takers] = round10(tricks + belote(takers) + (deal.capot ? all : announces(takers)) + asked);
     scores[defense] = round10(left + belote(defense) + (deal.capot ? 0 : announces(defense)));
   }
-  return { scores: { t1: scores.t1, t2: scores.t2 }, made, takers, reached: deal.contract === CAPOT ? null : own };
+  return { scores: { t1: scores.t1, t2: scores.t2 }, made, takers, reached: deal.contract === CAPOT ? null : own, against };
 }
 
 /** Score visé atteint : l'équipe la plus haute gagne ; à égalité, une donne de plus. */

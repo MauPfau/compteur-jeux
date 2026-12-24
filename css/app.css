@@ -212,6 +212,8 @@ input[type='text'], input[type='number'], input[inputmode] {
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .seg.cols-2 { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
 .seg.cols-3 { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
+.seg.cols-6 { grid-auto-flow: row; grid-template-columns: repeat(6, 1fr); }
+.seg.cols-6 button { padding: 4px 0; font-size: 0.95rem; }
 .seg button {
   min-height: var(--tap); padding: 4px 6px; border-radius: 10px;
   border: 1px solid var(--line); background: var(--surface); color: var(--text);
@@ -308,6 +310,13 @@ input.target { max-width: 8em; }
 .fold { margin: 10px 0 0; }
 .fold summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; font-weight: 600; }
 .fold-label { font-weight: 600; margin: 12px 0 8px; }
+
+/* Coinche : case à cocher sur une ligne, boutons d'annonces */
+.check-line { display: flex; align-items: center; gap: 12px; min-height: var(--tap); margin-top: 8px; cursor: pointer; }
+.check-line input { width: 26px; height: 26px; margin: 0; flex: none; accent-color: var(--felt); }
+.points-row .hint { align-self: center; margin: 0; }
+.announce-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.announce-buttons .btn { justify-content: space-between; padding: 0 12px; text-align: left; line-height: 1.2; }
 
 /* Classement final */
 .podium { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
