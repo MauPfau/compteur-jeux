@@ -2,6 +2,9 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-24: (Claude) Harmonies : une feuille est une « donne » avec `playerId`, au plus une par joueur (contrôlé dans js/store.js). Une partie ne se termine que si toutes les feuilles sont remplies. Les réglages (face, modules) sont fixés à la création.
+2026-12-24: (Claude) Départage d'Harmonies : les cubes sont rangés dans la feuille, ne comptent qu'entre premiers à égalité, et seulement quand ceux de tous les ex æquo sont connus.
+2026-12-24: (Claude) Une partie terminée ne change plus (ajout, correction, suppression d'une donne) sans être rouverte : contrôlé dans js/store.js pour tous les jeux.
 2026-12-24: (Claude) Jeux par équipe : `sides` du type de jeu donne les camps ; totaux, tableau, courbe et classement portent sur les camps, les stats restent par joueur. Belote et annonces sont rangées par équipe, donc corriger le preneur ne les déplace pas.
 2026-12-24: (Claude) Coinche : contrats jusqu'à 240 (les annonces permettent de dépasser 180), capot 250. Le cas « belote seule » de fin de partie est rappelé dans les règles, pas vérifié par l'app.
 2026-12-24: Coinche : annonces comptées (confirmé par le propriétaire), barème du PDF de la FFB. L'app garde le total de l'équipe gagnante des annonces, pas leur détail.

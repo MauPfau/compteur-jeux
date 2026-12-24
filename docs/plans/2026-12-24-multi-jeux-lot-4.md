@@ -80,7 +80,7 @@ risk: normal
   - `store.createGame(ids, options)` : complète avec `type.options.defaults`, ne garde que les clés connues, refuse si `validate` rend un message ; même contrôle au chargement et à l'import
   - `results.js` : `missingSheets(type, game)` → identifiants des joueurs sans feuille ; `openTie(type, game)` → joueurs à égalité en tête dont le départage reste à saisir, sinon `[]` ; `rank(ids, totals, tieValue?)`
 
-- [ ] **Step 1 : Écrire `tests/sheet.test.js`** (imports : `createStore`, `memoryStorage`, `computeGame`, `missingSheets`, `openTie`)
+- [x] **Step 1 : Écrire `tests/sheet.test.js`** (imports : `createStore`, `memoryStorage`, `computeGame`, `missingSheets`, `openTie`)
 
 ```js
 const sheetGame = {
@@ -151,10 +151,10 @@ test('départage entre joueurs à égalité en tête', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, `missingSheets` et `openTie` introuvables.
-- [ ] **Step 3 : Écrire `results.js` et `store.js`.** Les contrôles « déjà remplie », « il manque » et « terminée » ne concernent que les jeux à feuilles. À l'import, les mêmes contrôles donnent « Sauvegarde refusée : … ». Dans `rank`, un départage absent vaut 0.
-- [ ] **Step 4 : Lancer** les vérifications. Attendu : `pass N+4`, `check : OK`.
-- [ ] **Step 5 : Commit** `feat: réglages de partie, feuilles de score et départage`
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec, `missingSheets` et `openTie` introuvables.
+- [x] **Step 3 : Écrire `results.js` et `store.js`.** Les contrôles « déjà remplie », « il manque » et « terminée » ne concernent que les jeux à feuilles. À l'import, les mêmes contrôles donnent « Sauvegarde refusée : … ». Dans `rank`, un départage absent vaut 0.
+- [x] **Step 4 : Lancer** les vérifications. Attendu : `pass N+4`, `check : OK`.
+- [x] **Step 5 : Commit** `feat: réglages de partie, feuilles de score et départage`
 
 ---
 
@@ -172,7 +172,7 @@ test('départage entre joueurs à égalité en tête', () => {
   - `scoring.js` : `DEFAULTS`, `validateOptions`, `describeOptions(options)`, `emptySheet(playerId, options)`, `rows(options)` → `{ key, label, hint }[]`, `cleanDeal`, `validateDeal`, `scoreDeal(deal, playerIds, options)` → `{ scores, parts, total }`, `mapDeal`, `tieBreak`
   - Clés des lignes, dans l'ordre : `trees, mountains, fields, buildings, water, animals, spirit, sanctuaries, whispers` ; les trois dernières seulement si le module est joué
 
-- [ ] **Step 1 : Écrire `tests/harmonies.test.js`** (imports : `createStore`, `memoryStorage`, `computeGame`, `harmonies` de son `index.js`, le reste de `scoring.js`)
+- [x] **Step 1 : Écrire `tests/harmonies.test.js`** (imports : `createStore`, `memoryStorage`, `computeGame`, `harmonies` de son `index.js`, le reste de `scoring.js`)
 
 ```js
 const opt = (side = 'A', more = {}) => ({ ...DEFAULTS, side, ...more });
@@ -240,11 +240,11 @@ test('partie complète : départage, sauvegarde et réimport', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, modules introuvables.
-- [ ] **Step 3 : Écrire `scoring.js`** avec le tableau de la spécification. Chaque nombre d'éléments est un entier de 0 à 23 (le plateau a 23 cases), chaque carte Animal et l'Esprit de 0 à 99. `hint` rappelle la condition de la ligne pour la face choisie, par exemple « Montagnes qui en touchent une autre » ou « Entourés d'au moins 4 couleurs ».
-- [ ] **Step 4 : Écrire `index.js`** : `id: 'harmonies'`, `name: 'Harmonies'`, `storageKey: 'compteur-harmonies'`, `dealWord: 'feuille'`, `players: { min: 2, max: 4, error: 'Choisis 2 à 4 joueurs.', hint: 'Touche les joueurs de la partie (2 à 4). On compte une seule fois, à la fin.' }`, `targetScore: null`, `signedScores: false`, `tieBreak.label: 'Cubes Animal posés'`.
-- [ ] **Step 5 : Lancer** les vérifications. Attendu : `pass N+10`, `check : OK`.
-- [ ] **Step 6 : Commit** `feat: calcul et données d'Harmonies`
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec, modules introuvables.
+- [x] **Step 3 : Écrire `scoring.js`** avec le tableau de la spécification. Chaque nombre d'éléments est un entier de 0 à 23 (le plateau a 23 cases), chaque carte Animal et l'Esprit de 0 à 99. `hint` rappelle la condition de la ligne pour la face choisie, par exemple « Montagnes qui en touchent une autre » ou « Entourés d'au moins 4 couleurs ».
+- [x] **Step 4 : Écrire `index.js`** : `id: 'harmonies'`, `name: 'Harmonies'`, `storageKey: 'compteur-harmonies'`, `dealWord: 'feuille'`, `players: { min: 2, max: 4, error: 'Choisis 2 à 4 joueurs.', hint: 'Touche les joueurs de la partie (2 à 4). On compte une seule fois, à la fin.' }`, `targetScore: null`, `signedScores: false`, `tieBreak.label: 'Cubes Animal posés'`.
+- [x] **Step 5 : Lancer** les vérifications. Attendu : `pass N+10`, `check : OK`.
+- [x] **Step 6 : Commit** `feat: calcul et données d'Harmonies`
 
 ---
 
@@ -257,7 +257,7 @@ test('partie complète : départage, sauvegarde et réimport', () => {
 **Interfaces:**
 - Produces: `harmoniesStats(state)` → tableau de `{ id, name, gamesPlayed, gamesFinished, gamesWon, best, average, parts: Record<clé de ligne, number|null> }`
 
-- [ ] **Step 1 : Écrire le test**
+- [x] **Step 1 : Écrire le test**
 
 ```js
 test('statistiques : moyennes par ligne sur les parties où elle existait', () => {
@@ -277,10 +277,10 @@ test('statistiques : moyennes par ligne sur les parties où elle existait', () =
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, module introuvable.
-- [ ] **Step 3 : Écrire `stats.js`.** Scores et moyennes portent sur toutes les feuilles remplies. Tri : parties gagnées, puis score moyen, puis nom.
-- [ ] **Step 4 : Lancer** les vérifications. Attendu : `pass N+11`, `check : OK`.
-- [ ] **Step 5 : Commit** `feat: statistiques d'Harmonies`
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec, module introuvable.
+- [x] **Step 3 : Écrire `stats.js`.** Scores et moyennes portent sur toutes les feuilles remplies. Tri : parties gagnées, puis score moyen, puis nom.
+- [x] **Step 4 : Lancer** les vérifications. Attendu : `pass N+11`, `check : OK`.
+- [x] **Step 5 : Commit** `feat: statistiques d'Harmonies`
 
 ---
 
@@ -295,10 +295,10 @@ test('statistiques : moyennes par ligne sur les parties où elle existait', () =
 - Consumes: `missingSheets`, `openTie`, `rows`, `describeOptions`, `emptySheet`, `harmoniesStats`
 - Produces: `counter` et `fold(opened, key, title, ...content)` exportés par `js/views/dealform.js` ; pour un jeu à feuilles, l'adresse `/partie/<id>/donne/<joueur>` ouvre la feuille de ce joueur, remplie ou non
 
-- [ ] **Step 1 : Déplacer `counter` et `fold`** dans `dealform.js`, sans changer leur rendu. Attendu : tests verts, écrans du Skull King identiques à la version en ligne.
-- [ ] **Step 2 : Ajouter `harmonies` à `GAMES` et lancer** `npm test`. Attendu : échec de « chaque jeu de la liste est complet » sur `harmonies.dealView`.
-- [ ] **Step 3 : Nouvelle partie.** Sous les joueurs : « Face du plateau » A / B / C / D (« C et D : Crescendo »), puis trois cases « Esprits de la nature », « Sanctuaires (Crescendo) », « Murmures (Crescendo) ». Note : « Pulse se joue sans réglage. »
-- [ ] **Step 4 : Écran de partie** (`sheet.js`, sans onglet Courbe).
+- [x] **Step 1 : Déplacer `counter` et `fold`** dans `dealform.js`, sans changer leur rendu. Attendu : tests verts, écrans du Skull King identiques à la version en ligne.
+- [x] **Step 2 : Ajouter `harmonies` à `GAMES` et lancer** `npm test`. Attendu : échec de « chaque jeu de la liste est complet » sur `harmonies.dealView`.
+- [x] **Step 3 : Nouvelle partie.** Sous les joueurs : « Face du plateau » A / B / C / D (« C et D : Crescendo »), puis trois cases « Esprits de la nature », « Sanctuaires (Crescendo) », « Murmures (Crescendo) ». Note : « Pulse se joue sans réglage. »
+- [x] **Step 4 : Écran de partie** (`sheet.js`, sans onglet Courbe).
 
 ```
 Face A · Esprits
@@ -316,21 +316,21 @@ Total          116       98       —
   - Toutes remplies : classement, puis « Terminer la partie ».
   - `openTie` non vide : « Égalité entre Anne et Benoît. Combien de cubes Animal chacun a-t-il posés ? », un champ par joueur, « Départager ».
   - Accueil du jeu : tant qu'il manque une feuille, la carte de la partie en cours dit « Feuilles remplies : 2 sur 3 » au lieu du classement.
-- [ ] **Step 5 : Saisie d'une feuille.** Titre « Feuille d'Anne » ou « Feuille de Benoît », réglages rappelés dessous. Une carte par ligne : nom, points de la ligne, condition, compteurs.
+- [x] **Step 5 : Saisie d'une feuille.** Titre « Feuille d'Anne » ou « Feuille de Benoît », réglages rappelés dessous. Une carte par ligne : nom, points de la ligne, condition, compteurs.
   - Arbres et Montagnes : trois compteurs « Taille 1 / 2 / 3 ».
   - Cartes Animal : champ de points et bouton « Ajouter » ; chaque carte devient une pastille « 12 ✕ » qu'on touche pour la retirer. Un nombre tapé mais pas ajouté bloque la validation : « Ajoute la carte de 12 points, ou efface-la. »
   - Sanctuaires : « + Ajouter un sanctuaire », puis un compteur de 0 à 6 par sanctuaire, avec un bouton pour le retirer.
   - En bas : total, « Enregistrer la feuille », et « Effacer cette feuille » (avec confirmation) si elle existe.
-- [ ] **Step 6 : Stats et règles.** Stats : Parties jouées, Parties gagnées / terminées, Meilleur score, Score moyen, puis les moyennes par ligne. Règles : résumé écrit pour l'app (tour de jeu, empilements, comptage face par face, cartes, Esprits, Pulse, Crescendo, égalité) et les liens vers les trois livrets donnés dans les sources de la spécification.
-- [ ] **Step 7 : Lancer** les vérifications. Attendu : `pass N+11`, `check : OK`.
-- [ ] **Step 8 : Essai dans Edge sans fenêtre**, à 375×812, en clair et en sombre :
+- [x] **Step 6 : Stats et règles.** Stats : Parties jouées, Parties gagnées / terminées, Meilleur score, Score moyen, puis les moyennes par ligne. Règles : résumé écrit pour l'app (tour de jeu, empilements, comptage face par face, cartes, Esprits, Pulse, Crescendo, égalité) et les liens vers les trois livrets donnés dans les sources de la spécification.
+- [x] **Step 7 : Lancer** les vérifications. Attendu : `pass N+11`, `check : OK`.
+- [x] **Step 8 : Essai dans Edge sans fenêtre**, à 375×812, en clair et en sombre :
   - une partie de bout en bout sur chacune des faces A, B, C et D, sans module puis avec les trois ; seules les lignes utiles sont affichées ;
   - feuille du livret : 116, puis 130 avec un Esprit à 14 ;
   - deux feuilles remplies, page rechargée, reprise de la troisième ;
   - carte Animal tapée sans « Ajouter » ; égalité, cubes, correction qui casse l'égalité ;
   - 4 joueurs avec tous les modules : ni débordement, ni texte coupé ;
   - tous les écrans des autres jeux identiques à la version en ligne ; console sans erreur.
-- [ ] **Step 9 : Commit** `feat: Harmonies jouable, une feuille de score par joueur`
+- [x] **Step 9 : Commit** `feat: Harmonies jouable, une feuille de score par joueur`
 
 ---
 
@@ -339,9 +339,9 @@ Total          116       98       —
 **Files:**
 - Modify: `README.md`, `CLAUDE.md`, `package.json` (description), `memory/{INDEX,decisions,lessons,backlog}.md`
 
-- [ ] **Step 1 : Mise à jour depuis la version publiée** dans Edge sans fenêtre, avec un serveur qui envoie `Cache-Control: max-age=600` : données des autres jeux intactes, aucun ancien fichier dans le cache, tous les jeux s'ouvrent hors ligne.
-- [ ] **Step 2 : Documents** : README (tableau des jeux, section Harmonies, sources, « Ajouter un jeu » avec les options, les équipes et les feuilles), mémoire, lot 4 retiré de `backlog.md`.
-- [ ] **Step 3 : Vérifications**, puis commit `docs: README et mémoire d'Harmonies`.
+- [x] **Step 1 : Mise à jour depuis la version publiée** dans Edge sans fenêtre, avec un serveur qui envoie `Cache-Control: max-age=600` : données des autres jeux intactes, aucun ancien fichier dans le cache, tous les jeux s'ouvrent hors ligne.
+- [x] **Step 2 : Documents** : README (tableau des jeux, section Harmonies, sources, « Ajouter un jeu » avec les options, les équipes et les feuilles), mémoire, lot 4 retiré de `backlog.md`.
+- [x] **Step 3 : Vérifications**, puis commit `docs: README et mémoire d'Harmonies`.
 - [ ] **Step 4 : Relecture finale** de la branche par un relecteur neuf, puis une passe de correction.
 - [ ] **Step 5 : Demander l'accord du propriétaire** pour publier. **Ne pas continuer sans un oui.**
 - [ ] **Step 6 : Publier** : `git switch master`, `git merge --ff-only harmonies`, `git push origin master:main`, suivre jusqu'à `built`, puis comparer les fichiers en ligne avec ceux du projet.

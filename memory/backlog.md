@@ -2,8 +2,6 @@
 
 Ideas and tasks not yet planned. Remove an item when it is done or dropped.
 
-- Lots suivants du multi-jeux, dans l'ordre (spécification : docs/plans/2026-12-24-multi-jeux-design.md ; un plan par lot) :
-  - lot 4, Harmonies, avec Pulse et Crescendo. Plan écrit : multi-jeux-lot-4.md.
 - Petits défauts connus, sans effet en usage normal (relecture du lot 2, 2026-12-24) :
   - app ouverte deux fois : une page restée sur les paris du Skull King peut créer une manche avec le mauvais nombre de cartes si l'autre page a joué cette manche entre-temps ;
   - supprimer une manche déjà supprimée dans une autre page affiche un message trompeur ;
