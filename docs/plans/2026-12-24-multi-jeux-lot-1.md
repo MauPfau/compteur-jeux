@@ -524,6 +524,6 @@ test('annonce du score visé atteint', () => {
 - [x] **Step 2 : Hors ligne.** Arrêter le serveur et recharger : choix du jeu, Tarot et Uno s'ouvrent.
 - [x] **Step 3 : Documents.** README : nom, liste des jeux, une sauvegarde par jeu, arborescence, marche à suivre pour ajouter un jeu (dossier `js/games/<id>/`, `GAMES`, `ASSETS`, tests). Mémoire : décisions du lot, piège du cache partagé sur `maupfau.github.io`, lots 2 à 4 dans `backlog.md` avec les questions ouvertes (Coinche : barème FFB sans annonces ; Skull King : cartes avancées).
 - [x] **Step 4 : Vérifications**, puis commit `docs: README et mémoire du compteur multi-jeux`.
-- [ ] **Step 5 : Demander l'accord du propriétaire** pour publier, en lui conseillant d'exporter d'abord une sauvegarde du Tarot depuis son téléphone. **Ne pas continuer sans un oui.**
-- [ ] **Step 6 : Publier** : `git switch master`, `git merge --ff-only multi-jeux`, `git push origin master:main`. Suivre avec `gh api repos/MauPfau/compteur-tarot/pages/builds/latest` jusqu'à `built`, puis vérifier que l'adresse affiche la page de choix.
+- [x] **Step 5 : Demander l'accord du propriétaire** pour publier, en lui conseillant d'exporter d'abord une sauvegarde du Tarot depuis son téléphone. **Ne pas continuer sans un oui.**
+- [x] **Step 6 : Publier** : `git switch master`, `git merge --ff-only multi-jeux`, `git push origin master:main`. Suivre avec `gh api repos/MauPfau/compteur-tarot/pages/builds/latest` jusqu'à `built`, puis vérifier que l'adresse affiche la page de choix.
 - [ ] **Step 7 : À vérifier par le propriétaire sur son téléphone** : parties de Tarot présentes, app en mode avion, nouveau nom (il peut mettre du temps à apparaître).
