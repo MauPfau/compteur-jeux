@@ -1,16 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
+import { duel } from '../js/games/7wondersduel/index.js';
+import { resultText } from '../js/games/7wondersduel/result.js';
 import { duelStats } from '../js/games/7wondersduel/stats.js';
 import {
-  DEFAULTS, cleanDeal, compute, emptyDeal, endsFor, mapDeal, rows, validateDeal, validateNew, validateOptions,
+  DEFAULTS, cleanDeal, compute, emptyDeal, endsFor, rows, validateDeal,
 } from '../js/games/7wondersduel/scoring.js';
 
-const duel = {
-  id: '7wondersduel', storageKey: 'compteur-7wondersduel', dealWord: 'feuille', targetScore: null,
-  players: { min: 2, max: 2, error: 'Choisis 2 joueurs.' },
-  options: { defaults: DEFAULTS, validate: validateOptions }, cleanDeal, validateDeal, validateNew, mapDeal, compute,
-};
 const IDS = ['a', 'b'];
 const ALL = { pantheon: true, agora: true };
 const ANNE = { blue: 20, green: 8, yellow: 6, guilds: 7, temples: 2, wonders: 9, progress: 4, coins: 11, divinities: 9, senate: 3 };
@@ -65,6 +62,11 @@ test('une seule feuille par partie, sauvegarde et réimport', () => {
   store.addDeal(g.id, { ...base, military: { playerId: bob, points: 10 }, sheets: [{ ...base.sheets[0], blue: 9 }, base.sheets[1]] });
   assert.throws(() => store.addDeal(g.id, supremacy('science', anne)), /Le résultat est déjà enregistré\./);
   store.finishGame(g.id);
+  store.reopenGame(g.id);
+  assert.deepEqual(compute(store.game(g.id)).totals, { [anne]: 9, [bob]: 10 }, 'correction abandonnée : rien ne change');
+  const [saved] = store.game(g.id).deals;
+  store.updateDeal(g.id, saved.id, saved);
+  store.finishGame(g.id);
   const g2 = store.createGame([anne, bob]);
   store.addDeal(g2.id, supremacy('military', bob));
   store.finishGame(g2.id);
@@ -87,4 +89,15 @@ test('statistiques : victoires par type, moyennes aux points seulement', () => {
   assert.deepEqual([anne.name, anne.gamesPlayed, anne.gamesWon, anne.wins], ['Anne', 3, 2, { points: 1, military: 0, science: 1, politics: 0 }]);
   assert.deepEqual([anne.best, anne.average, anne.parts.blue, anne.parts.senate], [30, 30, 30, null]);
   assert.deepEqual([benoit.gamesWon, benoit.wins.military, benoit.best], [1, 1, 20]);
+});
+
+test('résultat en une phrase', () => {
+  const game = (deal, options = ALL) => ({ playerIds: IDS, options, deals: deal ? [cleanDeal(deal)] : [], finishedAt: null });
+  const name = (id) => ({ a: 'Anne', b: 'Benoît' })[id];
+  assert.equal(resultText(game(null), name), null);
+  assert.equal(resultText(game(byPoints({ blue: 30 }, { blue: 20 })), name), 'Anne gagne, 30 à 20.');
+  assert.equal(resultText(game(byPoints({ blue: 10, green: 5 }, { blue: 12, green: 3 })), name), 'Benoît gagne, 15 à 15 : 12 points bleus contre 10.');
+  assert.equal(resultText(game(byPoints({ blue: 10 }, { blue: 10 })), name), 'Victoire partagée, 10 à 10.');
+  assert.equal(resultText(game(supremacy('politics', 'b')), name), 'Benoît gagne par suprématie politique.');
+  assert.equal(duel.liveText(game(null), name), 'Anne contre Benoît');
 });

@@ -2,7 +2,7 @@
 // Stratégie « réseau d'abord » : en ligne, on prend toujours la dernière version publiée
 // (et on rafraîchit le cache) ; hors ligne, on sert la copie en cache.
 // La liste ASSETS est vérifiée par scripts/check.mjs : tout fichier de l'app doit y être.
-const CACHE = 'compteur-v6';
+const CACHE = 'compteur-v7';
 // L'adresse est partagée avec d'autres sites : on ne supprime que les anciens caches de cette app.
 const isOldCache = (key) => key.startsWith('compteur-') && key !== CACHE;
 const ASSETS = [
@@ -23,8 +23,13 @@ const ASSETS = [
   './js/games/7wonders/scoring.js',
   './js/games/7wonders/stats.js',
   './js/games/7wonders/statsview.js',
+  './js/games/7wondersduel/index.js',
+  './js/games/7wondersduel/options.js',
+  './js/games/7wondersduel/result.js',
+  './js/games/7wondersduel/rules.js',
   './js/games/7wondersduel/scoring.js',
   './js/games/7wondersduel/stats.js',
+  './js/games/7wondersduel/statsview.js',
   './js/games/coinche/deal.js',
   './js/games/coinche/index.js',
   './js/games/coinche/rules.js',

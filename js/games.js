@@ -6,6 +6,7 @@ import { skullking } from './games/skullking/index.js';
 import { coinche } from './games/coinche/index.js';
 import { harmonies } from './games/harmonies/index.js';
 import { sevenWonders } from './games/7wonders/index.js';
+import { duel } from './games/7wondersduel/index.js';
 import { magic } from './games/magic/index.js';
 
 /**
@@ -55,4 +56,4 @@ import { magic } from './games/magic/index.js';
  */
 
 /** @type {GameType[]} */
-export const GAMES = [tarot, uno, skullking, coinche, harmonies, sevenWonders, magic];
+export const GAMES = [tarot, uno, skullking, coinche, harmonies, sevenWonders, duel, magic];

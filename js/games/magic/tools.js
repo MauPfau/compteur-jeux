@@ -1,7 +1,7 @@
 // Outils de table (annuler, tirages, journal) et fin d'une partie de Magic.
-import { h, fill, confirmDialog, fmtTime, ofName, toast } from '../../ui.js';
+import { h, fill, fmtTime, ofName } from '../../ui.js';
 import { fold, keepFocus } from '../../views/dealform.js';
-import { deleteGamesMessage } from '../../views/home.js';
+import { removeGame } from '../../views/home.js';
 import { nameList } from '../../results.js';
 import { describeAction, gameState } from './state.js';
 
@@ -19,18 +19,6 @@ export const journal = (game, name) => (game.deals.length
   ? h('ol', { class: 'mtg-journal', reversed: true }, [...game.deals].reverse().map((d) => h('li', {},
     h('span', { class: 'muted' }, fmtTime(d.createdAt)), ` ${describeAction(d, name)}`)))
   : h('p', { class: 'hint' }, 'Aucun changement pour l\'instant.'));
-
-/** Supprime la partie après confirmation, puis revient à l'accueil du jeu. */
-export async function removeGame({ type, store, go, link }, game) {
-  if (!await confirmDialog(deleteGamesMessage([game], type.dealWord), { ok: 'Supprimer', danger: true })) return;
-  try {
-    store.deleteGame(game.id);
-    toast('Partie supprimée.');
-  } catch (err) {
-    toast(err.message, 'error');
-  }
-  go(link('/'));
-}
 
 /** L'appui est-il en dehors de ce rectangle ? La marge intérieure d'une fenêtre en fait partie. */
 export const isOutside = (rect, { clientX: x, clientY: y }) => x < rect.left || x > rect.right || y < rect.top || y > rect.bottom;

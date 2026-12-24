@@ -4,8 +4,9 @@ import { h, header, fmt, plural, stat, orDash } from '../ui.js';
 /**
  * @param {object[]} stats résultat de sheetStats (js/sheetstats.js)
  * @param {Record<string, string>} labels nom de chaque ligne de la feuille
+ * @param {(s: object) => Node[]} [extra] cases de plus, propres au jeu
  */
-export function sheetStatsView({ store }, stats, labels) {
+export function sheetStatsView({ store }, stats, labels, extra) {
   const all = stats.filter((s) => s.gamesPlayed > 0);
   if (!all.length) {
     return h('section', { class: 'page' }, header('Statistiques'),
@@ -22,7 +23,8 @@ export function sheetStatsView({ store }, stats, labels) {
         stat('Parties jouées', s.gamesPlayed),
         stat('Parties gagnées / terminées', `${s.gamesWon} / ${s.gamesFinished}`),
         stat('Meilleur score', orDash(s.best, fmt)),
-        stat('Score moyen', orDash(s.average, fmt))),
+        stat('Score moyen', orDash(s.average, fmt)),
+        extra?.(s)),
       s.average !== null && [
         h('p', { class: 'fold-label' }, 'Points en moyenne'),
         h('div', { class: 'stat-grid' }, Object.entries(labels)

@@ -1,7 +1,8 @@
 // Partie de Magic terminée : classement, decks et journal.
 import { h, header, banner, confirmDialog, fmtDate, fmtTime, plural, signed, toast } from '../../ui.js';
 import { compute, describeOptions, gameState } from './state.js';
-import { journal, outcome, removeGame } from './tools.js';
+import { removeGame } from '../../views/home.js';
+import { journal, outcome } from './tools.js';
 
 export function resultView(ctx, game) {
   const { type, store, render, link } = ctx;

@@ -59,6 +59,7 @@
 [data-game='coinche'] { --game: #7b2d5b; --game-ink: #7b2d5b; --game-soft: #f5e1ed; }
 [data-game='harmonies'] { --game: #85530d; --game-ink: #7c4d0b; --game-soft: #f8ead2; }
 [data-game='7wonders'] { --game: #0f6169; --game-ink: #0f6169; --game-soft: #d9eef0; }
+[data-game='7wondersduel'] { --game: #5c5e14; --game-ink: #5c5e14; --game-soft: #eff0d3; }
 [data-game='magic'] { --game: #4a3f9f; --game-ink: #4a3f9f; --game-soft: #e6e3f8; }
 
 @media (prefers-color-scheme: dark) {
@@ -92,6 +93,7 @@
   [data-game='coinche'] { --game: #94406f; --game-ink: #f0a3cd; --game-soft: #3f2033; }
   [data-game='harmonies'] { --game: #8c5a13; --game-ink: #ecbb6d; --game-soft: #3a2a12; }
   [data-game='7wonders'] { --game: #1b7079; --game-ink: #7fd0d8; --game-soft: #14363a; }
+  [data-game='7wondersduel'] { --game: #6b6e1c; --game-ink: #cdd07a; --game-soft: #2f3012; }
   [data-game='magic'] { --game: #5f52b8; --game-ink: #b9b0ff; --game-soft: #2a2550; }
 }
 

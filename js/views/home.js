@@ -20,6 +20,18 @@ export function deleteGamesMessage(games, dealWord = 'donne') {
     + 'sauf en réimportant une sauvegarde faite avant.';
 }
 
+/** Supprime la partie après confirmation, puis revient à l'accueil du jeu. */
+export async function removeGame({ type, store, go, link }, game) {
+  if (!await confirmDialog(deleteGamesMessage([game], type.dealWord), { ok: 'Supprimer', danger: true })) return;
+  try {
+    store.deleteGame(game.id);
+    toast('Partie supprimée.');
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+  go(link('/'));
+}
+
 export function homeView({ type, store, go, link }) {
   const root = h('section', { class: 'page' });
   const namer = (g) => sideNamer(type, g.playerIds, store.playerName);
