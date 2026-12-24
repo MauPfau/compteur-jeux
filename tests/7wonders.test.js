@@ -1,5 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createStore, memoryStorage } from '../js/store.js';
+import { computeGame } from '../js/results.js';
+import { sevenWonders } from '../js/games/7wonders/index.js';
+import { sevenWondersStats } from '../js/games/7wonders/stats.js';
 import {
   DEFAULTS, describeOptions, emptySheet, fieldValue, rows, sciencePoints, scoreDeal, validateDeal, validateOptions,
 } from '../js/games/7wonders/scoring.js';
@@ -52,4 +56,36 @@ test('champ vide = 0, champ illisible refusé', () => {
   bad({ coins: 200 }, /Pièces : de 0 à 199/);
   bad({ science: [1, 13, 0] }, /Science : de 0 à 12/);
   bad({ aristotle: 'oui' }, /Aristote/);
+});
+
+test('partie complète : départage aux pièces, sauvegarde et réimport', () => {
+  const store = createStore(sevenWonders, memoryStorage());
+  const ids = ['Anne', 'Benoît', 'Chloé'].map((n) => store.addPlayer(n).id);
+  const g = store.createGame(ids, ALL);
+  const sheets = [{ blue: 20, coins: 3 }, { blue: 19, coins: 7 }, { warLost: 6, aristotle: true }];
+  sheets.forEach((s, i) => store.addDeal(g.id, { ...emptySheet(ids[i]), ...s }));
+  store.finishGame(g.id);
+  const to = createStore(sevenWonders, memoryStorage());
+  to.importData(store.exportData());
+  const game = to.games()[0];
+  assert.deepEqual(computeGame(sevenWonders, game).ranking.map((r) => [to.playerName(r.id), r.total, r.rank]), [['Benoît', 21, 1], ['Anne', 21, 2], ['Chloé', -6, 3]]);
+  const { id, createdAt, ...chloe } = game.deals[2];
+  assert.deepEqual(chloe, { ...emptySheet(game.playerIds[2]), warLost: 6, aristotle: true });
+});
+
+test('de 3 à 7 joueurs', () => {
+  const store = createStore(sevenWonders, memoryStorage());
+  const ids = [...'ABCDEFGH'].map((n) => store.addPlayer(n).id);
+  assert.throws(() => store.createGame(ids.slice(0, 2)), /Choisis 3 à 7 joueurs\./);
+  assert.throws(() => store.createGame(ids), /Choisis 3 à 7 joueurs\./);
+  assert.equal(store.createGame(ids.slice(0, 7)).playerIds.length, 7);
+});
+
+test('statistiques : une ligne d\'extension ne compte que si elle était jouée', () => {
+  const store = createStore(sevenWonders, memoryStorage());
+  const ids = ['Anne', 'Benoît', 'Chloé'].map((n) => store.addPlayer(n).id);
+  store.addDeal(store.createGame(ids).id, { ...emptySheet(ids[0]), blue: 10 });
+  store.addDeal(store.createGame(ids, { leaders: true }).id, { ...emptySheet(ids[0]), blue: 20, leaders: 8 });
+  const anne = sevenWondersStats(store.getState()).find((s) => s.name === 'Anne');
+  assert.deepEqual([anne.parts.blue, anne.parts.leaders, anne.parts.naval], [15, 8, null]);
 });

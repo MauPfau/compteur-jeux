@@ -65,7 +65,7 @@ export const rows = ({ leaders, cities, armada }) => [
   { key: 'blue', label: 'Bleu', hint: 'Points des cartes bleues.' },
   { key: 'yellow', label: 'Jaune', hint: 'Points de fin de partie de ces cartes.' },
   { key: 'science', label: 'Science', hint: 'Compte aussi les symboles de ta merveille et de tes autres cartes.' },
-  { key: 'purple', label: 'Violet', hint: 'Points de fin de partie de ces cartes.' },
+  { key: 'purple', label: 'Violet', hint: `Points de fin de partie de ces cartes${armada ? ', 10 au plus par carte' : ''}.` },
   leaders && { key: 'leaders', label: 'Leaders', hint: 'Midas et Alexandre se comptent ici.' },
   cities && { key: 'black', label: 'Cités', hint: 'Points des cartes noires.' },
   armada && { key: 'naval', label: 'Naval', hint: 'Total des jetons Victoire navale, et total des jetons Défaite navale.' },
