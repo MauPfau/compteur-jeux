@@ -7,6 +7,7 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - backlog.md: ideas and tasks not yet planned
 
 ## Current state
+- 2026-12-24 : Magic (app companion, points de vie en direct) terminé sur la branche `magic`, pas encore publié. Conception : docs/plans/2026-12-24-magic-design.md ; plan : docs/plans/2026-12-24-magic.md.
 - 2026-12-24 : design « Soirée jeux » (charte : docs/charte-rendu.md) et corrections des petits défauts, publiés avec l'accord du propriétaire (2859dd3). Reste à essayer sur son téléphone.
 - 2026-12-24 : lot 2 du multi-jeux (Skull King) publié avec l'accord du propriétaire, avec deux corrections de l'Uno. Plan : docs/plans/2026-12-24-multi-jeux-lot-2.md. Reste à essayer sur son téléphone.
 - 2026-12-24 : lots 3 (Coinche, avec annonces) et 4 (Harmonies) publiés avec l'accord du propriétaire (f7bd9eb). Les quatre lots du multi-jeux sont en ligne ; reste à les essayer sur son téléphone.

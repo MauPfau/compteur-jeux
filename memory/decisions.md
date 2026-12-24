@@ -2,6 +2,10 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-24: (propriétaire) Magic est une app companion (vie en direct, téléphone au milieu de la table), pas un compteur de manches. Proposition validée, puis réalisation directe demandée.
+2026-12-24: (Claude) Magic : chaque changement est une « action » rangée comme une donne ; l'état est recalculé, annuler = retirer la dernière. Les appuis rapprochés (2 s) complètent la même action, enregistrée dès le premier appui.
+2026-12-24: (Claude) Magic : l'app signale une élimination mais ne l'applique jamais seule, car certaines cartes changent les règles. « Hors jeu » plutôt qu'« éliminé », pour ne pas accorder.
+2026-12-24: (Claude) Magic : à 5 et 6 joueurs les zones sont tournées vers les côtés et n'affichent pas le deck (pas la place à 360 px).
 2026-12-24: (propriétaire) Design : direction « Soirée jeux » (une couleur et un emblème par jeu, meneur en grand), choisie sur maquette contre « Carnet de score ». Le tableau des donnes est gardé.
 2026-12-24: (Claude) Accueil : le jeu de la partie en cours la plus récente passe en premier et en large ; les autres gardent leur ordre.
 2026-12-24: (Claude) Harmonies : une feuille est une « donne » avec `playerId`, au plus une par joueur (contrôlé dans js/store.js). Une partie ne se termine que si toutes les feuilles sont remplies. Les réglages (face, modules) sont fixés à la création.

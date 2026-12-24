@@ -9,6 +9,7 @@ Une web app pour compter les points pendant une soirée jeux. Au démarrage, ell
 | **Skull King** | 2 à 8 | officiel, Grandpa Beck's Games ; 10 manches |
 | **Coinche** | 4, en deux équipes | officiel, Fédération Française de Belote (FFB), avec annonces ; premier à 1 000 points, modifiable |
 | **Harmonies** | 2 à 4 | officiel, Libellud, avec ou sans les extensions Pulse et Crescendo ; une feuille de score par joueur |
+| **Magic** | 2 à 6 | app companion : points de vie suivis en direct, en Commander ou en Classique |
 
 Chaque jeu est indépendant : ses joueurs, ses parties, ses statistiques et sa sauvegarde.
 
@@ -16,7 +17,7 @@ Chaque jeu est indépendant : ses joueurs, ses parties, ses statistiques et sa s
 
 ## Ce qu'elle fait
 
-Pour tous les jeux :
+Pour tous les jeux (Magic a son propre écran de partie, décrit plus bas) :
 
 - **Résultat affiché avant de valider**, et correction possible : touche une ligne du tableau pour la modifier ou la supprimer, les totaux se recalculent.
 - **Fin de partie** : classement final. Une partie terminée reste dans l'historique et peut être rouverte.
@@ -60,6 +61,15 @@ Au Skull King :
 - **Réglages de la partie** : face du plateau (A, B, C ou D), Esprits de la nature, Sanctuaires et Murmures. Sans extension, il n'y a rien à changer. La feuille ne montre que les lignes utiles et rappelle la condition de chacune.
 - **Égalité en tête** : l'app demande le nombre de cubes Animal posés pour départager.
 - **Statistiques** : parties gagnées, meilleur score, score moyen, points moyens par ligne.
+
+À Magic :
+
+- **Téléphone au milieu de la table** : une zone par joueur, tournée vers lui. L'écran reste allumé pendant la partie, si le téléphone le permet.
+- **Points de vie** : touche la moitié gauche ou droite de ta zone pour −1 ou +1 ; reste appuyé pour −10 ou +10. Des appuis qui se suivent comptent pour un seul changement.
+- **Touche ton nom** pour le poison, les blessures reçues de chaque commandant (elles retirent aussi les points de vie) et la taxe de ton commandant. Un joueur peut avoir deux commandants.
+- **Élimination** : l'app la signale à 0 point de vie, 10 poisons ou 21 blessures d'un même commandant, mais c'est toujours vous qui décidez. Un joueur éliminé peut revenir.
+- **Outils** : annuler le dernier changement, tirer le premier joueur, dés, pile ou face, et le journal de tous les changements.
+- **Statistiques** : victoires par joueur, par mode et par deck. **Règles** : un aide-mémoire du tour et des mots-clés courants.
 
 Tes scores restent sur ton téléphone : rien n'est envoyé sur internet, et il n'y a ni compte ni publicité.
 
@@ -111,7 +121,7 @@ Tout nouveau fichier dans `css/`, `js/` ou `icons/` doit être ajouté à la lis
 
 ### Ajouter un jeu
 
-1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`), Harmonies celui d'un jeu à réglages et à feuilles de score (`options`, `sheet`, `tieBreak`).
+1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`), Harmonies celui d'un jeu à réglages et à feuilles de score (`options`, `sheet`, `tieBreak`), Magic celui d'un jeu avec son propre écran de partie et son propre calcul (`gameView`, `compute`).
 2. L'ajouter à la liste `GAMES` de `js/games.js`.
 3. Lui donner une couleur dans `css/app.css` (`[data-game='<id>']`, en clair et en sombre) et un emblème (`emblem`) : voir `docs/charte-rendu.md`.
 4. Ajouter ses fichiers à `ASSETS` dans `sw.js`.
@@ -121,4 +131,4 @@ Sa clé de stockage doit commencer par `compteur-` et ne plus jamais changer : c
 
 ## Règles des jeux
 
-Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Au Skull King, il suit le [livret de Grandpa Beck's Games](https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf) (barème classique). À la Coinche, il suit le [règlement de la Fédération Française de Belote](https://www.ffbelote.org/wp-content/uploads/2015/11/REGLES-DE-LA-BELOTE-COINCHEE.pdf). À Harmonies, il suit les livrets de Libellud : [jeu de base](https://cdn.svc.asmodee.net/production-libellud/uploads/2024/03/HAR_Rules_FR.pdf), [Crescendo](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/08/HC_RULES_FR_compressed.pdf) et [Pulse](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/07/HARMONIES_PULSE_RULES_ML.pdf). Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.
+Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Au Skull King, il suit le [livret de Grandpa Beck's Games](https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf) (barème classique). À la Coinche, il suit le [règlement de la Fédération Française de Belote](https://www.ffbelote.org/wp-content/uploads/2015/11/REGLES-DE-LA-BELOTE-COINCHEE.pdf). À Harmonies, il suit les livrets de Libellud : [jeu de base](https://cdn.svc.asmodee.net/production-libellud/uploads/2024/03/HAR_Rules_FR.pdf), [Crescendo](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/08/HC_RULES_FR_compressed.pdf) et [Pulse](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/07/HARMONIES_PULSE_RULES_ML.pdf). Pour Magic, l'aide-mémoire renvoie aux [règles officielles de Wizards of the Coast](https://magic.wizards.com/fr/rules). Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.

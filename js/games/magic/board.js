@@ -191,6 +191,6 @@ export function boardView(ctx, gameId) {
   fill(root, zones.slice(0, places.filter((s) => s.row === 1).length).map((z) => z.el), bar,
     zones.slice(places.filter((s) => s.row === 1).length).map((z) => z.el));
   update();
-  requestAnimationFrame(() => keepAwake(root));
+  queueMicrotask(() => keepAwake(root)); // une fois la page affichée par l'app
   return root;
 }
