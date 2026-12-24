@@ -1,16 +1,10 @@
 // Écran d'une partie : tableau des donnes (ou manches) et totaux, saisie, fin de partie, courbe.
 import { h, header, fill, fmt, scoreText, capital, tone, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
-import { computeGame, targetReached } from '../results.js';
+import { computeGame, gameEnding, pendingDeal } from '../results.js';
 import { scoreChart } from './chart.js';
 import { deleteGamesMessage } from './home.js';
 
 let lastTab = 'scores';
-
-/** « Alice et Bob ont atteint 500 points. » */
-export function targetMessage(names, target) {
-  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0];
-  return `${list} ${names.length > 1 ? 'ont' : 'a'} atteint ${fmt(target)} points.`;
-}
 
 export function gameView({ type, store, go, render, link }, gameId) {
   const word = type.dealWord;
@@ -23,7 +17,8 @@ export function gameView({ type, store, go, render, link }, gameId) {
   const { deals, totals, ranking, cumulative } = computeGame(type, game);
   const finished = !!game.finishedAt;
   const target = game.options?.target;
-  const reached = finished ? [] : targetReached(game, totals);
+  const ending = finished ? null : gameEnding(type, game, totals, name);
+  const pending = finished ? null : pendingDeal(type, game);
   const root = h('section', { class: 'page' });
   let tab = lastTab;
 
@@ -86,7 +81,9 @@ export function gameView({ type, store, go, render, link }, gameId) {
             detail),
           ids.map((id) => h('td', {
             class: `${tone(result?.scores[id] ?? 0)} ${id === highlight ? 'taker' : ''}`,
-          }, result ? score(result.scores[id]) : '—')));
+          },
+          result ? score(result.scores[id]) : '—',
+          type.cellNote && h('span', { class: 'cell-note' }, type.cellNote(deal, id)))));
         })),
         h('tfoot', {}, h('tr', {},
           h('td', {}, 'Total'),
@@ -100,8 +97,8 @@ export function gameView({ type, store, go, render, link }, gameId) {
       }),
       h('p', { class: 'hint', style: 'text-align:center;margin-top:-4px' },
         `${fmtDate(game.createdAt)} à ${fmtTime(game.createdAt)} · ${ids.length} joueurs${target ? ` · premier à ${fmt(target)}` : ''}`),
-      reached.length > 0 && h('div', { class: 'card current', role: 'status' },
-        h('p', { class: 'item-title' }, targetMessage(reached.map(name), target)),
+      ending && h('div', { class: 'card current', role: 'status' },
+        h('p', { class: 'item-title' }, ending.message),
         h('button', { class: 'btn primary block', onclick: finish }, 'Terminer la partie')),
       finished && podium(),
       h('div', { class: 'tabs', role: 'tablist' },
@@ -113,14 +110,15 @@ export function gameView({ type, store, go, render, link }, gameId) {
       tab === 'scores'
         ? [table(), deals.length > 0 && h('p', { class: 'hint' }, finished
           ? `${type.highlightHint} Rouvre la partie pour corriger une ${word}.`
-          : `Touche une ${word} pour la corriger ou la supprimer. ${type.highlightHint}`)]
+          : `Touche une ${word} pour la corriger${type.removable === 'last' ? '. Seule la dernière peut être supprimée.' : ' ou la supprimer.'} ${type.highlightHint}`)]
         : scoreChart(type, ids.map((id) => ({ id, name: name(id) })), cumulative),
       finished
         ? h('button', { class: 'btn block', style: 'margin-top:16px', onclick: reopen }, 'Rouvrir la partie')
         : [
-          h('div', { class: 'sticky-action' },
-            h('a', { class: 'btn primary block big', href: link(`/partie/${game.id}/donne`) }, `+ Nouvelle ${word}`)),
-          deals.length > 0 && !reached.length && h('button', { class: 'btn block', style: 'margin-top:8px', onclick: finish }, 'Terminer la partie'),
+          (pending || !ending || ending.canAdd) && h('div', { class: 'sticky-action' },
+            h('a', { class: 'btn primary block big', href: link(`/partie/${game.id}/donne${pending ? `/${pending.id}` : ''}`) },
+              pending ? 'Saisir les résultats' : `+ Nouvelle ${word}`)),
+          deals.length > 0 && !pending && !ending && h('button', { class: 'btn block', style: 'margin-top:8px', onclick: finish }, 'Terminer la partie'),
         ],
       h('button', { class: 'btn ghost block danger-text', style: 'margin-top:8px', onclick: remove }, 'Supprimer cette partie'),
     );

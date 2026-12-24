@@ -2,6 +2,7 @@
 // navigateur (localStorage), sous forme de JSON versionné. Rien n'est envoyé ailleurs.
 import { capital } from './ui.js';
 import { GAMES } from './games.js';
+import { pendingDeal } from './results.js';
 
 export const DATA_VERSION = 1;
 
@@ -122,6 +123,10 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     ? {}
     : { options: { target: options?.target ?? type.targetScore } });
 
+  function refusePending(game) {
+    if (pendingDeal(type, game)) throw new Error(`Une ${type.dealWord} attend ses résultats.`);
+  }
+
   const api = {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     sync,
@@ -178,6 +183,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
 
     addDeal(gameId, input) {
       const g = findGame(gameId);
+      refusePending(g);
       const deal = type.cleanDeal(input);
       const errors = type.validateDeal(deal, g.playerIds);
       if (errors.length) throw new Error(errors.join(' '));
@@ -196,6 +202,9 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       const deal = type.cleanDeal(input);
       const errors = type.validateDeal(deal, g.playerIds);
       if (errors.length) throw new Error(errors.join(' '));
+      if (type.isPending?.(deal) && i !== g.deals.length - 1) {
+        throw new Error(`Seule la dernière ${type.dealWord} peut attendre ses résultats.`);
+      }
       g.deals[i] = { id: dealId, createdAt: g.deals[i].createdAt, ...deal };
       g.updatedAt = now();
       save();
@@ -204,6 +213,9 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
 
     deleteDeal(gameId, dealId) {
       const g = findGame(gameId);
+      if (type.removable === 'last' && g.deals.findIndex((d) => d.id === dealId) < g.deals.length - 1) {
+        throw new Error(`Seule la dernière ${type.dealWord} peut être supprimée.`);
+      }
       g.deals = g.deals.filter((d) => d.id !== dealId);
       g.updatedAt = now();
       save();
@@ -231,6 +243,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
 
     finishGame(gameId) {
       const g = findGame(gameId);
+      refusePending(g);
       g.finishedAt = now();
       g.updatedAt = now();
       if (state.currentGameId === gameId) state.currentGameId = null;
@@ -305,6 +318,10 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
           if (errors.length) throw new Error(`Sauvegarde refusée : ${type.dealWord} invalide (${errors[0]})`);
           return { id: d.id ?? newId(), createdAt: d.createdAt ?? now(), ...deal };
         });
+        const pending = pendingDeal(type, { deals });
+        if (pending && (g.finishedAt || pending !== deals.at(-1))) {
+          throw new Error(`Sauvegarde refusée : une ${type.dealWord} en attente est mal placée.`);
+        }
         next.games.push({
           id: g.id, createdAt: g.createdAt ?? now(), updatedAt: g.updatedAt ?? now(),
           finishedAt: g.finishedAt ?? null, playerIds, ...gameOptions(g.options), deals,

@@ -20,6 +20,11 @@ import { uno } from './games/uno/index.js';
  * @property {(deal: object, playerIds: string[]) => {scores: Record<string, number>}} scoreDeal
  * @property {(deal: object, mapId: (id: string) => string) => object} mapDeal remplace les joueurs (import)
  * @property {(deal: object, result: object|null, name: (id: string) => string) => {title: string, detail: string, highlight: string|null}} describeDeal
+ * @property {(deal: object) => boolean} [isPending] la manche attend-elle ses résultats ?
+ * @property {(game: object, totals: Record<string, number>, name: (id: string) => string) => null | {message: string, canAdd: boolean}} [ending]
+ *   fin atteinte : texte à annoncer, et peut-on encore ajouter une manche ? (par défaut : le score visé)
+ * @property {'last'} [removable] 'last' : seule la dernière manche peut être supprimée
+ * @property {(deal: object, playerId: string) => string|null} [cellNote] petit texte sous le score
  * @property {(ctx: object, gameId: string, dealId?: string) => Node} dealView saisie d'une donne
  * @property {(ctx: object) => Node} statsView
  * @property {(ctx: object) => Node} rulesView

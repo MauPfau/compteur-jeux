@@ -266,6 +266,7 @@ table.scores tbody tr.locked { cursor: default; }
 table.scores tfoot td { border-top: 2px solid var(--text); font-weight: 700; font-size: 1.05rem; }
 .deal-num { color: var(--muted); font-size: 0.82rem; }
 .deal-num .contract { display: block; color: var(--text); font-weight: 600; }
+.cell-note { display: block; color: var(--muted); font-size: 0.78rem; font-weight: 400; }
 td.taker { background: var(--felt-soft); border-radius: 6px; }
 
 /* Aperçu d'une donne */

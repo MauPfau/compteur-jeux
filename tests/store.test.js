@@ -251,3 +251,54 @@ test('se mettre à jour depuis une autre page n\'écrit rien (pas d\'aller-retou
   pageA.addDeal(x.id, deal(ids[0]));
   assert.equal(pageA.getState().currentGameId, x.id, 'saisir une donne rend la partie « en cours »');
 });
+
+const roundGame = {
+  id: 'essai', name: 'Essai', storageKey: 'compteur-essai', dealWord: 'manche',
+  players: { min: 2, max: 3, error: 'Choisis 2 ou 3 joueurs.', hint: '' }, targetScore: null, removable: 'last',
+  cleanDeal: ({ points = null }) => ({ points }), validateDeal: () => [], mapDeal: (d) => d,
+  isPending: (d) => d.points === null,
+  scoreDeal: (d, ids) => ({ scores: Object.fromEntries(ids.map((id) => [id, d.points])) }),
+};
+function roundStore() {
+  const store = createStore(roundGame, memoryStorage());
+  const ids = ['A', 'B'].map((n) => store.addPlayer(n).id);
+  return { store, g: store.createGame(ids) };
+}
+test('manche en attente : ni nouvelle manche, ni fin de partie', () => {
+  const { store, g } = roundStore();
+  const d = store.addDeal(g.id, {});
+  assert.throws(() => store.addDeal(g.id, { points: 1 }), /Une manche attend ses résultats\./);
+  assert.throws(() => store.finishGame(g.id), /Une manche attend ses résultats\./);
+  store.updateDeal(g.id, d.id, { points: 3 });
+  store.addDeal(g.id, { points: 1 });
+  store.finishGame(g.id);
+});
+test('manche en attente : seulement la dernière, et on peut corriger les autres', () => {
+  const { store, g } = roundStore();
+  const first = store.addDeal(g.id, { points: 1 });
+  store.addDeal(g.id, {});
+  store.updateDeal(g.id, first.id, { points: 2 });
+  assert.equal(store.game(g.id).deals[1].points, null);
+  assert.throws(() => store.updateDeal(g.id, first.id, {}), /Seule la dernière manche peut attendre ses résultats\./);
+});
+test('suppression réservée à la dernière manche', () => {
+  const { store, g } = roundStore();
+  const [a, b] = [1, 2].map((points) => store.addDeal(g.id, { points }));
+  assert.throws(() => store.deleteDeal(g.id, a.id), /Seule la dernière manche peut être supprimée\./);
+  store.deleteDeal(g.id, b.id);
+  assert.equal(store.game(g.id).deals.length, 1);
+});
+test('import : manche en attente acceptée en dernier d\'une partie ouverte, refusée ailleurs', () => {
+  const { store, g } = roundStore();
+  store.addDeal(g.id, { points: 1 });
+  store.addDeal(g.id, {});
+  const file = JSON.parse(store.exportData());
+  const importGame = (patch) => {
+    const to = createStore(roundGame, memoryStorage());
+    to.importData(JSON.stringify({ ...file, games: [{ ...file.games[0], ...patch }] }));
+    return to.games()[0];
+  };
+  assert.equal(importGame({}).deals[1].points, null);
+  assert.throws(() => importGame({ finishedAt: 1 }), /Sauvegarde refusée/);
+  assert.throws(() => importGame({ deals: [...file.games[0].deals].reverse() }), /Sauvegarde refusée/);
+});

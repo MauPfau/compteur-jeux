@@ -4,7 +4,7 @@ import { backupFileName } from '../js/views/backup.js';
 import { FFT_RULES_URL } from '../js/games/tarot/rules.js';
 import { parsePoints } from '../js/games/tarot/deal.js';
 import { deleteGamesMessage } from '../js/views/home.js';
-import { targetMessage } from '../js/views/game.js';
+import { targetMessage } from '../js/results.js';
 import { plural, scoreText } from '../js/ui.js';
 
 test('nom du fichier de sauvegarde daté', () => {

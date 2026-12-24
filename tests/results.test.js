@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
-import { computeGame } from '../js/results.js';
+import { computeGame, gameEnding, pendingDeal } from '../js/results.js';
 
 const fake = {
   id: 'fictif', name: 'Fictif', storageKey: 'compteur-fictif', dealWord: 'manche', targetScore: null, signedScores: false,
@@ -40,4 +40,27 @@ test('import : les joueurs fusionnés sont remplacés dans les donnes du jeu', (
   const zoe = to.addPlayer('zoé');
   to.importData(from.exportData());
   assert.equal(to.games()[0].deals[0].who, zoe.id);
+});
+
+const waiting = {
+  ...fake, isPending: (d) => d.points == null,
+  scoreDeal: (d, ids) => ({ scores: Object.fromEntries(ids.map((id) => [id, d.points])) }),
+};
+test('une manche en attente ne compte pas', () => {
+  const game = { playerIds: ['a', 'b'], deals: [{ points: 5 }, { points: null }] };
+  const r = computeGame(waiting, game);
+  assert.deepEqual(r.totals, { a: 5, b: 5 });
+  assert.equal(r.cumulative.length, 2);
+  assert.equal(r.deals[1].result, null);
+  assert.equal(pendingDeal(waiting, game), game.deals[1]);
+  assert.equal(pendingDeal(fake, game), null);
+});
+test('fin de partie : celle du jeu, sinon le score visé', () => {
+  const name = (id) => id.toUpperCase();
+  const game = { playerIds: ['a', 'b'], deals: [{ points: 5 }], options: { target: 5 } };
+  assert.deepEqual(gameEnding(fake, game, { a: 5, b: 0 }, name), { message: 'A a atteint 5 points.', canAdd: true });
+  assert.equal(gameEnding(fake, game, { a: 4, b: 0 }, name), null);
+  const own = { ...waiting, ending: () => ({ message: 'Fini.', canAdd: false }) };
+  assert.deepEqual(gameEnding(own, game, { a: 5, b: 0 }, name), { message: 'Fini.', canAdd: false });
+  assert.equal(gameEnding(own, { ...game, deals: [{ points: null }] }, { a: 0, b: 0 }, name), null, 'rien à annoncer pendant une manche');
 });
