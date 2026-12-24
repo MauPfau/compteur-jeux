@@ -12,14 +12,14 @@ import { coinche } from './games/coinche/index.js';
  * @property {string} id premier morceau de l'adresse (#/tarot)
  * @property {string} name nom affiché
  * @property {string} storageKey clé dans le stockage du navigateur ; sert aussi à reconnaître une sauvegarde
- * @property {'donne'|'manche'} dealWord mot employé (toujours féminin)
+ * @property {'donne'|'manche'|'feuille'} dealWord mot employé (toujours féminin)
  * @property {{min: number, max: number, error: string, hint: string}} players
  * @property {number|null} targetScore score visé par défaut, ou null
  * @property {boolean} signedScores true : « +12 » ; false : « 12 »
  * @property {string} highlightHint légende de la case en vert du tableau
  * @property {(input: object) => object} cleanDeal ne garde que les champs connus
- * @property {(deal: object, playerIds: string[]) => string[]} validateDeal problèmes, vide si tout va bien
- * @property {(deal: object, playerIds: string[]) => {scores: Record<string, number>}} scoreDeal
+ * @property {(deal: object, playerIds: string[], options?: object) => string[]} validateDeal problèmes, vide si tout va bien
+ * @property {(deal: object, playerIds: string[], options?: object) => {scores: Record<string, number>}} scoreDeal
  * @property {(deal: object, mapId: (id: string) => string) => object} mapDeal remplace les joueurs (import)
  * @property {(deal: object, result: object|null, name: (id: string) => string) => {title: string, detail: string, highlight: string|null}} describeDeal
  * @property {(deal: object) => boolean} [isPending] la manche attend-elle ses résultats ?
@@ -29,6 +29,12 @@ import { coinche } from './games/coinche/index.js';
  * @property {(deal: object, playerId: string) => string|null} [cellNote] petit texte sous le score
  * @property {(playerIds: string[]) => {id: string, playerIds: string[]}[]} [sides]
  *   équipes, dans l'ordre du tableau ; `scoreDeal` rend alors un score par équipe (par défaut : un camp par joueur)
+ * @property {{defaults: object, validate: (options: object) => string|null, describe: (options: object) => string,
+ *   view: (options: object, onChange: (options: object) => void) => Node}} [options] réglages choisis à la création
+ * @property {{rows: (options: object) => {key: string, label: string}[]}} [sheet]
+ *   feuilles de score : une « donne » par joueur (champ `playerId`), et `scoreDeal` rend aussi `parts`, les points par ligne
+ * @property {{label: string, value: (deal: object) => number|null, apply: (deal: object, n: number) => object}} [tieBreak]
+ *   valeur demandée aux joueurs à égalité en tête ; la plus grande l'emporte
  * @property {(ctx: object, gameId: string, dealId?: string) => Node} dealView saisie d'une donne
  * @property {(ctx: object) => Node} statsView
  * @property {(ctx: object) => Node} rulesView

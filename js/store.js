@@ -1,8 +1,8 @@
 // Données d'un jeu : joueurs, parties, donnes. Chaque jeu a sa propre clé dans le stockage du
 // navigateur (localStorage), sous forme de JSON versionné. Rien n'est envoyé ailleurs.
-import { capital } from './ui.js';
+import { capital, ofName } from './ui.js';
 import { GAMES } from './games.js';
-import { pendingDeal } from './results.js';
+import { missingSheets, nameList, pendingDeal } from './results.js';
 
 export const DATA_VERSION = 1;
 
@@ -22,6 +22,10 @@ const isId = (id) => typeof id === 'string' && /^[\w-]{1,64}$/.test(id);
 const TARGET_ERROR = 'Le score visé doit être un nombre entier supérieur à zéro.';
 const isTarget = (n) => Number.isSafeInteger(n) && n > 0;
 
+/** Réglages propres au jeu (face du plateau, modules…), complétés ; les clés inconnues sont oubliées. */
+const ownOptions = (type, options) => Object.fromEntries(
+  Object.entries(type.options?.defaults ?? {}).map(([key, value]) => [key, options?.[key] ?? value]));
+
 /** Vérifie qu'un objet a la forme des données de ce type de jeu. Renvoie un message ou null. */
 export function checkShape(data, type) {
   if (!data || typeof data !== 'object') return 'Ce fichier ne contient pas de données.';
@@ -38,6 +42,8 @@ export function checkShape(data, type) {
     if (g.playerIds.length < type.players.min || g.playerIds.length > type.players.max) return 'Partie avec un nombre de joueurs impossible.';
     if (g.deals.some((d) => !d || (d.id != null && !isId(d.id)))) return `${capital(type.dealWord)} mal formée.`;
     if (type.targetScore !== null && g.options?.target != null && !isTarget(g.options.target)) return TARGET_ERROR;
+    const problem = type.options?.validate(ownOptions(type, g.options));
+    if (problem) return problem;
   }
   return null;
 }
@@ -118,10 +124,14 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     return n;
   }
 
-  /** Réglages d'une partie : le score visé, pour les jeux qui en ont un. */
-  const gameOptions = (options) => (type.targetScore === null
-    ? {}
-    : { options: { target: options?.target ?? type.targetScore } });
+  /** Réglages d'une partie : le score visé, pour les jeux qui en ont un, et ceux du jeu. */
+  function gameOptions(options) {
+    const all = {
+      ...(type.targetScore !== null && { target: options?.target ?? type.targetScore }),
+      ...ownOptions(type, options),
+    };
+    return Object.keys(all).length ? { options: all } : {};
+  }
 
   function refusePending(game) {
     if (pendingDeal(type, game)) throw new Error(`Une ${type.dealWord} attend ses résultats.`);
@@ -133,6 +143,23 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     if (game.finishedAt) throw new Error('Cette partie est terminée.');
     if (previous && previous !== game.deals.at(-1)) throw new Error(`Seule la dernière ${type.dealWord} peut attendre ses résultats.`);
     if (previous && !type.isPending(previous)) throw new Error(`Les résultats de cette ${type.dealWord} sont déjà saisis.`);
+  }
+
+  /** Jeu à feuilles : une seule par joueur. `others` : les autres feuilles de la partie. */
+  function sheetProblem(deal, others, nameOf) {
+    return type.sheet && others.some((d) => d.playerId === deal.playerId)
+      ? `La feuille ${ofName(nameOf(deal.playerId))} est déjà remplie.` : null;
+  }
+  function checkSheet(game, deal, previous) {
+    const problem = sheetProblem(deal, game.deals.filter((d) => d !== previous), api.playerName);
+    if (problem) throw new Error(problem);
+  }
+
+  /** Une partie à feuilles ne peut être terminée que si elles sont toutes remplies. */
+  function missingProblem(game, nameOf) {
+    const names = missingSheets(type, game).map(nameOf);
+    if (!names.length) return null;
+    return names.length === 1 ? `Il manque la feuille ${ofName(names[0])}.` : `Il manque les feuilles de ${nameList(names)}.`;
   }
 
   const api = {
@@ -180,7 +207,9 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       if (ids.length < type.players.min || ids.length > type.players.max) throw new Error(type.players.error);
       if (ids.some((id) => !findPlayer(id))) throw new Error('Joueur inconnu.');
       const settings = gameOptions(options);
-      if (settings.options && !isTarget(settings.options.target)) throw new Error(TARGET_ERROR);
+      if (type.targetScore !== null && !isTarget(settings.options.target)) throw new Error(TARGET_ERROR);
+      const problem = type.options?.validate(settings.options);
+      if (problem) throw new Error(problem);
       const t = now();
       const game = { id: newId(), createdAt: t, updatedAt: t, finishedAt: null, playerIds: ids, ...settings, deals: [] };
       state.games.push(game);
@@ -193,9 +222,10 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       const g = findGame(gameId);
       refusePending(g);
       const deal = type.cleanDeal(input);
-      const errors = type.validateDeal(deal, g.playerIds);
+      const errors = type.validateDeal(deal, g.playerIds, g.options);
       if (errors.length) throw new Error(errors.join(' '));
       checkPending(g, deal);
+      checkSheet(g, deal);
       const full = { id: newId(), createdAt: now(), ...deal };
       g.deals.push(full);
       if (!g.finishedAt) state.currentGameId = g.id;
@@ -209,17 +239,40 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       const i = g.deals.findIndex((d) => d.id === dealId);
       if (i < 0) throw new Error(`${capital(type.dealWord)} introuvable.`);
       const deal = type.cleanDeal(input);
-      const errors = type.validateDeal(deal, g.playerIds);
+      const errors = type.validateDeal(deal, g.playerIds, g.options);
       if (errors.length) throw new Error(errors.join(' '));
       checkPending(g, deal, g.deals[i]);
+      checkSheet(g, deal, g.deals[i]);
       g.deals[i] = { id: dealId, createdAt: g.deals[i].createdAt, ...deal };
       g.updatedAt = now();
       save();
       return g.deals[i];
     },
 
+    /**
+     * Départage : enregistre la valeur de chaque joueur cité sur sa feuille, telle qu'elle est maintenant.
+     * @param {Record<string, number>} values valeur par joueur
+     */
+    setTieBreak(gameId, values) {
+      const g = findGame(gameId);
+      if (g.finishedAt) throw new Error('Cette partie est terminée.');
+      const ids = Object.keys(values);
+      if (ids.some((id) => !g.deals.some((d) => d.playerId === id))) throw new Error(`${capital(type.dealWord)} introuvable.`);
+      const deals = g.deals.map((d) => {
+        if (!ids.includes(d.playerId)) return d;
+        const deal = type.cleanDeal(type.tieBreak.apply(d, values[d.playerId]));
+        const errors = type.validateDeal(deal, g.playerIds, g.options);
+        if (errors.length) throw new Error(errors.join(' '));
+        return { id: d.id, createdAt: d.createdAt, ...deal };
+      });
+      g.deals = deals;
+      g.updatedAt = now();
+      save();
+    },
+
     deleteDeal(gameId, dealId) {
       const g = findGame(gameId);
+      if (type.sheet && g.finishedAt) throw new Error('Cette partie est terminée.');
       if (type.removable === 'last' && g.deals.findIndex((d) => d.id === dealId) < g.deals.length - 1) {
         throw new Error(`Seule la dernière ${type.dealWord} peut être supprimée.`);
       }
@@ -251,6 +304,8 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     finishGame(gameId) {
       const g = findGame(gameId);
       refusePending(g);
+      const problem = missingProblem(g, api.playerName);
+      if (problem) throw new Error(problem);
       g.finishedAt = now();
       g.updatedAt = now();
       if (state.currentGameId === gameId) state.currentGameId = null;
@@ -319,9 +374,10 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
         if (new Set(playerIds).size !== playerIds.length) {
           throw new Error('Sauvegarde refusée : une partie contient deux fois le même joueur.');
         }
+        const { options } = gameOptions(g.options);
         const deals = g.deals.map((d) => {
           const deal = type.cleanDeal(type.mapDeal(d, mapId));
-          const errors = type.validateDeal(deal, playerIds);
+          const errors = type.validateDeal(deal, playerIds, options);
           if (errors.length) throw new Error(`Sauvegarde refusée : ${type.dealWord} invalide (${errors[0]})`);
           return { id: d.id ?? newId(), createdAt: d.createdAt ?? now(), ...deal };
         });
@@ -329,9 +385,13 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
         if (pending && (g.finishedAt || pending !== deals.at(-1))) {
           throw new Error(`Sauvegarde refusée : une ${type.dealWord} en attente est mal placée.`);
         }
+        const nameOf = (id) => next.players.find((p) => p.id === id).name;
+        const problem = deals.map((d, i) => sheetProblem(d, deals.slice(0, i), nameOf)).find(Boolean)
+          ?? (g.finishedAt ? missingProblem({ playerIds, deals }, nameOf) : null);
+        if (problem) throw new Error(`Sauvegarde refusée : ${problem}`);
         next.games.push({
           id: g.id, createdAt: g.createdAt ?? now(), updatedAt: g.updatedAt ?? now(),
-          finishedAt: g.finishedAt ?? null, playerIds, ...gameOptions(g.options), deals,
+          finishedAt: g.finishedAt ?? null, playerIds, ...(options && { options }), deals,
         });
         gamesAdded++;
       }
@@ -342,7 +402,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
   };
 
   // Toute modification repart des données à jour du stockage.
-  for (const name of ['addPlayer', 'renamePlayer', 'deletePlayer', 'createGame', 'addDeal', 'updateDeal',
+  for (const name of ['addPlayer', 'renamePlayer', 'deletePlayer', 'createGame', 'addDeal', 'updateDeal', 'setTieBreak',
     'deleteDeal', 'deleteGame', 'deleteGames', 'finishGame', 'reopenGame', 'setCurrentGame', 'importData']) {
     const fn = api[name];
     api[name] = (...args) => { sync(); return fn(...args); };

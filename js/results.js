@@ -26,7 +26,7 @@ export function computeGame(type, game) {
     if (type.isPending?.(deal)) return { deal, result: null };
     let result = null;
     try {
-      result = type.scoreDeal(deal, game.playerIds);
+      result = type.scoreDeal(deal, game.playerIds, game.options);
     } catch {
       result = null;
     }
@@ -35,7 +35,7 @@ export function computeGame(type, game) {
     return { deal, result };
   });
   const totals = { ...running };
-  return { deals, totals, cumulative, ranking: rank(ids, totals) };
+  return { deals, totals, cumulative, ranking: rank(ids, totals, tieValue(type, game)) };
 }
 
 /** Camps qui ont atteint le score visé de la partie ([] si elle n'en a pas). */
@@ -68,12 +68,45 @@ export function gameEnding(type, game, totals, name) {
   return reached.length ? { message: targetMessage(reached.map(sideName), game.options.target), canAdd: true } : null;
 }
 
-/** Classement : rang partagé en cas d'égalité (1, 1, 3…). */
-export function rank(ids, totals) {
-  const sorted = [...ids].sort((a, b) => totals[b] - totals[a]);
+/** Joueurs dont la feuille de score reste à remplir ([] pour un jeu sans feuilles). */
+export const missingSheets = (type, game) => (type.sheet
+  ? game.playerIds.filter((id) => !game.deals.some((d) => d.playerId === id)) : []);
+
+/** Valeur de départage d'un joueur, ou null si elle n'est pas saisie. */
+const tieValue = (type, game) => type.tieBreak && ((id) => {
+  const sheet = game.deals.find((d) => d.playerId === id);
+  return (sheet && type.tieBreak.value(sheet)) ?? null;
+});
+
+/** Joueurs à égalité en tête, toutes feuilles remplies, dans un jeu qui sait les départager. */
+export function topTie(type, game) {
+  if (!type.tieBreak || missingSheets(type, game).length) return [];
+  const { totals } = computeGame(type, game);
+  const best = Math.max(...Object.values(totals));
+  const tied = game.playerIds.filter((id) => totals[id] === best);
+  return tied.length > 1 ? tied : [];
+}
+
+/** Les mêmes, tant qu'il manque la valeur d'au moins un d'entre eux. */
+export function openTie(type, game) {
+  const tied = topTie(type, game);
+  return tied.some((id) => tieValue(type, game)(id) === null) ? tied : [];
+}
+
+/**
+ * Classement : rang partagé en cas d'égalité (1, 1, 3…).
+ * `tieOf` départage les premiers, une fois la valeur de chacun d'eux connue.
+ */
+export function rank(ids, totals, tieOf) {
+  const best = Math.max(...ids.map((id) => totals[id]));
+  const first = ids.filter((id) => totals[id] === best);
+  const known = !!tieOf && first.every((id) => tieOf(id) !== null);
+  const extra = (id) => (known && totals[id] === best ? tieOf(id) : 0);
+  const compare = (a, b) => totals[b] - totals[a] || extra(b) - extra(a);
+  const sorted = [...ids].sort(compare);
   return sorted.map((id) => ({
     id,
     total: totals[id],
-    rank: 1 + sorted.filter((o) => totals[o] > totals[id]).length,
+    rank: 1 + sorted.filter((o) => compare(o, id) < 0).length,
   }));
 }

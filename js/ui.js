@@ -50,6 +50,9 @@ export const scoreText = (type, n) => (type.signedScores ? signed(n) : fmt(n));
 /** « 1 donne », « 3 donnes ». */
 export const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
+/** « d'Anne », « de Benoît ». */
+export const ofName = (name) => (/^([aeiouhœæ]|y(?![aeiou]))/i.test(name.normalize('NFD')) ? `d'${name}` : `de ${name}`);
+
 export const capital = (word) => word[0].toUpperCase() + word.slice(1);
 
 /** Texte saisi → nombre entier positif ou nul (« 1 000 » accepté). NaN si vide ou invalide. */
