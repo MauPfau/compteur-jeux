@@ -16,6 +16,7 @@ const ASSETS = [
   './icons/icon.svg',
   './js/app.js',
   './js/games.js',
+  './js/games/7wonders/scoring.js',
   './js/games/coinche/deal.js',
   './js/games/coinche/index.js',
   './js/games/coinche/rules.js',
@@ -62,6 +63,7 @@ const ASSETS = [
   './js/games/uno/statsview.js',
   './js/results.js',
   './js/routes.js',
+  './js/sheetstats.js',
   './js/store.js',
   './js/ui.js',
   './js/views/backup.js',
@@ -73,6 +75,7 @@ const ASSETS = [
   './js/views/newgame.js',
   './js/views/players.js',
   './js/views/sheet.js',
+  './js/views/sheetstats.js',
 ];
 
 // Sans 'reload', le navigateur peut rendre une copie de moins de 10 minutes (GitHub Pages) : le cache

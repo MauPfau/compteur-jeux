@@ -41,8 +41,9 @@ import { magic } from './games/magic/index.js';
  *   (`playerIds`), après avoir remplacé leur identifiant par `mapId` (import)
  * @property {{rows: (options: object) => {key: string, label: string}[]}} [sheet]
  *   feuilles de score : une « donne » par joueur (champ `playerId`), et `scoreDeal` rend aussi `parts`, les points par ligne
- * @property {{label: string, question: string, value: (deal: object) => number|null, apply: (deal: object, n: number) => object}} [tieBreak]
- *   valeur demandée aux joueurs à égalité en tête ; la plus grande l'emporte
+ * @property {{label: string, question?: string, value: (deal: object) => number|null, apply?: (deal: object, n: number) => object}} [tieBreak]
+ *   valeur qui départage les joueurs à égalité en tête ; la plus grande l'emporte. Elle leur est demandée (`question`, `apply`),
+ *   sauf sans `apply` : elle est alors déjà sur la feuille
  * @property {(game: object) => {deals: object[], totals: Record<string, number>, cumulative: object[], ranking: object[]}} [compute]
  *   remplace le calcul commun d'une partie (js/results.js), pour un jeu qui n'additionne pas des points
  * @property {(ctx: object, gameId: string) => Node} [gameView] écran de partie propre au jeu ; avec la classe `no-nav`, sans onglets

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
 import { computeGame, missingSheets, openTie } from '../js/results.js';
 import { ofName } from '../js/ui.js';
+import { tieText } from '../js/views/sheet.js';
 
 const sheetGame = {
   id: 'feuilles', name: 'Feuilles', storageKey: 'compteur-feuilles', dealWord: 'feuille', targetScore: null, signedScores: false,
@@ -101,4 +102,22 @@ test('« d\'Anne », « de Benoît »', () => {
 test('plusieurs feuilles manquantes : message', () => {
   const { store, g } = setup([5]);
   assert.throws(() => store.finishGame(g.id), /Il manque des feuilles : B et C\./);
+});
+
+test('départage déjà connu : lu sur la feuille, sans question', () => {
+  const known = { ...sheetGame, tieBreak: { label: 'Pièces', value: (d) => d.cubes } };
+  const store = createStore(known, memoryStorage());
+  const ids = ['A', 'B'].map((n) => store.addPlayer(n).id);
+  const g = store.createGame(ids);
+  const [a] = [[0, 4], [1, 6]].map(([i, cubes]) => store.addDeal(g.id, { playerId: ids[i], pts: 9, cubes }));
+  assert.deepEqual(openTie(known, store.game(g.id)), []);
+  assert.deepEqual(computeGame(known, store.game(g.id)).ranking.map((r) => [r.id, r.rank]), [[ids[1], 1], [ids[0], 2]]);
+  assert.throws(() => store.setTieBreak(g.id, { [ids[0]]: 9 }), /se lit sur la feuille/);
+  store.updateDeal(g.id, a.id, { playerId: ids[0], pts: 9, cubes: 6 });
+  assert.deepEqual(computeGame(known, store.game(g.id)).ranking.map((r) => r.rank), [1, 1]);
+});
+
+test('texte du départage', () => {
+  assert.equal(tieText('Pièces', [['Anne', 4], ['Bob', 6]]), 'Égalité entre Anne et Bob. Pièces : Anne 4, Bob 6. Le plus grand nombre l\'emporte.');
+  assert.equal(tieText('Pièces', [['Anne', 6], ['Bob', 6]]), 'Égalité entre Anne et Bob. Pièces : Anne 6, Bob 6. La victoire est partagée.');
 });

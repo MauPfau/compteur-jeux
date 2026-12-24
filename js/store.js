@@ -266,6 +266,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     setTieBreak(gameId, values) {
       const g = findGame(gameId);
       refuseFinished(g);
+      if (!type.tieBreak.apply) throw new Error('Le départage se lit sur la feuille.');
       const ids = Object.keys(values);
       if (ids.some((id) => !g.deals.some((d) => d.playerId === id))) throw new Error(`${capital(type.dealWord)} introuvable.`);
       const deals = g.deals.map((d) => {

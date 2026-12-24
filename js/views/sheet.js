@@ -8,6 +8,13 @@ import { messagePage } from './dealform.js';
 export const progress = (type, game) => (
   `${capital(type.dealWord)}s remplies : ${game.playerIds.length - missingSheets(type, game).length} sur ${game.playerIds.length}`);
 
+/** « Égalité entre Anne et Bob. Pièces : Anne 4, Bob 6. Le plus grand nombre l'emporte. » entries : [nom, valeur][]. */
+export function tieText(label, entries) {
+  const shared = new Set(entries.map(([, value]) => value)).size === 1;
+  const list = entries.map(([name, value]) => `${name} ${value}`).join(', ');
+  return `Égalité entre ${nameList(entries.map(([name]) => name))}. ${label} : ${list}. ${shared ? 'La victoire est partagée.' : "Le plus grand nombre l'emporte."}`;
+}
+
 /**
  * Écran d'une partie à feuilles : `top` est posé à cheval sur l'en-tête, `content` vient dessous.
  * @param {object} result résultat de computeGame
@@ -40,14 +47,11 @@ export function sheetBoard({ type, store, render, link }, game, { deals, totals 
   function tie() {
     const tied = topTie(type, game);
     if (!tied.length) return null;
-    const { label, question, value } = type.tieBreak;
+    const { label, question, value, apply } = type.tieBreak;
     const values = new Map(tied.map((id) => [id, value(game.deals.find((d) => d.playerId === id))]));
     const open = openTie(type, game).length > 0;
-    const shared = new Set(values.values()).size === 1;
-    const list = tied.map((id) => `${name(id)} ${values.get(id)}`).join(', ');
-    let message = `Égalité entre ${nameList(tied.map(name))}.`;
-    if (!open) message += shared ? ` ${label} : ${list}. La victoire est partagée.` : ` ${label} : ${list}. Le plus grand nombre l'emporte.`;
-    if (finished) return h('p', { class: 'hint' }, open ? `${message} La victoire est partagée.` : message);
+    const message = open ? `Égalité entre ${nameList(tied.map(name))}.` : tieText(label, tied.map((id) => [name(id), values.get(id)]));
+    if (finished || !apply) return h('p', { class: 'hint' }, open ? `${message} La victoire est partagée.` : message);
 
     const inputs = tied.map((id) => h('input', {
       id: `tie-${id}`, type: 'text', inputmode: 'numeric', autocomplete: 'off', value: values.get(id) ?? '',
