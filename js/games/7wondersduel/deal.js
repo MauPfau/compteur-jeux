@@ -1,6 +1,6 @@
 // Saisie ou correction du résultat d'une partie de 7 Wonders Duel : une page pour les deux joueurs.
 import { h, header, fieldValue, fill, fmt, toast } from '../../ui.js';
-import { field, keepFocus, messagePage, problemBox, seg } from '../../views/dealform.js';
+import { field, keepFocus, problemBox, seg } from '../../views/dealform.js';
 import { resultText } from './result.js';
 import { MILITARY_POINTS, cleanDeal, describeOptions, emptyDeal, endsFor, rows, sheetPoints, validateDeal } from './scoring.js';
 
@@ -8,12 +8,33 @@ const END_LABELS = { points: 'Aux points', military: 'Militaire', science: 'Scie
 /** Ce qu'on tape, quand ce ne sont pas des points. */
 const INPUT_HINTS = { coins: '1 point par 3', temples: 'nombre' };
 
+/**
+ * Enregistre le résultat (`dealId` : celui à corriger, sinon null) et termine la partie.
+ * Une partie terminée n'est rouverte que le temps d'enregistrer, même en cas de refus ; la partie en cours le reste.
+ */
+export function saveResult(store, gameId, dealId, deal) {
+  const finished = !!store.game(gameId)?.finishedAt;
+  const current = store.currentGame()?.id;
+  const close = () => {
+    store.finishGame(gameId);
+    if (current && current !== gameId) store.setCurrentGame(current);
+  };
+  if (finished) store.reopenGame(gameId);
+  try {
+    if (dealId) store.updateDeal(gameId, dealId, deal);
+    else store.addDeal(gameId, deal);
+  } catch (err) {
+    if (finished) close();
+    throw err;
+  }
+  close();
+}
+
 export function dealView(ctx, gameId) {
   const { store, go, link } = ctx;
   const game = store.game(gameId);
   if (!game) throw new Error('Partie introuvable.');
   const back = link(`/partie/${game.id}`);
-  if (game.finishedAt) return messagePage('Partie terminée', 'Cette partie est terminée : touche « Corriger le résultat » pour la modifier.', back);
 
   const { options, playerIds } = game;
   const name = store.playerName;
@@ -36,9 +57,7 @@ export function dealView(ctx, gameId) {
 
   function save() {
     try {
-      if (existing) store.updateDeal(game.id, existing.id, draft);
-      else store.addDeal(game.id, draft);
-      store.finishGame(game.id);
+      saveResult(store, game.id, existing?.id ?? null, draft);
       toast('Résultat enregistré.');
       go(back);
     } catch (err) {

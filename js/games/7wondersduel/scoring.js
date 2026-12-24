@@ -93,6 +93,8 @@ export function validateDeal({ end, winnerId, sheets, military }, playerIds, opt
   if (!nobody && !(playerIds.includes(military.playerId) && MILITARY_POINTS.includes(military.points))) {
     errors.push('Militaire : 2, 5 ou 10 points pour celui qui avance.');
   }
+  const blank = nobody && sheets.every((s) => Object.keys(NUMBERS).every((key) => s[key] === 0));
+  if (blank) errors.push('Saisis les points de chacun.');
   return errors;
 }
 

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
 import { duel } from '../js/games/7wondersduel/index.js';
+import { saveResult } from '../js/games/7wondersduel/deal.js';
 import { resultText } from '../js/games/7wondersduel/result.js';
 import { duelStats } from '../js/games/7wondersduel/stats.js';
 import {
@@ -45,6 +46,7 @@ test('lignes et fins selon les extensions', () => {
 
 test('feuille refusée', () => {
   const bad = (deal, re, options = ALL) => assert.match(validateDeal(cleanDeal(deal), IDS, options).join(' '), re);
+  bad(byPoints({}), /Saisis les points/);
   bad(byPoints({ blue: NaN }), /Bleu : de 0 à 199/);
   bad(byPoints({ temples: 2 }, { temples: 2 }), /3 Grands Temples au plus à vous deux/);
   bad(byPoints({}, {}, { playerId: 'a', points: 3 }), /Militaire : 2, 5 ou 10/);
@@ -100,4 +102,25 @@ test('résultat en une phrase', () => {
   assert.equal(resultText(game(byPoints({ blue: 10 }, { blue: 10 })), name), 'Victoire partagée, 10 à 10.');
   assert.equal(resultText(game(supremacy('politics', 'b')), name), 'Benoît gagne par suprématie politique.');
   assert.equal(duel.liveText(game(null), name), 'Anne contre Benoît');
+});
+
+test('corriger une partie terminée : elle le reste, et la partie en cours aussi', () => {
+  const store = createStore(duel, memoryStorage());
+  const ids = ['Anne', 'Benoît'].map((n) => store.addPlayer(n).id);
+  const done = store.createGame(ids).id;
+  saveResult(store, done, null, supremacy('science', ids[0]));
+  assert.ok(store.game(done).finishedAt);
+  const live = store.createGame(ids).id;
+  const [{ id }] = store.game(done).deals;
+
+  saveResult(store, done, id, supremacy('military', ids[1]));
+  assert.equal(compute(store.game(done)).ranking[0].id, ids[1]);
+  assert.ok(store.game(done).finishedAt);
+  assert.equal(store.currentGame().id, live);
+
+  assert.throws(() => saveResult(store, done, id, supremacy('military', null)), /Indique qui a gagné/);
+  assert.throws(() => saveResult(store, done, null, supremacy('science', ids[0])), /déjà enregistré/);
+  assert.ok(store.game(done).finishedAt, 'un refus ne rouvre pas la partie');
+  assert.equal(compute(store.game(done)).ranking[0].id, ids[1]);
+  assert.equal(store.currentGame().id, live);
 });

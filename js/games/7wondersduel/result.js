@@ -1,5 +1,5 @@
 // Écran d'une partie de 7 Wonders Duel : le résultat, ou l'invitation à le saisir.
-import { h, header, banner, fmt, fmtDate, fmtTime, plural, toast } from '../../ui.js';
+import { h, header, banner, fmt, fmtDate, fmtTime, plural } from '../../ui.js';
 import { removeGame } from '../../views/home.js';
 import { ENDS, compute, describeOptions, rows } from './scoring.js';
 
@@ -34,7 +34,7 @@ const table = (game, parts, totals, name) => h('div', { class: 'score-wrap' },
       game.playerIds.map((id) => h('td', {}, fmt(totals[id])))))));
 
 export function resultView(ctx, gameId) {
-  const { type, store, go, render, link } = ctx;
+  const { type, store, link } = ctx;
   const game = store.game(gameId);
   if (!game) throw new Error('Partie introuvable.');
   const name = store.playerName;
@@ -42,16 +42,6 @@ export function resultView(ctx, gameId) {
   const { deals: [played], totals, ranking } = compute(game);
   const parts = played?.result.parts;
   const form = link(`/partie/${game.id}/donne`);
-
-  function correct() {
-    try {
-      if (finished) store.reopenGame(game.id);
-      go(form);
-    } catch (err) {
-      toast(err.message, 'error');
-      render();
-    }
-  }
 
   const standings = played && h('section', { class: 'card' },
     h('h2', { class: 'card-title' }, resultText(game, name)),
@@ -69,9 +59,9 @@ export function resultView(ctx, gameId) {
     ], standings),
     parts && table(game, parts, totals, name),
     !played && h('p', { class: 'empty' }, 'Quand la partie est finie, saisis son résultat.'),
-    played && !finished && h('p', { class: 'hint' }, 'Partie rouverte : enregistre le résultat pour la terminer.'),
+    played && !finished && h('p', { class: 'hint' }, 'Enregistre le résultat pour terminer la partie.'),
     h('div', { class: 'sticky-action' }, played
-      ? h('button', { type: 'button', class: `btn block ${finished ? '' : 'primary big'}`, onclick: correct }, 'Corriger le résultat')
+      ? h('a', { class: `btn block ${finished ? '' : 'primary big'}`, href: form }, 'Corriger le résultat')
       : h('a', { class: 'btn primary block big', href: form }, 'Saisir le résultat')),
     h('button', { type: 'button', class: 'btn ghost block danger-text', style: 'margin-top:8px', onclick: () => removeGame(ctx, game) }, 'Supprimer cette partie'));
 }
