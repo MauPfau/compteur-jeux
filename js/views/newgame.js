@@ -1,9 +1,11 @@
 // Nouvelle partie : choisir les joueurs (l'ordre de sélection = l'ordre autour de la table).
-import { h, header, toast, fill, plural } from '../ui.js';
+import { h, header, toast, fill, plural, parseWhole } from '../ui.js';
 
 export function newGameView({ type, store, go, link }) {
   const { min, max } = type.players;
   const selected = [];
+  const hasTarget = type.targetScore !== null;
+  let targetText = String(type.targetScore ?? '');
   const root = h('section', { class: 'page' });
 
   function toggle(id) {
@@ -30,7 +32,7 @@ export function newGameView({ type, store, go, link }) {
 
   function start() {
     try {
-      const g = store.createGame(selected);
+      const g = store.createGame(selected, hasTarget ? { target: parseWhole(targetText) } : {});
       go(link(`/partie/${g.id}`));
     } catch (err) {
       toast(err.message, 'error');
@@ -56,6 +58,12 @@ export function newGameView({ type, store, go, link }) {
         h('label', { class: 'sr-only', for: 'new-player' }, 'Nom du nouveau joueur'),
         h('input', { id: 'new-player', type: 'text', placeholder: 'Nouveau joueur', maxlength: 30, autocomplete: 'off', enterkeyhint: 'done' }),
         h('button', { class: 'btn', type: 'submit' }, 'Ajouter')),
+      hasTarget && h('div', { class: 'field' },
+        h('label', { class: 'label', for: 'target' }, 'Score visé'),
+        h('input', {
+          id: 'target', class: 'target', type: 'text', inputmode: 'numeric', autocomplete: 'off', value: targetText,
+          oninput: (e) => { targetText = e.target.value; },
+        })),
       h('div', { class: 'sticky-action' },
         h('button', { class: 'btn primary block big', disabled: n < min || n > max, onclick: start },
           n < min ? `Choisis encore ${plural(min - n, 'joueur')}` : `Commencer à ${n} joueurs`)),

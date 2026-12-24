@@ -1,10 +1,16 @@
 // Écran d'une partie : tableau des donnes (ou manches) et totaux, saisie, fin de partie, courbe.
-import { h, header, fill, scoreText, capital, tone, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
-import { computeGame } from '../results.js';
+import { h, header, fill, fmt, scoreText, capital, tone, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
+import { computeGame, targetReached } from '../results.js';
 import { scoreChart } from './chart.js';
 import { deleteGamesMessage } from './home.js';
 
 let lastTab = 'scores';
+
+/** « Alice et Bob ont atteint 500 points. » */
+export function targetMessage(names, target) {
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0];
+  return `${list} ${names.length > 1 ? 'ont' : 'a'} atteint ${fmt(target)} points.`;
+}
 
 export function gameView({ type, store, go, render, link }, gameId) {
   const word = type.dealWord;
@@ -16,6 +22,8 @@ export function gameView({ type, store, go, render, link }, gameId) {
   const name = (id) => store.playerName(id);
   const { deals, totals, ranking, cumulative } = computeGame(type, game);
   const finished = !!game.finishedAt;
+  const target = game.options?.target;
+  const reached = finished ? [] : targetReached(game, totals);
   const root = h('section', { class: 'page' });
   let tab = lastTab;
 
@@ -91,7 +99,10 @@ export function gameView({ type, store, go, render, link }, gameId) {
         back: link('/'),
       }),
       h('p', { class: 'hint', style: 'text-align:center;margin-top:-4px' },
-        `${fmtDate(game.createdAt)} à ${fmtTime(game.createdAt)} · ${ids.length} joueurs`),
+        `${fmtDate(game.createdAt)} à ${fmtTime(game.createdAt)} · ${ids.length} joueurs${target ? ` · premier à ${fmt(target)}` : ''}`),
+      reached.length > 0 && h('div', { class: 'card current', role: 'status' },
+        h('p', { class: 'item-title' }, targetMessage(reached.map(name), target)),
+        h('button', { class: 'btn primary block', onclick: finish }, 'Terminer la partie')),
       finished && podium(),
       h('div', { class: 'tabs', role: 'tablist' },
         [['scores', 'Scores'], ['courbe', 'Courbe']].map(([key, label]) => h('button', {
@@ -109,7 +120,7 @@ export function gameView({ type, store, go, render, link }, gameId) {
         : [
           h('div', { class: 'sticky-action' },
             h('a', { class: 'btn primary block big', href: link(`/partie/${game.id}/donne`) }, `+ Nouvelle ${word}`)),
-          deals.length > 0 && h('button', { class: 'btn block', style: 'margin-top:8px', onclick: finish }, 'Terminer la partie'),
+          deals.length > 0 && !reached.length && h('button', { class: 'btn block', style: 'margin-top:8px', onclick: finish }, 'Terminer la partie'),
         ],
       h('button', { class: 'btn ghost block danger-text', style: 'margin-top:8px', onclick: remove }, 'Supprimer cette partie'),
     );

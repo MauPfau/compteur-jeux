@@ -1,6 +1,9 @@
 // L'Uno, décrit pour les écrans et les données communs (forme du type de jeu : voir js/games.js).
 import { plural } from '../../ui.js';
 import { cleanDeal, validateDeal, scoreDeal, mapDeal } from './scoring.js';
+import { dealView } from './deal.js';
+import { statsView } from './statsview.js';
+import { rulesView } from './rules.js';
 
 const describeDeal = (deal, result, name) => ({
   title: name(deal.winnerId),
@@ -27,4 +30,7 @@ export const uno = {
   scoreDeal,
   mapDeal,
   describeDeal,
+  dealView,
+  statsView,
+  rulesView,
 };

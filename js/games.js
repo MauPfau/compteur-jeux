@@ -1,6 +1,7 @@
 // Les jeux de l'app, dans l'ordre d'affichage. Ajouter un jeu : créer js/games/<id>/index.js,
 // l'ajouter ici et ajouter ses fichiers à la liste ASSETS de sw.js.
 import { tarot } from './games/tarot/index.js';
+import { uno } from './games/uno/index.js';
 
 /**
  * Un type de jeu décrit tout ce qui lui est propre. Les écrans et les données communs ne
@@ -25,4 +26,4 @@ import { tarot } from './games/tarot/index.js';
  */
 
 /** @type {GameType[]} */
-export const GAMES = [tarot];
+export const GAMES = [tarot, uno];

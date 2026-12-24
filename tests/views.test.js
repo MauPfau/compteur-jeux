@@ -4,6 +4,7 @@ import { backupFileName } from '../js/views/backup.js';
 import { FFT_RULES_URL } from '../js/games/tarot/rules.js';
 import { parsePoints } from '../js/games/tarot/deal.js';
 import { deleteGamesMessage } from '../js/views/home.js';
+import { targetMessage } from '../js/views/game.js';
 import { plural, scoreText } from '../js/ui.js';
 
 test('nom du fichier de sauvegarde daté', () => {
@@ -40,4 +41,9 @@ test('affichage des scores avec ou sans signe', () => {
   assert.equal(scoreText({ signedScores: false }, 12), '12');
   assert.equal(plural(1, 'manche'), '1 manche');
   assert.equal(plural(3, 'manche'), '3 manches');
+});
+
+test('annonce du score visé atteint', () => {
+  assert.equal(targetMessage(['Alice'], 500), 'Alice a atteint 500 points.');
+  assert.equal(targetMessage(['Alice', 'Bob'], 500), 'Alice et Bob ont atteint 500 points.');
 });

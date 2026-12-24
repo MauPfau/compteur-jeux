@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
 import { computeGame, targetReached } from '../js/results.js';
+import { GAMES } from '../js/games.js';
 import { tarot } from '../js/games/tarot/index.js';
 import { uno } from '../js/games/uno/index.js';
 import { validateDeal, scoreDeal, parseWhole, dealFromForm } from '../js/games/uno/scoring.js';
@@ -109,4 +110,17 @@ test('statistiques d\'Uno', () => {
   assert.equal(st.B.gamesWon, 0);
   assert.equal(st.C.bestRound, null);
   assert.equal(st.C.avgHand, 27.5);
+});
+
+test('import : une sauvegarde d\'Uno est refusée dans le Tarot', () => {
+  const { store } = unoStore();
+  assert.throws(() => createStore(tarot, memoryStorage()).importData(store.exportData()), /c'est une sauvegarde de Uno/);
+});
+test('chaque jeu de la liste est complet', () => {
+  assert.equal(new Set(GAMES.map((g) => g.storageKey)).size, GAMES.length);
+  for (const g of GAMES) {
+    for (const k of ['cleanDeal', 'validateDeal', 'scoreDeal', 'mapDeal', 'describeDeal', 'dealView', 'statsView', 'rulesView']) {
+      assert.equal(typeof g[k], 'function', `${g.id}.${k}`);
+    }
+  }
 });

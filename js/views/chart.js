@@ -9,6 +9,12 @@ export function niceStep(range, target = 5) {
   return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * pow;
 }
 
+/** Trait du joueur n° k : cinq couleurs, puis les mêmes en pointillé. */
+export const seriesStyle = (k) => ({
+  color: PLAYER_COLORS[k % PLAYER_COLORS.length],
+  dashed: k >= PLAYER_COLORS.length,
+});
+
 /**
  * @param {object} type type de jeu (mot employé, affichage des scores)
  * @param {{id:string,name:string}[]} players
@@ -53,17 +59,20 @@ export function scoreChart(type, players, cumulative) {
     h('text', { class: 'axis-label', x: pad.l - 6, y: y(v) + 4, 'text-anchor': 'end' }, score(v)))),
   xTicks.map((i) => h('text', { class: 'axis-label', x: x(i), y: H - 8, 'text-anchor': 'middle' }, String(i))),
   players.map((p, k) => {
-    const color = PLAYER_COLORS[k % PLAYER_COLORS.length];
+    const { color, dashed } = seriesStyle(k);
     const pts = cumulative.map((c, i) => `${x(i).toFixed(1)},${y(c[p.id]).toFixed(1)}`).join(' ');
     return h('g', {},
-      h('polyline', { class: 'series', points: pts, style: `stroke:${color}` }),
+      h('polyline', { class: `series ${dashed ? 'dashed' : ''}`, points: pts, style: `stroke:${color}` }),
       h('circle', { cx: x(nDeals), cy: y(final[p.id]), r: 4, style: `fill:${color}` }));
   }));
 
   return h('div', { class: 'chart-wrap' },
     svg,
     h('p', { class: 'hint', style: 'text-align:center;margin:0' }, `Numéro de la ${word}`),
-    h('ul', { class: 'legend' }, players.map((p, k) => h('li', {},
-      h('span', { class: 'swatch', style: `background:${PLAYER_COLORS[k % PLAYER_COLORS.length]}` }),
-      p.name, ' ', h('strong', { class: tone(final[p.id]) }, score(final[p.id]))))));
+    h('ul', { class: 'legend' }, players.map((p, k) => {
+      const { color, dashed } = seriesStyle(k);
+      return h('li', {},
+        h('span', { class: `swatch ${dashed ? 'dashed' : ''}`, style: `color:${color}` }),
+        p.name, ' ', h('strong', { class: tone(final[p.id]) }, score(final[p.id])));
+    })));
 }
