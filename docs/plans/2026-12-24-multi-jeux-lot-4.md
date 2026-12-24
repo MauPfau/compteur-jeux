@@ -343,5 +343,5 @@ Total          116       98       —
 - [x] **Step 2 : Documents** : README (tableau des jeux, section Harmonies, sources, « Ajouter un jeu » avec les options, les équipes et les feuilles), mémoire, lot 4 retiré de `backlog.md`.
 - [x] **Step 3 : Vérifications**, puis commit `docs: README et mémoire d'Harmonies`.
 - [x] **Step 4 : Relecture finale** de la branche par un relecteur neuf, puis une passe de correction.
-- [ ] **Step 5 : Demander l'accord du propriétaire** pour publier. **Ne pas continuer sans un oui.**
-- [ ] **Step 6 : Publier** : `git switch master`, `git merge --ff-only harmonies`, `git push origin master:main`, suivre jusqu'à `built`, puis comparer les fichiers en ligne avec ceux du projet.
+- [x] **Step 5 : Demander l'accord du propriétaire** pour publier. **Ne pas continuer sans un oui.**
+- [x] **Step 6 : Publier** : `git switch master`, `git merge --ff-only harmonies`, `git push origin master:main`, suivre jusqu'à `built`, puis comparer les fichiers en ligne avec ceux du projet.

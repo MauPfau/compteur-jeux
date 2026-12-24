@@ -327,5 +327,5 @@ Anne et Chloé 230 · Benoît et David 50
 - [x] **Step 2 : Documents** : README (tableau des jeux, section Coinche, source des règles), mémoire, lot 3 retiré de `backlog.md`.
 - [x] **Step 3 : Vérifications**, puis commit `docs: README et mémoire de la Coinche`.
 - [x] **Step 4 : Relecture finale** de la branche par un relecteur neuf, puis une passe de correction.
-- [ ] **Step 5 : Demander l'accord du propriétaire** pour publier. **Ne pas continuer sans un oui.**
-- [ ] **Step 6 : Publier** : `git switch master`, `git merge --ff-only coinche`, `git push origin master:main`, suivre jusqu'à `built`, puis comparer les fichiers en ligne avec ceux du projet.
+- [x] **Step 5 : Demander l'accord du propriétaire** pour publier. **Ne pas continuer sans un oui.**
+- [x] **Step 6 : Publier** : `git switch master`, `git merge --ff-only coinche`, `git push origin master:main`, suivre jusqu'à `built`, puis comparer les fichiers en ligne avec ceux du projet.
