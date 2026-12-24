@@ -2,6 +2,8 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-24: (Claude) Jeux par équipe : `sides` du type de jeu donne les camps ; totaux, tableau, courbe et classement portent sur les camps, les stats restent par joueur. Belote et annonces sont rangées par équipe, donc corriger le preneur ne les déplace pas.
+2026-12-24: (Claude) Coinche : contrats jusqu'à 240 (les annonces permettent de dépasser 180), capot 250. Le cas « belote seule » de fin de partie est rappelé dans les règles, pas vérifié par l'app.
 2026-12-24: Coinche : annonces comptées (confirmé par le propriétaire), barème du PDF de la FFB. L'app garde le total de l'équipe gagnante des annonces, pas leur détail.
 2026-12-24: Skull King : cartes Butin et mise Rascal comprises (confirmé par le propriétaire : ils jouent avec).
 2026-12-24: (Claude) Skull King : une alliance de Butin est enregistrée comme une paire de joueurs. Le livret ne donne les 20 points que si les deux alliés tiennent leur pari ; l'app le vérifie seule, même après une correction.

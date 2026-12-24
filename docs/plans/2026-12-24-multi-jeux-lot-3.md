@@ -78,7 +78,7 @@ risk: normal
   - `computeGame` : `totals`, `cumulative` et `ranking` ont les identifiants des camps
   - `gameEnding` garde sa signature (`name` = nom d'un joueur) et passe à `type.ending` un `name` qui nomme les **camps**
 
-- [ ] **Step 1 : Écrire les tests** (compléter l'import : `sidesOf`, `sideNamer`)
+- [x] **Step 1 : Écrire les tests** (compléter l'import : `sidesOf`, `sideNamer`)
 
 ```js
 const teams = {
@@ -104,13 +104,13 @@ test('fin de partie : le jeu reçoit le nom des équipes', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, `sidesOf` et `sideNamer` introuvables.
-- [ ] **Step 3 : Écrire `results.js`**, puis brancher les écrans :
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec, `sidesOf` et `sideNamer` introuvables.
+- [x] **Step 3 : Écrire `results.js`**, puis brancher les écrans :
   - `game.js` : colonnes, totaux, podium et courbe suivent `sidesOf` ; « 4 joueurs » vient toujours de `playerIds` ; `describeDeal` reçoit toujours le nom des joueurs, et son `highlight` est un identifiant de camp. Avec des équipes, l'en-tête de colonne met un joueur par ligne, coupé par « … » s'il est trop long.
   - `home.js` : partie en cours, « 1er : … » et résumé de l'historique nomment les camps.
   - `newgame.js` : si le jeu a des équipes et que le compte de joueurs est bon, afficher sous les joueurs « Équipes : Anne et Chloé contre Benoît et David ».
-- [ ] **Step 4 : Lancer** les vérifications. Attendu : `pass 88`, `check : OK`. Comparer tous les écrans de Tarot, Uno et Skull King avec la version en ligne : HTML identique.
-- [ ] **Step 5 : Commit** `feat: compter par équipe`
+- [x] **Step 4 : Lancer** les vérifications. Attendu : `pass 88`, `check : OK`. Comparer tous les écrans de Tarot, Uno et Skull King avec la version en ligne : HTML identique.
+- [x] **Step 5 : Commit** `feat: compter par équipe`
 
 ---
 
@@ -126,7 +126,7 @@ test('fin de partie : le jeu reçoit le nom des équipes', () => {
   - Donne : `{ takerId, contract: 80 | 90 | … | 240 | 'capot', level: 1 | 2 | 4, points: 0..162 | null, capot: boolean, belote: 't1' | 't2' | null, announces: { side: 't1' | 't2', points: number } | null }` ; `points` = points des preneurs ; `null` si `capot` est vrai ou si `contract` vaut `'capot'`
   - `scoring.js` : `CONTRACTS`, `LEVELS` (1 « Normal », 2 « Coinché », 4 « Surcoinché »), `TOTAL = 162`, `ANNOUNCES` = `[{ points, label }]` (20 « Tierce », 50 « Cinquante », 100 « Cent ou carré », 150 « Carré de 9 », 200 « Carré de Valets »), `MAX_ANNOUNCES = 550`, `sides(playerIds)`, `cleanDeal`, `validateDeal`, `scoreDeal(deal, playerIds)` → `{ scores: { t1, t2 }, made: boolean, takers: 't1' | 't2' }`, `mapDeal`, `ending`
 
-- [ ] **Step 1 : Écrire `tests/coinche.test.js`** (imports : `createStore` et `memoryStorage` de `store.js`, `computeGame` et `gameEnding` de `results.js`, `coinche` de son `index.js`, le reste de `scoring.js`)
+- [x] **Step 1 : Écrire `tests/coinche.test.js`** (imports : `createStore` et `memoryStorage` de `store.js`, `computeGame` et `gameEnding` de `results.js`, `coinche` de son `index.js`, le reste de `scoring.js`)
 
 ```js
 const IDS = ['a', 'b', 'c', 'd'];
@@ -228,11 +228,11 @@ test('sauvegarde et réimport avec des joueurs déjà connus', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, modules introuvables.
-- [ ] **Step 3 : Écrire `scoring.js`** avec le barème de la spécification. Un total d'annonces est un multiple de 10, de 20 à 550, sauf 30. Un contrat est jugé sur les points exacts ; l'arrondi à la dizaine (85 → 90) vient après.
-- [ ] **Step 4 : Écrire `index.js`** : `id: 'coinche'`, `name: 'Coinche'`, `storageKey: 'compteur-coinche'`, `dealWord: 'donne'`, `players: { min: 4, max: 4, error: 'Choisis 4 joueurs.', hint: 'Touche les 4 joueurs dans l\'ordre autour de la table : le 1er joue avec le 3e, le 2e avec le 4e.' }`, `targetScore: 1000`, `signedScores: false`, `highlightHint: 'Case verte = équipe qui a pris.'`. `describeDeal` : titre « Anne, 100 » ou « Anne, capot », détail « réussi » ou « chuté », suivi de « coinché » ou « surcoinché » s'il y a lieu, équipe du preneur en valeur.
-- [ ] **Step 5 : Lancer** les vérifications. Attendu : `pass 96`, `check : OK`.
-- [ ] **Step 6 : Commit** `feat: calcul et données de la Coinche`
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec, modules introuvables.
+- [x] **Step 3 : Écrire `scoring.js`** avec le barème de la spécification. Un total d'annonces est un multiple de 10, de 20 à 550, sauf 30. Un contrat est jugé sur les points exacts ; l'arrondi à la dizaine (85 → 90) vient après.
+- [x] **Step 4 : Écrire `index.js`** : `id: 'coinche'`, `name: 'Coinche'`, `storageKey: 'compteur-coinche'`, `dealWord: 'donne'`, `players: { min: 4, max: 4, error: 'Choisis 4 joueurs.', hint: 'Touche les 4 joueurs dans l\'ordre autour de la table : le 1er joue avec le 3e, le 2e avec le 4e.' }`, `targetScore: 1000`, `signedScores: false`, `highlightHint: 'Case verte = équipe qui a pris.'`. `describeDeal` : titre « Anne, 100 » ou « Anne, capot », détail « réussi » ou « chuté », suivi de « coinché » ou « surcoinché » s'il y a lieu, équipe du preneur en valeur.
+- [x] **Step 5 : Lancer** les vérifications. Attendu : `pass 96`, `check : OK`.
+- [x] **Step 6 : Commit** `feat: calcul et données de la Coinche`
 
 ---
 
@@ -245,7 +245,7 @@ test('sauvegarde et réimport avec des joueurs déjà connus', () => {
 **Interfaces:**
 - Produces: `coincheStats(state)` → tableau de `{ id, name, gamesPlayed, gamesFinished, gamesWon, taken, takenMade, takenPct, doubledMade, doubledLost, capots, bestDeal }`
 
-- [ ] **Step 1 : Écrire le test**
+- [x] **Step 1 : Écrire le test**
 
 ```js
 test('statistiques : prises au preneur, victoire et capots à l\'équipe', () => {
@@ -261,10 +261,10 @@ test('statistiques : prises au preneur, victoire et capots à l\'équipe', () =>
 });
 ```
 
-- [ ] **Step 2 : Lancer** `npm test`. Attendu : échec, module introuvable.
-- [ ] **Step 3 : Écrire `stats.js`.** Une partie gagnée = équipe 1re (ex æquo compris) d'une partie terminée. Tri : parties gagnées, puis pourcentage de prises réussies, puis nom.
-- [ ] **Step 4 : Lancer** les vérifications. Attendu : `pass 97`, `check : OK`.
-- [ ] **Step 5 : Commit** `feat: statistiques de la Coinche`
+- [x] **Step 2 : Lancer** `npm test`. Attendu : échec, module introuvable.
+- [x] **Step 3 : Écrire `stats.js`.** Une partie gagnée = équipe 1re (ex æquo compris) d'une partie terminée. Tri : parties gagnées, puis pourcentage de prises réussies, puis nom.
+- [x] **Step 4 : Lancer** les vérifications. Attendu : `pass 97`, `check : OK`.
+- [x] **Step 5 : Commit** `feat: statistiques de la Coinche`
 
 ---
 
@@ -278,8 +278,8 @@ test('statistiques : prises au preneur, victoire et capots à l\'équipe', () =>
 **Interfaces:**
 - Consumes: `openDeal`, `saveDeal`, `removeDeal`, `field`, `seg`, `parseWhole`, `sideNamer`, `coincheStats`
 
-- [ ] **Step 1 : Ajouter `coinche` à `GAMES` et lancer** `npm test`. Attendu : échec de « chaque jeu de la liste est complet » sur `coinche.dealView`.
-- [ ] **Step 2 : Saisie d'une donne.** « Normal » et « Aucune » sont choisis au départ ; le reste est vide. Boutons de contrat sur 6 colonnes (3 lignes).
+- [x] **Step 1 : Ajouter `coinche` à `GAMES` et lancer** `npm test`. Attendu : échec de « chaque jeu de la liste est complet » sur `coinche.dealView`.
+- [x] **Step 2 : Saisie d'une donne.** « Normal » et « Aucune » sont choisis au départ ; le reste est vide. Boutons de contrat sur 6 colonnes (3 lignes).
 
 ```
 Nouvelle donne (n° 3)
@@ -304,9 +304,9 @@ Anne et Chloé 230 · Benoît et David 50
   - Case « Capot » cochée : le champ de points disparaît.
   - Annonces : les boutons apparaissent quand une équipe est choisie, avec le rappel « Seule l'équipe qui a la plus forte annonce les compte toutes. » Changer d'équipe garde le total.
   - Tant qu'il manque quelque chose, l'aperçu dit quoi et le bouton reste inactif.
-- [ ] **Step 3 : Stats et règles.** Stats : Parties jouées, Parties gagnées / terminées, Prises réussies (nombre et %), Coinchés réussis / chutés, Capots réalisés, Meilleure donne. Règles : résumé écrit pour l'app (enchères, valeur des cartes, belote, annonces et façon de les départager, dix de der, capot, calcul, fin de partie dont le cas de la belote seule), avec ce que l'app ne compte pas, et le lien vers le règlement FFB donné dans les sources de la spécification.
-- [ ] **Step 4 : Lancer** les vérifications. Attendu : `pass 97`, `check : OK`.
-- [ ] **Step 5 : Essai dans Edge sans fenêtre**, à 375×812, en clair et en sombre :
+- [x] **Step 3 : Stats et règles.** Stats : Parties jouées, Parties gagnées / terminées, Prises réussies (nombre et %), Coinchés réussis / chutés, Capots réalisés, Meilleure donne. Règles : résumé écrit pour l'app (enchères, valeur des cartes, belote, annonces et façon de les départager, dix de der, capot, calcul, fin de partie dont le cas de la belote seule), avec ce que l'app ne compte pas, et le lien vers le règlement FFB donné dans les sources de la spécification.
+- [x] **Step 4 : Lancer** les vérifications. Attendu : `pass 97`, `check : OK`.
+- [x] **Step 5 : Essai dans Edge sans fenêtre**, à 375×812, en clair et en sombre :
   - partie complète jusqu'au score visé, égalité puis donne de départage, classement final par équipe ;
   - points saisis pour les preneurs puis pour la défense : même score ;
   - annonces : tierce puis cent ajoutés, effacés, équipe changée ; annonce de la défense qui fait chuter le contrat ;
@@ -314,7 +314,7 @@ Anne et Chloé 230 · Benoît et David 50
   - correction du preneur d'une ancienne donne, belote inchangée ;
   - noms de 30 caractères : tableau, courbe et accueil sans débordement ;
   - tous les écrans de Tarot, Uno et Skull King identiques à la version en ligne ; console sans erreur.
-- [ ] **Step 6 : Commit** `feat: Coinche jouable, à deux équipes`
+- [x] **Step 6 : Commit** `feat: Coinche jouable, à deux équipes`
 
 ---
 
@@ -323,9 +323,9 @@ Anne et Chloé 230 · Benoît et David 50
 **Files:**
 - Modify: `README.md`, `CLAUDE.md`, `package.json` (description), `memory/{INDEX,decisions,lessons,backlog}.md`
 
-- [ ] **Step 1 : Mise à jour depuis la version publiée** dans Edge sans fenêtre, avec un serveur qui envoie `Cache-Control: max-age=600` : données des trois autres jeux intactes, aucun ancien fichier dans le cache, les quatre jeux s'ouvrent hors ligne.
-- [ ] **Step 2 : Documents** : README (tableau des jeux, section Coinche, source des règles), mémoire, lot 3 retiré de `backlog.md`.
-- [ ] **Step 3 : Vérifications**, puis commit `docs: README et mémoire de la Coinche`.
+- [x] **Step 1 : Mise à jour depuis la version publiée** dans Edge sans fenêtre, avec un serveur qui envoie `Cache-Control: max-age=600` : données des trois autres jeux intactes, aucun ancien fichier dans le cache, les quatre jeux s'ouvrent hors ligne.
+- [x] **Step 2 : Documents** : README (tableau des jeux, section Coinche, source des règles), mémoire, lot 3 retiré de `backlog.md`.
+- [x] **Step 3 : Vérifications**, puis commit `docs: README et mémoire de la Coinche`.
 - [ ] **Step 4 : Relecture finale** de la branche par un relecteur neuf, puis une passe de correction.
 - [ ] **Step 5 : Demander l'accord du propriétaire** pour publier. **Ne pas continuer sans un oui.**
 - [ ] **Step 6 : Publier** : `git switch master`, `git merge --ff-only coinche`, `git push origin master:main`, suivre jusqu'à `built`, puis comparer les fichiers en ligne avec ceux du projet.

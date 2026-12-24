@@ -7,6 +7,7 @@ Une web app pour compter les points pendant une soirée jeux. Au démarrage, ell
 | **Tarot** | 3, 4 ou 5 | officiel, Fédération Française de Tarot (FFT) |
 | **Uno** | 2 à 10 | officiel, Mattel ; premier à 500 points, modifiable |
 | **Skull King** | 2 à 8 | officiel, Grandpa Beck's Games ; 10 manches |
+| **Coinche** | 4, en deux équipes | officiel, Fédération Française de Belote (FFB), avec annonces ; premier à 1 000 points, modifiable |
 
 Chaque jeu est indépendant : ses joueurs, ses parties, ses statistiques et sa sauvegarde.
 
@@ -43,6 +44,14 @@ Au Skull King :
 - **Contrôle des plis** : un total impossible est refusé, un total trop faible est signalé.
 - **Fin de partie** annoncée après 10 manches ; en cas d'égalité en tête, une manche de plus est proposée. Seule la dernière manche peut être supprimée, toutes peuvent être corrigées.
 - **Statistiques** : paris tenus, paris 0 tentés et réussis, meilleure et pire manche, meilleur score de partie.
+
+À la Coinche :
+
+- **Équipes** formées par l'ordre autour de la table : le 1er joue avec le 3e, le 2e avec le 4e. Tableau, courbe et classement se lisent par équipe.
+- **Saisie d'une donne** : preneur, contrat (80 à 240, ou capot), coinché ou surcoinché, points d'une des deux équipes, belote et annonces.
+- **Annonces** : choisis l'équipe qui a la plus forte, puis touche chacune des siennes. L'app fait le total et l'ajoute au bon camp, même si le contrat chute.
+- **Fin de partie** : si les deux équipes dépassent le score visé, la plus haute gagne ; à égalité, une donne de plus est proposée.
+- **Statistiques par joueur** : prises réussies, contrats coinchés, capots, meilleure donne.
 
 Tes scores restent sur ton téléphone : rien n'est envoyé sur internet, et il n'y a ni compte ni publicité.
 
@@ -94,7 +103,7 @@ Tout nouveau fichier dans `css/`, `js/` ou `icons/` doit être ajouté à la lis
 
 ### Ajouter un jeu
 
-1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court.
+1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`).
 2. L'ajouter à la liste `GAMES` de `js/games.js`.
 3. Ajouter ses fichiers à `ASSETS` dans `sw.js`.
 4. Écrire ses tests dans `tests/<id>.test.js`.
@@ -103,4 +112,4 @@ Sa clé de stockage doit commencer par `compteur-` et ne plus jamais changer : c
 
 ## Règles des jeux
 
-Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Au Skull King, il suit le [livret de Grandpa Beck's Games](https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf) (barème classique). Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.
+Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Au Skull King, il suit le [livret de Grandpa Beck's Games](https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf) (barème classique). À la Coinche, il suit le [règlement de la Fédération Française de Belote](https://www.ffbelote.org/wp-content/uploads/2015/11/REGLES-DE-LA-BELOTE-COINCHEE.pdf). Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.
