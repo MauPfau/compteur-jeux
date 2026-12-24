@@ -2,7 +2,7 @@
 import { createStore, memoryStorage } from './store.js';
 import { GAMES } from './games.js';
 import { parseRoute } from './routes.js';
-import { h, toast, fill } from './ui.js';
+import { h, toast, fill, emblemUrl } from './ui.js';
 import { choiceView } from './views/choice.js';
 import { homeView } from './views/home.js';
 import { newGameView } from './views/newgame.js';
@@ -89,6 +89,22 @@ function gamePage(type, path) {
 // Pendant la saisie d'une donne : pas d'onglets, et pas de mise à jour qui effacerait la saisie.
 const isDealPath = (path) => /\/donne/.test(path);
 
+/** Habille l'app aux couleurs du jeu ouvert, barre d'état du téléphone comprise. */
+function dress(type) {
+  const page = document.documentElement;
+  if (type) {
+    page.dataset.game = type.id;
+    page.style.setProperty('--emblem', emblemUrl(type));
+  } else {
+    delete page.dataset.game;
+    page.style.removeProperty('--emblem');
+  }
+  const color = getComputedStyle(page).getPropertyValue(type ? '--game' : '--bg').trim();
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.content = color; });
+}
+const openType = (route) => (route.page === 'game' ? GAMES.find((g) => g.id === route.gameId) : null);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => dress(openType(currentRoute())));
+
 function render({ keepScroll = false } = {}) {
   const y = window.scrollY;
   const route = currentRoute();
@@ -98,7 +114,9 @@ function render({ keepScroll = false } = {}) {
   }
   let content;
   let nav = false;
-  if (route.page === 'game') ({ content, nav } = gamePage(GAMES.find((g) => g.id === route.gameId), route.path));
+  const type = openType(route);
+  dress(type);
+  if (type) ({ content, nav } = gamePage(type, route.path));
   else content = route.page === 'choice' ? choiceView({ games: GAMES, storeOf }) : notFound('#/');
   fill(app, content, nav);
   app.classList.toggle('with-nav', !!nav);

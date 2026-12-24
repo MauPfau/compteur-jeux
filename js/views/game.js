@@ -1,5 +1,5 @@
 // Écran d'une partie : tableau des donnes (ou manches) et totaux, saisie, fin de partie, courbe.
-import { h, header, fill, fmt, scoreText, capital, tone, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
+import { h, header, banner, fill, fmt, plural, scoreText, capital, tone, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
 import { computeGame, gameEnding, pendingDeal, sideNamer, sidesOf } from '../results.js';
 import { scoreChart } from './chart.js';
 import { deleteGamesMessage } from './home.js';
@@ -59,9 +59,12 @@ export function gameView(ctx, gameId) {
     }
   }
 
-  const podium = (title) => h('div', {},
-    h('h2', {}, title),
-    h('ol', { class: 'podium' }, ranking.map((r) => h('li', {},
+  const played = deals.some((d) => d.result);
+
+  /** Classement, posé à cheval sur l'en-tête : le meneur en grand. */
+  const standings = () => h('section', { class: 'card' },
+    h('h2', { class: finished ? 'card-title' : 'sr-only' }, finished ? 'Classement final' : 'Classement'),
+    h('ol', { class: `podium ${ranking.length > 4 ? 'many' : ''}` }, ranking.map((r) => h('li', { class: r.rank === 1 ? 'first' : '' },
       h('span', { class: 'rank' }, r.rank),
       h('span', { class: 'item-title' }, sideName(r.id)),
       h('span', { class: `total ${tone(r.total)}` }, score(r.total))))));
@@ -102,10 +105,9 @@ export function gameView(ctx, gameId) {
       ending && h('div', { class: 'card current', role: 'status' },
         h('p', { class: 'item-title' }, ending.message),
         h('button', { class: 'btn primary block', onclick: finish }, 'Terminer la partie')),
-      finished && podium('Classement final'),
       h('div', { class: 'tabs', role: 'tablist' },
         [['scores', 'Scores'], ['courbe', 'Courbe']].map(([key, label]) => h('button', {
-          type: 'button', role: 'tab', class: `btn ${tab === key ? 'primary' : ''}`,
+          type: 'button', role: 'tab',
           'aria-selected': tab === key ? 'true' : 'false',
           onclick: () => { tab = key; draw(); },
         }, label))),
@@ -123,13 +125,15 @@ export function gameView(ctx, gameId) {
 
   function draw() {
     lastTab = tab;
+    const sheets = type.sheet && sheetBoard(ctx, game, result, { standings, finish, attempt });
     fill(root,
-      header(finished ? 'Partie terminée' : 'Partie en cours', {
-        back: link('/'),
-      }),
-      h('p', { class: 'hint', style: 'text-align:center;margin-top:-4px' },
-        `${fmtDate(game.createdAt)} à ${fmtTime(game.createdAt)} · ${game.playerIds.length} joueurs${target ? ` · premier à ${fmt(target)}` : ''}`),
-      type.sheet ? sheetBoard(ctx, game, result, { podium, finish, attempt }) : dealsBoard(),
+      header(type.name, { back: link('/') }),
+      banner([
+        `${finished ? 'Partie terminée' : 'Partie en cours'} · ${plural(game.playerIds.length, 'joueur')}${target ? ` · premier à ${fmt(target)}` : ''}`,
+        type.options?.describe(game.options),
+        `${fmtDate(game.createdAt)} à ${fmtTime(game.createdAt)}`,
+      ], sheets ? sheets.top : played && standings()),
+      sheets ? sheets.content : dealsBoard(),
       finished && h('button', { class: 'btn block', style: 'margin-top:16px', onclick: reopen }, 'Rouvrir la partie'),
       h('button', { class: 'btn ghost block danger-text', style: 'margin-top:8px', onclick: remove }, 'Supprimer cette partie'),
     );

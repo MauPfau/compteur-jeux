@@ -2,6 +2,8 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-24: (propriétaire) Design : direction « Soirée jeux » (une couleur et un emblème par jeu, meneur en grand), choisie sur maquette contre « Carnet de score ». Le tableau des donnes est gardé.
+2026-12-24: (Claude) Accueil : le jeu de la partie en cours la plus récente passe en premier et en large ; les autres gardent leur ordre.
 2026-12-24: (Claude) Harmonies : une feuille est une « donne » avec `playerId`, au plus une par joueur (contrôlé dans js/store.js). Une partie ne se termine que si toutes les feuilles sont remplies. Les réglages (face, modules) sont fixés à la création.
 2026-12-24: (Claude) Départage d'Harmonies : les cubes sont rangés dans la feuille, ne comptent qu'entre premiers à égalité, et seulement quand ceux de tous les ex æquo sont connus.
 2026-12-24: (Claude) Une partie terminée ne change plus (ajout, correction, suppression d'une donne) sans être rouverte : contrôlé dans js/store.js pour tous les jeux.

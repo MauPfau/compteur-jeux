@@ -24,6 +24,7 @@ function cellNote(deal, playerId) {
 export const skullking = {
   id: 'skullking',
   name: 'Skull King',
+  emblem: '<path fill-rule="evenodd" d="M12 2C6.8 2 3 5.7 3 10.5c0 3 1.5 5.3 3.7 6.7V20a2 2 0 0 0 2 2h6.6a2 2 0 0 0 2-2v-2.8c2.2-1.4 3.7-3.7 3.7-6.7C21 5.7 17.2 2 12 2zM8.3 9a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zm7.4 0a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM12 14l1.3 2.6h-2.6z"/>',
   storageKey: 'compteur-skullking',
   dealWord: 'manche',
   players: {

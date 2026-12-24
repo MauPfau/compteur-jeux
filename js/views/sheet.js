@@ -9,12 +9,12 @@ export const progress = (type, game) => (
   `${capital(type.dealWord)}s remplies : ${game.playerIds.length - missingSheets(type, game).length} sur ${game.playerIds.length}`);
 
 /**
- * Contenu de l'écran d'une partie à feuilles.
+ * Écran d'une partie à feuilles : `top` est posé à cheval sur l'en-tête, `content` vient dessous.
  * @param {object} result résultat de computeGame
- * @param {{podium: (title: string) => Node, finish: () => void, attempt: (fn: () => void) => void}} parts
+ * @param {{standings: () => Node, finish: () => void, attempt: (fn: () => void) => void}} parts
  *   morceaux et actions communs, fournis par l'écran de partie
  */
-export function sheetBoard({ type, store, render, link }, game, { deals, totals }, { podium, finish, attempt }) {
+export function sheetBoard({ type, store, render, link }, game, { deals, totals }, { standings, finish, attempt }) {
   const name = store.playerName;
   const finished = !!game.finishedAt;
   const missing = missingSheets(type, game);
@@ -84,12 +84,14 @@ export function sheetBoard({ type, store, render, link }, game, { deals, totals 
     ];
   }
 
-  return [
-    h('p', { class: 'sheet-options' }, type.options.describe(game.options)),
-    missing.length > 0 ? h('p', { class: 'hint', role: 'status' }, `${progress(type, game)}.`) : [podium(finished ? 'Classement final' : 'Classement'), tie()],
-    table(),
-    actions(),
-  ];
+  const done = game.playerIds.length - missing.length;
+  const filling = () => h('div', { class: 'card' },
+    h('p', { class: 'item-title', role: 'status' }, `${progress(type, game)}.`),
+    h('div', { class: 'meter', 'aria-hidden': 'true' }, h('span', { style: `width:${(100 * done) / game.playerIds.length}%` })));
+  return {
+    top: missing.length ? filling() : standings(),
+    content: [!missing.length && tie(), table(), actions()],
+  };
 }
 
 /**

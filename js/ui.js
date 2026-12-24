@@ -84,6 +84,18 @@ export function header(title, { back, backLabel = 'Retour', actions } = {}) {
   );
 }
 
+/**
+ * Suite colorée de l'en-tête : quelques lignes, et le bloc posé à cheval dessus (classement, partie en cours…).
+ * @param {(string|null|false)[]} lines
+ */
+export const banner = (lines, over) => [
+  h('div', { class: `banner ${over ? '' : 'flat'}` }, lines.filter(Boolean).map((line) => h('p', {}, line))),
+  over && h('div', { class: 'overlap' }, over),
+];
+
+/** Emblème d'un jeu, prêt pour la variable CSS --emblem (utilisée comme masque). */
+export const emblemUrl = (type) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${type.emblem}</svg>`)}")`;
+
 /** Case d'une grille de statistiques. */
 export const stat = (label, value, cls = '') => h('div', { class: 'stat' },
   h('div', { class: `v ${cls}` }, value),

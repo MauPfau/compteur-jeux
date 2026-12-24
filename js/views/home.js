@@ -1,6 +1,6 @@
 // Accueil d'un jeu : partie en cours, nouvelle partie, historique (avec un mode « Trier » pour
 // sélectionner et supprimer des parties).
-import { h, header, fill, fmtDate, scoreText, plural, tone, confirmDialog, toast } from '../ui.js';
+import { h, header, banner, fill, fmtDate, scoreText, plural, tone, confirmDialog, toast } from '../ui.js';
 import { computeGame, missingSheets, sideNamer, sidesOf } from '../results.js';
 import { progress } from './sheet.js';
 
@@ -106,7 +106,7 @@ export function homeView({ type, store, go, link }) {
           h('span', { class: 'badge live' }, 'En cours'),
           h('span', { class: 'muted' }, filling ? progress(type, current) : plural(current.deals.length, type.dealWord))),
         !filling && h('ol', { class: 'mini-rank' },
-          ranking.map((r) => h('li', {},
+          ranking.map((r) => h('li', { class: r.rank === 1 ? 'first' : '' },
             h('span', {}, namer(current)(r.id)),
             h('strong', { class: tone(r.total) }, scoreText(type, r.total))))),
         h('span', { class: 'btn primary block' }, 'Reprendre la partie'));
@@ -127,7 +127,7 @@ export function homeView({ type, store, go, link }) {
 
     fill(root,
       header(type.name, { back: '#/', backLabel: 'Choisir un autre jeu' }),
-      currentCard,
+      banner([games.length ? plural(games.length, 'partie') : 'Aucune partie'], currentCard),
       !sorting && h('a', { class: `btn ${current ? '' : 'primary'} block big`, href: link('/nouvelle') }, '+ Nouvelle partie'),
       h('div', { class: 'section-head' },
         h('h2', {}, 'Historique'),

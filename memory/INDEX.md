@@ -7,6 +7,7 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - backlog.md: ideas and tasks not yet planned
 
 ## Current state
+- 2026-12-24 : branche `finitions` : petits défauts des relectures corrigés et nouveau design « Soirée jeux » (charte : docs/charte-rendu.md). Pas encore publié : accord du propriétaire à demander.
 - 2026-12-24 : lot 2 du multi-jeux (Skull King) publié avec l'accord du propriétaire, avec deux corrections de l'Uno. Plan : docs/plans/2026-12-24-multi-jeux-lot-2.md. Reste à essayer sur son téléphone.
 - 2026-12-24 : lots 3 (Coinche, avec annonces) et 4 (Harmonies) publiés avec l'accord du propriétaire (f7bd9eb). Les quatre lots du multi-jeux sont en ligne ; reste à les essayer sur son téléphone.
 - 2026-12-24 : lot 1 du multi-jeux terminé (page de choix, Tarot inchangé, Uno). Publié le 2026-12-24 avec son accord ; reste à vérifier sur son téléphone. Plan : docs/plans/2026-12-24-multi-jeux-lot-1.md. Suite dans backlog.md.

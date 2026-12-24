@@ -66,7 +66,7 @@ export function scoreChart(type, players, cumulative) {
       h('circle', { cx: x(nDeals), cy: y(final[p.id]), r: 4, style: `fill:${color}` }));
   }));
 
-  return h('div', { class: 'chart-wrap' },
+  return h('div', { class: 'card chart-wrap' },
     svg,
     h('p', { class: 'hint', style: 'text-align:center;margin:0' }, `Numéro de la ${word}`),
     h('ul', { class: 'legend' }, players.map((p, k) => {

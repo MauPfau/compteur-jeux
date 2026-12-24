@@ -12,12 +12,13 @@ import { harmonies } from './games/harmonies/index.js';
  * @typedef {object} GameType
  * @property {string} id premier morceau de l'adresse (#/tarot)
  * @property {string} name nom affiché
+ * @property {string} emblem dessin du jeu : contenu d'un SVG de 24 × 24, d'une seule couleur (sa couleur est dans css/app.css, `[data-game]`)
  * @property {string} storageKey clé dans le stockage du navigateur ; sert aussi à reconnaître une sauvegarde
  * @property {'donne'|'manche'|'feuille'} dealWord mot employé (toujours féminin)
  * @property {{min: number, max: number, error: string, hint: string}} players
  * @property {number|null} targetScore score visé par défaut, ou null
  * @property {boolean} signedScores true : « +12 » ; false : « 12 »
- * @property {string} highlightHint légende de la case en vert du tableau
+ * @property {string} highlightHint légende de la case en couleur du tableau
  * @property {(input: object) => object} cleanDeal ne garde que les champs connus
  * @property {(deal: object, playerIds: string[], options?: object) => string[]} validateDeal problèmes, vide si tout va bien
  * @property {(deal: object, game: object) => string|null} [validateNew] problème propre à une donne ajoutée maintenant à cette partie

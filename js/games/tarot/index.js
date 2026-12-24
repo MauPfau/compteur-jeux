@@ -41,6 +41,7 @@ const describeDeal = (deal, result) => ({
 export const tarot = {
   id: 'tarot',
   name: 'Tarot',
+  emblem: '<path d="M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.3 3.6 1.5-7.1L1.8 9.2 9 8.4z"/>',
   storageKey: 'compteur-tarot',
   dealWord: 'donne',
   players: {
@@ -51,7 +52,7 @@ export const tarot = {
   },
   targetScore: null,
   signedScores: true,
-  highlightHint: 'Case verte = preneur.',
+  highlightHint: 'Case colorée = preneur.',
   cleanDeal,
   validateDeal,
   scoreDeal,

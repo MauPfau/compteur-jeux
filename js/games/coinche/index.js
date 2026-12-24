@@ -18,6 +18,7 @@ function describeDeal(deal, result, name) {
 export const coinche = {
   id: 'coinche',
   name: 'Coinche',
+  emblem: '<path d="M12 2C9.5 6 3.5 8.8 3.5 13.5a4.3 4.3 0 0 0 7.3 3.1C10.7 19 9.8 20.7 8 22h8c-1.8-1.3-2.7-3-2.8-5.4a4.3 4.3 0 0 0 7.3-3.1C20.5 8.8 14.5 6 12 2z"/>',
   storageKey: 'compteur-coinche',
   dealWord: 'donne',
   players: {
@@ -28,7 +29,7 @@ export const coinche = {
   },
   targetScore: 1000,
   signedScores: false,
-  highlightHint: 'Case verte = équipe qui a pris.',
+  highlightHint: 'Case colorée = équipe qui a pris.',
   sides,
   cleanDeal,
   validateDeal,

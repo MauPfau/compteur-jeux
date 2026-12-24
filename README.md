@@ -113,8 +113,9 @@ Tout nouveau fichier dans `css/`, `js/` ou `icons/` doit être ajouté à la lis
 
 1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`), Harmonies celui d'un jeu à réglages et à feuilles de score (`options`, `sheet`, `tieBreak`).
 2. L'ajouter à la liste `GAMES` de `js/games.js`.
-3. Ajouter ses fichiers à `ASSETS` dans `sw.js`.
-4. Écrire ses tests dans `tests/<id>.test.js`.
+3. Lui donner une couleur dans `css/app.css` (`[data-game='<id>']`, en clair et en sombre) et un emblème (`emblem`) : voir `docs/charte-rendu.md`.
+4. Ajouter ses fichiers à `ASSETS` dans `sw.js`.
+5. Écrire ses tests dans `tests/<id>.test.js`.
 
 Sa clé de stockage doit commencer par `compteur-` et ne plus jamais changer : c'est là que sont les parties. Les écrans communs ne doivent citer aucun jeu.
 

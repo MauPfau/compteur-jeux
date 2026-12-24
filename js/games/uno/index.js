@@ -14,6 +14,7 @@ const describeDeal = (deal, result, name) => ({
 export const uno = {
   id: 'uno',
   name: 'Uno',
+  emblem: '<rect x="3" y="5.5" width="9.5" height="14" rx="2" transform="rotate(-16 7.7 12.5)" opacity=".55"/><rect x="10.5" y="4.5" width="9.5" height="14" rx="2" transform="rotate(12 15.2 11.5)"/>',
   storageKey: 'compteur-uno',
   dealWord: 'manche',
   players: {
@@ -24,7 +25,7 @@ export const uno = {
   },
   targetScore: 500,
   signedScores: false,
-  highlightHint: 'Case verte = gagnant de la manche.',
+  highlightHint: 'Case colorée = gagnant de la manche.',
   cleanDeal,
   validateDeal,
   scoreDeal,

@@ -1,5 +1,7 @@
 // Page d'entrée : à quoi on joue ?
-import { h, header, plural } from '../ui.js';
+import { h, emblemUrl, fmt, plural, signed } from '../ui.js';
+import { computeGame, missingSheets, nameList, sideNamer, sidesOf } from '../results.js';
+import { progress } from './sheet.js';
 
 /** État d'un jeu, affiché sur sa tuile. */
 export function tileStatus(store) {
@@ -8,18 +10,49 @@ export function tileStatus(store) {
   return n ? plural(n, 'partie') : 'Aucune partie';
 }
 
+/** Où en est la partie en cours : « Anne mène avec 120 points ». null s'il n'y en a pas. */
+export function leaderText(type, store) {
+  const game = store.currentGame();
+  if (!game) return null;
+  if (missingSheets(type, game).length) return progress(type, game);
+  const { ranking, deals } = computeGame(type, game);
+  if (!deals.some((d) => d.result)) return plural(game.playerIds.length, 'joueur');
+  const name = sideNamer(type, game.playerIds, store.playerName);
+  const first = ranking.filter((r) => r.rank === 1);
+  if (first.length > 1) return `Égalité en tête : ${nameList(first.map((r) => name(r.id)))}`;
+  const [{ id, total }] = first;
+  const team = sidesOf(type, game.playerIds).find((s) => s.id === id).playerIds.length > 1;
+  return `${name(id)} ${team ? 'mènent' : 'mène'} avec ${total < 0 ? signed(total) : fmt(total)} point${Math.abs(total) > 1 ? 's' : ''}`;
+}
+
+/** Le jeu de la partie en cours la plus récente passe devant, sinon le dernier jeu joué. Les autres gardent leur place. */
+export function tileOrder(games, storeOf) {
+  const last = (type) => {
+    const store = storeOf(type);
+    const current = store.currentGame();
+    return { type, live: !!current, at: current?.updatedAt ?? Math.max(0, ...store.games().map((g) => g.updatedAt)) };
+  };
+  const [first] = games.map(last).sort((a, b) => b.live - a.live || b.at - a.at);
+  return [first.type, ...games.filter((g) => g !== first.type)];
+}
+
 /**
  * @param {object[]} games types de jeux
  * @param {(type: object) => object} storeOf magasin de données d'un jeu
  */
 export function choiceView({ games, storeOf }) {
   return h('section', { class: 'page' },
-    header('Compteur de points'),
-    h('h2', { class: 'choice-title' }, 'À quoi on joue ?'),
-    h('ul', { class: 'tiles' }, games.map((type) => {
+    h('header', { class: 'hello' },
+      h('p', {}, 'Compteur de points'),
+      h('h1', {}, 'À quoi on joue ?')),
+    h('ul', { class: 'tiles' }, tileOrder(games, storeOf).map((type, i) => {
       const store = storeOf(type);
-      return h('li', {}, h('a', { class: `tile ${store.currentGame() ? 'live' : ''}`, href: `#/${type.id}` },
-        h('span', { class: 'tile-name' }, type.name),
-        h('span', { class: 'tile-status' }, tileStatus(store))));
+      const live = !!store.currentGame();
+      return h('li', {}, h('a', {
+        class: 'tile', href: `#/${type.id}`, 'data-game': type.id, style: `--emblem:${emblemUrl(type)}`,
+      },
+      live && h('span', { class: 'tile-badge' }, i === 0 ? tileStatus(store) : 'En cours'),
+      h('span', { class: 'tile-name' }, type.name),
+      h('span', { class: 'tile-status' }, leaderText(type, store) ?? tileStatus(store))));
     })));
 }

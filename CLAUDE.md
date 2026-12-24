@@ -9,5 +9,6 @@ Historique des parties, statistiques par joueur et page de règles, en remplacem
 
 ## Project specifics
 - Check the project with the harness verify step (it runs `.claude/verify.sh`).
+- Charte de rendu : `docs/charte-rendu.md` (une couleur et un emblème par jeu).
 - Plans live in `docs/plans/`. Memory lives in `memory/`.
 - Extra "always asks" for this project: (none yet)

@@ -10,6 +10,7 @@ import { rulesView } from './rules.js';
 export const harmonies = {
   id: 'harmonies',
   name: 'Harmonies',
+  emblem: '<path d="M12 1.5L16.3 4v5L12 11.5 7.7 9V4z"/><path opacity=".75" d="M7 11l4.3 2.5v5L7 21l-4.3-2.5v-5z"/><path opacity=".55" d="M17 11l4.3 2.5v5L17 21l-4.3-2.5v-5z"/>',
   storageKey: 'compteur-harmonies',
   dealWord: 'feuille',
   players: {
