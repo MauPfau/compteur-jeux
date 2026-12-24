@@ -127,6 +127,14 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     if (pendingDeal(type, game)) throw new Error(`Une ${type.dealWord} attend ses résultats.`);
   }
 
+  /** Une page restée ouverte ne doit pas remettre une manche en attente là où ce n'est plus possible. */
+  function checkPending(game, deal, previous) {
+    if (!type.isPending?.(deal)) return;
+    if (game.finishedAt) throw new Error('Cette partie est terminée.');
+    if (previous && previous !== game.deals.at(-1)) throw new Error(`Seule la dernière ${type.dealWord} peut attendre ses résultats.`);
+    if (previous && !type.isPending(previous)) throw new Error(`Les résultats de cette ${type.dealWord} sont déjà saisis.`);
+  }
+
   const api = {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     sync,
@@ -187,6 +195,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       const deal = type.cleanDeal(input);
       const errors = type.validateDeal(deal, g.playerIds);
       if (errors.length) throw new Error(errors.join(' '));
+      checkPending(g, deal);
       const full = { id: newId(), createdAt: now(), ...deal };
       g.deals.push(full);
       if (!g.finishedAt) state.currentGameId = g.id;
@@ -202,9 +211,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       const deal = type.cleanDeal(input);
       const errors = type.validateDeal(deal, g.playerIds);
       if (errors.length) throw new Error(errors.join(' '));
-      if (type.isPending?.(deal) && i !== g.deals.length - 1) {
-        throw new Error(`Seule la dernière ${type.dealWord} peut attendre ses résultats.`);
-      }
+      checkPending(g, deal, g.deals[i]);
       g.deals[i] = { id: dealId, createdAt: g.deals[i].createdAt, ...deal };
       g.updatedAt = now();
       save();

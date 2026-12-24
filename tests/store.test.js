@@ -302,3 +302,22 @@ test('import : manche en attente acceptée en dernier d\'une partie ouverte, ref
   assert.throws(() => importGame({ finishedAt: 1 }), /Sauvegarde refusée/);
   assert.throws(() => importGame({ deals: [...file.games[0].deals].reverse() }), /Sauvegarde refusée/);
 });
+
+test('une page restée ouverte ne met pas une manche en attente dans une partie terminée', () => {
+  const { store, g } = roundStore();
+  const d = store.addDeal(g.id, { points: 1 });
+  store.finishGame(g.id);
+  assert.throws(() => store.addDeal(g.id, {}), /Cette partie est terminée\./);
+  assert.throws(() => store.updateDeal(g.id, d.id, {}), /Cette partie est terminée\./);
+  assert.equal(store.game(g.id).deals.length, 1);
+  const to = createStore(roundGame, memoryStorage());
+  assert.equal(to.importData(store.exportData()).gamesAdded, 1, 'la sauvegarde reste réimportable');
+});
+
+test('une page restée ouverte n\'efface pas des résultats déjà saisis', () => {
+  const { store, g } = roundStore();
+  const d = store.addDeal(g.id, {});
+  store.updateDeal(g.id, d.id, { points: 3 });
+  assert.throws(() => store.updateDeal(g.id, d.id, {}), /Les résultats de cette manche sont déjà saisis\./);
+  assert.equal(store.game(g.id).deals[0].points, 3);
+});
