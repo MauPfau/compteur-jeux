@@ -321,3 +321,18 @@ test('une page restée ouverte n\'efface pas des résultats déjà saisis', () =
   assert.throws(() => store.updateDeal(g.id, d.id, {}), /Les résultats de cette manche sont déjà saisis\./);
   assert.equal(store.game(g.id).deals[0].points, 3);
 });
+
+test('une page restée ouverte ne change pas une partie terminée', () => {
+  const { storage, store, ids } = setup();
+  const g = store.createGame(ids);
+  const first = store.addDeal(g.id, deal(ids[0]));
+  const stale = createStore(tarot, storage, now);
+  store.finishGame(g.id);
+  assert.throws(() => stale.addDeal(g.id, deal(ids[1])), /Cette partie est terminée\./);
+  assert.throws(() => stale.updateDeal(g.id, first.id, deal(ids[1])), /Cette partie est terminée\./);
+  assert.throws(() => stale.deleteDeal(g.id, first.id), /Cette partie est terminée\./);
+  assert.deepEqual(stale.game(g.id).deals, [first]);
+  stale.reopenGame(g.id);
+  stale.addDeal(g.id, deal(ids[1]));
+  assert.equal(stale.game(g.id).deals.length, 2);
+});

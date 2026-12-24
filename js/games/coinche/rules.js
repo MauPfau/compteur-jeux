@@ -53,6 +53,7 @@ export function rulesView() {
       'Un carré bat un cent, qui bat un cinquante, qui bat une tierce.',
       'À annonces pareilles, la plus haute carte l\'emporte, puis l\'atout.',
       'Si rien ne les départage, aucune annonce ne compte.',
+      'Une carte ne sert qu\'à une seule annonce. Les carrés de 7 et de 8 ne valent rien.',
     ),
 
     h('h2', {}, 'Le calcul'),
@@ -60,15 +61,16 @@ export function rulesView() {
     table(['Donne', 'Preneurs', 'Défense'], [
       ['Réussie', 'leurs points + le contrat', 'ses points'],
       ['Chutée', 'rien', '160 + le contrat + toutes les annonces'],
-      ['Coinchée', 'l\'équipe qui gagne la donne marque (160 + le contrat + toutes les annonces) × 2', 'l\'autre : rien'],
+      ['Coinchée', 'l\'équipe qui gagne la donne marque (160 + le contrat + sa belote + toutes les annonces) × 2', 'l\'autre : rien, sauf sa belote'],
     ]),
     list(
-      'La belote s\'ajoute au compte de son équipe, même si elle perd la donne.',
+      'La belote compte 20 points pour son équipe, même si elle perd la donne. Seule l\'équipe qui gagne une donne coinchée voit la sienne multipliée.',
       'Surcoinchée : × 4 au lieu de × 2.',
+      'Coinchée avec un capot réalisé : 250 remplace 160 dans le calcul.',
       'Le capot demandé vaut 250. Un capot réalisé donne aussi les annonces de la défense aux preneurs.',
       'Les scores sont arrondis à la dizaine la plus proche : 84 donne 80, 85 donne 90.',
     ),
-    h('p', {}, 'Exemple : contrat de 100, 110 points faits. Les preneurs marquent 210, la défense 50.'),
+    h('p', {}, 'Exemple : contrat de 100, 110 points faits. Les preneurs marquent 210, la défense 50. Coinché : 520 pour les preneurs, rien pour la défense.'),
 
     h('h2', {}, 'La fin de la partie'),
     h('p', {}, 'Si les deux équipes dépassent le score visé à la même donne, la plus haute gagne. À égalité, on joue une donne de plus.'),
