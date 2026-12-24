@@ -578,6 +578,15 @@ body:has(.sticky-action) .toast { bottom: calc(var(--nav-h) + var(--safe-b) + 80
 .mtg-kill { min-height: 44px; padding: 0 var(--s3); line-height: 1.1; font-size: var(--t-sm); pointer-events: auto; }
 .mtg-kill small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--t-xs); }
 .mtg-bar { grid-column: 1 / -1; grid-row: 2; display: flex; justify-content: center; align-items: center; gap: var(--s2); min-height: 48px; }
+[hidden] { display: none !important; }
+.mtg-end { flex: 0 1 auto; min-width: 0; overflow: hidden; background: var(--game-soft); border-color: var(--game-soft); color: var(--game-ink); line-height: 1.15; }
+.mtg-choices { display: grid; gap: var(--s2); margin-top: var(--s4); }
+.mtg-draws { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.mtg-draws .btn { padding: 0 var(--s2); }
+.mtg-drawn { min-height: 1.5em; text-align: center; font-size: var(--t-lg); font-weight: 700; color: var(--game-ink); overflow-wrap: anywhere; }
+.mtg-journal { list-style: none; margin: var(--s2) 0; padding: 0; font-size: var(--t-sm); overflow-wrap: anywhere; }
+.mtg-journal li { padding: 6px 0; border-top: 1px solid var(--line); }
+.mtg-deck { display: block; color: var(--muted); font-weight: 400; font-size: var(--t-sm); }
 .mtg-dialog { width: min(92vw, 420px); max-height: 92dvh; overflow: auto; transform: rotate(var(--turn, 0deg)); }
 .mtg-dialog.turn-90, .mtg-dialog.turn-270 {
   --w: min(92dvh, 420px);

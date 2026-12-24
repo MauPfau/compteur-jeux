@@ -5,6 +5,8 @@ import { describeAction, gameState, outReason } from './state.js';
 import { createTapper } from './tap.js';
 import { seats } from './seats.js';
 import { keepAwake } from './awake.js';
+import { resultView } from './result.js';
+import { askWinner, finishWith, openDialog, openTools } from './tools.js';
 
 const HOLD_MS = 500; // au-delà, un appui est long…
 const REPEAT_MS = 800; // … et se répète à ce rythme
@@ -41,6 +43,7 @@ export function boardView(ctx, gameId) {
   const { store } = ctx;
   const game = () => store.game(gameId);
   if (!game()) throw new Error('Partie introuvable.');
+  if (game().finishedAt) return resultView(ctx, game());
   const name = store.playerName;
   const { playerIds, options } = game();
   const tapper = createTapper(store, gameId);
@@ -66,7 +69,6 @@ export function boardView(ctx, gameId) {
   // Détail d'un joueur : poison, blessures de commandant, taxe, élimination.
   function openDetail(id, turn) {
     const body = h('div', { class: 'mtg-detail' });
-    const dlg = h('dialog', { class: `dialog mtg-dialog turn-${turn}`, 'aria-label': name(id) }, body);
 
     const row = (label, value, key, action, text, note) => h('div', { class: 'counter-row' },
       h('span', {}, h('span', { class: 'item-title' }, text), note && h('small', { class: 'muted' }, note)),
@@ -101,10 +103,7 @@ export function boardView(ctx, gameId) {
     });
 
     draw();
-    dlg.addEventListener('close', () => dlg.remove());
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-    root.append(dlg);
-    dlg.showModal();
+    const dlg = openDialog(root, { class: `turn-${turn}`, 'aria-label': name(id) }, body);
   }
 
   // Les boutons d'une zone ne sont jamais recréés : un appui long survit aux mises à jour.
@@ -169,7 +168,12 @@ export function boardView(ctx, gameId) {
     });
   }
   const undoButton = h('button', { type: 'button', class: 'btn small', onclick: undo }, 'Annuler');
-  const bar = h('div', { class: 'mtg-bar' }, undoButton);
+  const finish = () => askWinner(root, game(), name, (winnerIds) => {
+    attempt(() => { finishWith(store, gameId, winnerIds); ctx.render(); });
+  });
+  const endButton = h('button', { type: 'button', class: 'btn small mtg-end', onclick: finish });
+  const bar = h('div', { class: 'mtg-bar' }, undoButton, endButton,
+    h('button', { type: 'button', class: 'btn small', onclick: () => openTools(ctx, gameId, { root, undo, finish }) }, 'Outils'));
 
   const places = seats(playerIds.length);
   const zones = playerIds.map((id, i) => zone(id, places[i]));
@@ -177,9 +181,11 @@ export function boardView(ctx, gameId) {
   root.style.gridTemplateRows = `minmax(0, 1fr) auto repeat(${rows - 1}, minmax(0, 1fr))`;
 
   function update() {
-    const { players } = gameState(game());
+    const { players, alive } = gameState(game());
     zones.forEach((z, i) => z.draw(players[i]));
     undoButton.disabled = !game().deals.length;
+    endButton.hidden = alive.length !== 1;
+    endButton.textContent = alive.length === 1 ? `${name(alive[0])} gagne : terminer` : '';
   }
 
   fill(root, zones.slice(0, places.filter((s) => s.row === 1).length).map((z) => z.el), bar,

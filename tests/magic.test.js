@@ -9,6 +9,7 @@ import { createStore, memoryStorage } from '../js/store.js';
 import { magic } from '../js/games/magic/index.js';
 import { seats } from '../js/games/magic/seats.js';
 import { createTapper } from '../js/games/magic/tap.js';
+import { finishWith, roll } from '../js/games/magic/tools.js';
 import { magicStats } from '../js/games/magic/stats.js';
 
 const name = (id) => id.toUpperCase();
@@ -146,4 +147,24 @@ test('places autour de la table', () => {
   assert.deepEqual(seats(4).map((s) => [s.col, s.row]), [[1, 1], [2, 1], [2, 2], [1, 2]]);
   assert.deepEqual(seats(5).filter((s) => s.wide).map((s) => s.row), [3]);
   assert.ok(seats(2).every((s) => s.wide));
+});
+
+test('dé : de 1 au nombre de faces', () => {
+  assert.equal(roll(6, () => 0), 1);
+  assert.equal(roll(20, () => 0.9999), 20);
+});
+test('terminer, rouvrir, terminer autrement', () => {
+  const { store, g, a, b } = play();
+  finishWith(store, g.id, [a]);
+  assert.equal(compute(store.game(g.id)).ranking[0].id, a);
+  store.reopenGame(g.id);
+  finishWith(store, g.id, [b]);
+  assert.deepEqual(gameState(store.game(g.id)).winnerIds, [b]);
+});
+test('sauvegarde : une partie terminée se réimporte à l\'identique', () => {
+  const { store, g, a } = play();
+  finishWith(store, g.id, [a]);
+  const copy = createStore(magic, memoryStorage());
+  copy.importData(store.exportData());
+  assert.deepEqual(copy.games(), store.games());
 });
