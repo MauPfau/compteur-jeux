@@ -29,6 +29,7 @@ const ASSETS = [
   './js/games/harmonies/scoring.js',
   './js/games/harmonies/stats.js',
   './js/games/harmonies/statsview.js',
+  './js/games/magic/state.js',
   './js/games/skullking/deal.js',
   './js/games/skullking/index.js',
   './js/games/skullking/rules.js',
