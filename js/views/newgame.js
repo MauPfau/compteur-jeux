@@ -1,5 +1,6 @@
 // Nouvelle partie : choisir les joueurs (l'ordre de sélection = l'ordre autour de la table).
 import { h, header, toast, fill, plural, parseWhole } from '../ui.js';
+import { sideNamer, sidesOf } from '../results.js';
 
 export function newGameView({ type, store, go, link }) {
   const { min, max } = type.players;
@@ -39,6 +40,13 @@ export function newGameView({ type, store, go, link }) {
     }
   }
 
+  /** « Équipes : Anne et Chloé contre Benoît et David. » */
+  function teams() {
+    if (!type.sides || selected.length < min) return null;
+    const name = sideNamer(type, selected, store.playerName);
+    return h('p', { class: 'item-title', role: 'status' }, `Équipes : ${sidesOf(type, selected).map((s) => name(s.id)).join(' contre ')}.`);
+  }
+
   function draw() {
     const players = store.players();
     const n = selected.length;
@@ -54,6 +62,7 @@ export function newGameView({ type, store, go, link }) {
             onclick: () => toggle(p.id),
           }, pos >= 0 && h('span', { class: 'chip-num' }, pos + 1), p.name);
         })),
+      teams(),
       h('form', { class: 'row add-row', onsubmit: addPlayer },
         h('label', { class: 'sr-only', for: 'new-player' }, 'Nom du nouveau joueur'),
         h('input', { id: 'new-player', type: 'text', placeholder: 'Nouveau joueur', maxlength: 30, autocomplete: 'off', enterkeyhint: 'done' }),

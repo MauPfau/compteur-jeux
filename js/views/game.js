@@ -1,6 +1,6 @@
 // Écran d'une partie : tableau des donnes (ou manches) et totaux, saisie, fin de partie, courbe.
 import { h, header, fill, fmt, scoreText, capital, tone, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
-import { computeGame, gameEnding, pendingDeal } from '../results.js';
+import { computeGame, gameEnding, pendingDeal, sideNamer, sidesOf } from '../results.js';
 import { scoreChart } from './chart.js';
 import { deleteGamesMessage } from './home.js';
 
@@ -12,8 +12,10 @@ export function gameView({ type, store, go, render, link }, gameId) {
   const game = store.game(gameId);
   if (!game) throw new Error('Partie introuvable.');
 
-  const ids = game.playerIds;
+  const sides = sidesOf(type, game.playerIds);
+  const ids = sides.map((s) => s.id); // colonnes du tableau : les joueurs, ou les équipes
   const name = (id) => store.playerName(id);
+  const sideName = sideNamer(type, game.playerIds, name);
   const { deals, totals, ranking, cumulative } = computeGame(type, game);
   const finished = !!game.finishedAt;
   const target = game.options?.target;
@@ -58,7 +60,7 @@ export function gameView({ type, store, go, render, link }, gameId) {
     h('h2', {}, 'Classement final'),
     h('ol', { class: 'podium' }, ranking.map((r) => h('li', {},
       h('span', { class: 'rank' }, r.rank),
-      h('span', { class: 'item-title' }, name(r.id)),
+      h('span', { class: 'item-title' }, sideName(r.id)),
       h('span', { class: `total ${tone(r.total)}` }, score(r.total))))));
 
   const table = () => (deals.length === 0
@@ -68,7 +70,9 @@ export function gameView({ type, store, go, render, link }, gameId) {
         h('caption', { class: 'sr-only' }, `Scores par ${word}. Touche une ligne pour la modifier.`),
         h('thead', {}, h('tr', {},
           h('th', { scope: 'col' }, capital(word)),
-          ids.map((id) => h('th', { scope: 'col', title: name(id) }, name(id))))),
+          sides.map((s) => h('th', { scope: 'col', title: sideName(s.id) }, s.playerIds.length > 1
+            ? s.playerIds.map((id) => h('span', { class: 'side-member' }, name(id)))
+            : sideName(s.id))))),
         h('tbody', {}, deals.map(({ deal, result }, i) => {
           const open = () => go(link(`/partie/${game.id}/donne/${deal.id}`));
           const { title, detail, highlight } = type.describeDeal(deal, result, name);
@@ -96,7 +100,7 @@ export function gameView({ type, store, go, render, link }, gameId) {
         back: link('/'),
       }),
       h('p', { class: 'hint', style: 'text-align:center;margin-top:-4px' },
-        `${fmtDate(game.createdAt)} à ${fmtTime(game.createdAt)} · ${ids.length} joueurs${target ? ` · premier à ${fmt(target)}` : ''}`),
+        `${fmtDate(game.createdAt)} à ${fmtTime(game.createdAt)} · ${game.playerIds.length} joueurs${target ? ` · premier à ${fmt(target)}` : ''}`),
       ending && h('div', { class: 'card current', role: 'status' },
         h('p', { class: 'item-title' }, ending.message),
         h('button', { class: 'btn primary block', onclick: finish }, 'Terminer la partie')),
@@ -111,7 +115,7 @@ export function gameView({ type, store, go, render, link }, gameId) {
         ? [table(), deals.length > 0 && h('p', { class: 'hint' }, finished
           ? `${type.highlightHint} Rouvre la partie pour corriger une ${word}.`
           : `Touche une ${word} pour la corriger${type.removable === 'last' ? '. Seule la dernière peut être supprimée.' : ' ou la supprimer.'} ${type.highlightHint}`)]
-        : scoreChart(type, ids.map((id) => ({ id, name: name(id) })), cumulative),
+        : scoreChart(type, ids.map((id) => ({ id, name: sideName(id) })), cumulative),
       finished
         ? h('button', { class: 'btn block', style: 'margin-top:16px', onclick: reopen }, 'Rouvrir la partie')
         : [

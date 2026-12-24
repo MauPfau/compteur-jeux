@@ -1,7 +1,7 @@
 // Accueil d'un jeu : partie en cours, nouvelle partie, historique (avec un mode « Trier » pour
 // sélectionner et supprimer des parties).
 import { h, header, fill, fmtDate, scoreText, plural, tone, confirmDialog, toast } from '../ui.js';
-import { computeGame } from '../results.js';
+import { computeGame, sideNamer, sidesOf } from '../results.js';
 
 // Gardé hors de la vue : une mise à jour venue d'une autre page redessine l'accueil
 // sans faire perdre la sélection en cours.
@@ -21,7 +21,7 @@ export function deleteGamesMessage(games, dealWord = 'donne') {
 
 export function homeView({ type, store, go, link }) {
   const root = h('section', { class: 'page' });
-  const name = (id) => store.playerName(id);
+  const namer = (g) => sideNamer(type, g.playerIds, store.playerName);
 
   function stopSorting() {
     sorting = false;
@@ -44,14 +44,14 @@ export function homeView({ type, store, go, link }) {
 
   function gameSummary(g) {
     return h('div', { class: 'grow' },
-      h('div', { class: 'item-title' }, g.playerIds.map(name).join(', ')),
+      h('div', { class: 'item-title' }, sidesOf(type, g.playerIds).map((s) => namer(g)(s.id)).join(', ')),
       h('div', { class: 'muted small' }, `${fmtDate(g.createdAt)} · ${plural(g.deals.length, type.dealWord)}`));
   }
 
   function gameStatus(g) {
     if (!g.finishedAt) return h('span', { class: 'badge' }, 'Non terminée');
     const { ranking } = computeGame(type, g);
-    const winners = g.deals.length ? ranking.filter((r) => r.rank === 1).map((r) => name(r.id)) : [];
+    const winners = g.deals.length ? ranking.filter((r) => r.rank === 1).map((r) => namer(g)(r.id)) : [];
     return h('span', { class: 'winner' }, winners.length ? `1er : ${winners.join(', ')}` : 'Terminée');
   }
 
@@ -105,7 +105,7 @@ export function homeView({ type, store, go, link }) {
           h('span', { class: 'muted' }, plural(current.deals.length, type.dealWord))),
         h('ol', { class: 'mini-rank' },
           ranking.map((r) => h('li', {},
-            h('span', {}, name(r.id)),
+            h('span', {}, namer(current)(r.id)),
             h('strong', { class: tone(r.total) }, scoreText(type, r.total))))),
         h('span', { class: 'btn primary block' }, 'Reprendre la partie'));
     })();

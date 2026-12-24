@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
-import { computeGame, gameEnding, pendingDeal } from '../js/results.js';
+import { computeGame, gameEnding, pendingDeal, sideNamer, sidesOf } from '../js/results.js';
 
 const fake = {
   id: 'fictif', name: 'Fictif', storageKey: 'compteur-fictif', dealWord: 'manche', targetScore: null, signedScores: false,
@@ -63,4 +63,26 @@ test('fin de partie : celle du jeu, sinon le score visé', () => {
   const own = { ...waiting, ending: () => ({ message: 'Fini.', canAdd: false }) };
   assert.deepEqual(gameEnding(own, game, { a: 5, b: 0 }, name), { message: 'Fini.', canAdd: false });
   assert.equal(gameEnding(own, { ...game, deals: [{ points: null }] }, { a: 0, b: 0 }, name), null, 'rien à annoncer pendant une manche');
+});
+
+const teams = {
+  ...fake, sides: ([a, b, c, d]) => [{ id: 't1', playerIds: [a, c] }, { id: 't2', playerIds: [b, d] }],
+  scoreDeal: (d) => ({ scores: { t1: d.t1, t2: d.t2 } }),
+};
+const FOUR = ['a', 'b', 'c', 'd'];
+test('jeu par équipes : totaux, évolution et classement par équipe', () => {
+  const r = computeGame(teams, { playerIds: FOUR, deals: [{ t1: 10, t2: 50 }, { t1: 20, t2: 0 }] });
+  assert.deepEqual(r.totals, { t1: 30, t2: 50 });
+  assert.deepEqual(r.cumulative, [{ t1: 0, t2: 0 }, { t1: 10, t2: 50 }, { t1: 30, t2: 50 }]);
+  assert.deepEqual(r.ranking.map((x) => [x.id, x.rank]), [['t2', 1], ['t1', 2]]);
+});
+test('nom des camps : l\'équipe, ou le joueur sans équipes', () => {
+  const name = (id) => id.toUpperCase();
+  assert.equal(sideNamer(teams, FOUR, name)('t2'), 'B et D');
+  assert.equal(sideNamer(fake, FOUR, name)('b'), 'B');
+  assert.deepEqual(sidesOf(fake, ['a', 'b']), [{ id: 'a', playerIds: ['a'] }, { id: 'b', playerIds: ['b'] }]);
+});
+test('fin de partie : le jeu reçoit le nom des équipes', () => {
+  const type = { ...teams, ending: (game, totals, name) => ({ message: name('t1'), canAdd: true }) };
+  assert.equal(gameEnding(type, { playerIds: FOUR, deals: [{ t1: 1, t2: 0 }] }, { t1: 1, t2: 0 }, (id) => id).message, 'a et c');
 });

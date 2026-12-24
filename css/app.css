@@ -260,6 +260,9 @@ table.scores thead th {
 /* Première colonne fixe quand le tableau défile de côté (jusqu'à 10 joueurs) */
 table.scores th:first-child, table.scores td:first-child { position: sticky; left: 0; z-index: 1; padding-left: 16px; background: var(--bg); }
 table.scores thead th:first-child { z-index: 2; max-width: none; }
+/* Colonne d'une équipe : un joueur par ligne */
+table.scores .side-member { display: block; overflow: hidden; text-overflow: ellipsis; }
+table.scores th:has(.side-member) { max-width: 9em; }
 table.scores tbody tr { border-top: 1px solid var(--line); cursor: pointer; }
 table.scores tbody tr:active, table.scores tbody tr:active td:first-child { background: var(--surface-2); }
 table.scores tbody tr.locked { cursor: default; }

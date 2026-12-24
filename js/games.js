@@ -26,6 +26,8 @@ import { skullking } from './games/skullking/index.js';
  *   fin atteinte : texte à annoncer, et peut-on encore ajouter une manche ? (par défaut : le score visé)
  * @property {'last'} [removable] 'last' : seule la dernière manche peut être supprimée
  * @property {(deal: object, playerId: string) => string|null} [cellNote] petit texte sous le score
+ * @property {(playerIds: string[]) => {id: string, playerIds: string[]}[]} [sides]
+ *   équipes, dans l'ordre du tableau ; `scoreDeal` rend alors un score par équipe (par défaut : un camp par joueur)
  * @property {(ctx: object, gameId: string, dealId?: string) => Node} dealView saisie d'une donne
  * @property {(ctx: object) => Node} statsView
  * @property {(ctx: object) => Node} rulesView
