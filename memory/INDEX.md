@@ -7,6 +7,7 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - backlog.md: ideas and tasks not yet planned
 
 ## Current state
+- 2026-12-24 : adresse changée en https://maupfau.github.io/compteur-jeux/ (demande du propriétaire). Le dépôt public MauPfau/compteur-tarot ne contient plus que la redirection : ne pas le supprimer. Reste à réinstaller l'app sur son téléphone.
 - 2026-12-24 : Magic (app companion, points de vie en direct) publié avec l'accord du propriétaire. Reste à essayer sur son téléphone (écran qui reste allumé, appuis à plusieurs doigts). Conception : docs/plans/2026-12-24-magic-design.md ; plan : docs/plans/2026-12-24-magic.md.
 - 2026-12-24 : design « Soirée jeux » (charte : docs/charte-rendu.md) et corrections des petits défauts, publiés avec l'accord du propriétaire (2859dd3). Reste à essayer sur son téléphone.
 - 2026-12-24 : lot 2 du multi-jeux (Skull King) publié avec l'accord du propriétaire, avec deux corrections de l'Uno. Plan : docs/plans/2026-12-24-multi-jeux-lot-2.md. Reste à essayer sur son téléphone.
@@ -14,5 +15,5 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - 2026-12-24 : lot 1 du multi-jeux terminé (page de choix, Tarot inchangé, Uno). Publié le 2026-12-24 avec son accord ; reste à vérifier sur son téléphone. Plan : docs/plans/2026-12-24-multi-jeux-lot-1.md. Suite dans backlog.md.
 - 2026-12-19 : app en ligne et installée sur le téléphone du propriétaire (Brave). Ajout le même jour (publié) : suppression de parties (« Trier » dans l'historique + bouton sur l'écran d'une partie).
 - Web app statique (HTML/CSS/JS sans dépendance) : compteur multi-jeux (js/games/<id>/ pour chaque jeu, js/views/ pour les écrans communs), historique, stats, courbe, règles, sauvegarde par fichier, installable et hors ligne (manifest + sw.js).
-- Plan : docs/plans/2026-12-19-compteur-tarot.md, terminé. En ligne sur https://maupfau.github.io/compteur-tarot/ (GitHub Pages, branche main, dépôt public). Branche locale master → poussée sur main : `git push origin master:main` (toujours demander).
-- Tester : `npm test`, `node scripts/check.mjs` ; serveur local : `node scripts/serve.mjs 8080`. Suivre une publication : `gh api repos/MauPfau/compteur-tarot/pages/builds/latest`.
+- Plan : docs/plans/2026-12-19-compteur-tarot.md, terminé. En ligne sur https://maupfau.github.io/compteur-jeux/ (GitHub Pages, branche main, dépôt public MauPfau/compteur-jeux ; le dossier local garde le nom compteur-tarot). Branche locale master → poussée sur main : `git push origin master:main` (toujours demander).
+- Tester : `npm test`, `node scripts/check.mjs` ; serveur local : `node scripts/serve.mjs 8080`. Suivre une publication : `gh api repos/MauPfau/compteur-jeux/pages/builds/latest`.

@@ -5,7 +5,7 @@
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
-  "id": "./",
+  "id": "/compteur-jeux/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#1d6b46",

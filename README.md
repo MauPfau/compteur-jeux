@@ -13,7 +13,7 @@ Une web app pour compter les points pendant une soirée jeux. Au démarrage, ell
 
 Chaque jeu est indépendant : ses joueurs, ses parties, ses statistiques et sa sauvegarde.
 
-**Ouvrir l'app : https://maupfau.github.io/compteur-tarot/**
+**Ouvrir l'app : https://maupfau.github.io/compteur-jeux/**
 
 ## Ce qu'elle fait
 
@@ -75,7 +75,7 @@ Tes scores restent sur ton téléphone : rien n'est envoyé sur internet, et il 
 
 ## Installer l'app sur Android
 
-1. Ouvre **https://maupfau.github.io/compteur-tarot/** dans **Chrome**.
+1. Ouvre **https://maupfau.github.io/compteur-jeux/** dans **Chrome**.
 2. Touche le menu **⋮** en haut à droite.
 3. Choisis **« Installer l'application »** (ou **« Ajouter à l'écran d'accueil »**), puis confirme.
 4. L'icône **Compteur** apparaît sur l'écran d'accueil. L'app s'ouvre en plein écran, sans la barre du navigateur.
