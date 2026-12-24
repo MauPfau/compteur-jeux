@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
 import { computeGame } from '../js/results.js';
+import { harmoniesStats } from '../js/games/harmonies/stats.js';
 import { harmonies } from '../js/games/harmonies/index.js';
 import {
   DEFAULTS, describeOptions, emptySheet, rows, scoreDeal, validateDeal, validateOptions,
@@ -69,4 +70,20 @@ test('partie complète : départage, sauvegarde et réimport', () => {
   to.importData(store.exportData());
   const { ranking } = computeGame(harmonies, to.games()[0]);
   assert.deepEqual(ranking.map((r) => [to.playerName(r.id), r.total, r.rank]), [['Benoît', 15, 1], ['Anne', 15, 2]]);
+});
+
+test('statistiques : moyennes par ligne sur les parties où elle existait', () => {
+  const store = createStore(harmonies, memoryStorage());
+  const ids = ['Anne', 'Benoît'].map((n) => store.addPlayer(n).id);
+  const add = (g, i, more) => store.addDeal(g.id, { ...emptySheet(ids[i], g.options), ...more });
+  const g1 = store.createGame(ids);
+  add(g1, 0, { trees: [1, 0, 0], water: 6 });
+  add(g1, 1, { fields: 2 });
+  store.finishGame(g1.id);
+  const g2 = store.createGame(ids, { side: 'B', spirits: true });
+  add(g2, 0, { spirit: 14 });
+  const [anne, benoit] = harmoniesStats(store.getState());
+  assert.deepEqual([anne.name, anne.gamesPlayed, anne.gamesFinished, anne.gamesWon, anne.best, anne.average], ['Anne', 2, 1, 1, 19, 17.5]);
+  assert.deepEqual([anne.parts.trees, anne.parts.water, anne.parts.spirit, anne.parts.sanctuaries], [0.5, 10, 14, null]);
+  assert.deepEqual([benoit.gamesPlayed, benoit.best, benoit.average, benoit.parts.spirit], [2, 10, 10, null]);
 });
