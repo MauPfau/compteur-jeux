@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
 import { computeGame, gameEnding } from '../js/results.js';
 import { skullking } from '../js/games/skullking/index.js';
+import { skullStats } from '../js/games/skullking/stats.js';
 import {
   NO_BONUS, cardsFor, dealFromForm, scoreDeal, tricksWarning, validateDeal,
 } from '../js/games/skullking/scoring.js';
@@ -100,4 +101,19 @@ test('sauvegarde et réimport, paris en attente compris', () => {
   assert.equal(to.players().length, 3);
   assert.equal(game.deals[1].entries[0].tricks, null);
   assert.deepEqual(game.deals[1].entries.map((e) => e.playerId), game.playerIds);
+});
+
+test('statistiques, sans compter une manche en attente', () => {
+  const { store, g, ids } = play([[[0, 0], [1, 1], [0, 0]], [[0, 1], [1, 1], [1, 0]]]);
+  store.finishGame(g.id);
+  const next = store.createGame(ids);
+  store.addDeal(next.id, { cards: 1, entries: ids.map((id) => entry(id, 0, null)), alliances: [] });
+  const st = Object.fromEntries(skullStats(store.getState()).map((s) => [s.name, s]));
+  assert.deepEqual(st.A, {
+    id: ids[0], name: 'A', gamesPlayed: 2, gamesFinished: 1, gamesWon: 0, rounds: 2, bidsMade: 1, bidPct: 50,
+    zeroTried: 2, zeroMade: 1, bestRound: 10, worstRound: -20, bestGame: -10,
+  });
+  assert.equal(st.B.gamesWon, 1);
+  assert.equal(st.B.bestGame, 40);
+  assert.equal(st.C.zeroTried, 1);
 });
