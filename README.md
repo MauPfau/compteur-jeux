@@ -30,9 +30,11 @@ Pour tous les jeux (7 Wonders Duel et Magic ont leur propre écran de partie, d�
 Au Tarot :
 
 - **Parties à 3, 4 ou 5 joueurs**, avec l'appel au Roi à 5 (et le cas du preneur qui joue seul).
+- **Nombre de donnes** facultatif, choisi en créant la partie. L'app affiche l'avancement (« 5 donnes sur 12 »), annonce la fin et propose de terminer ; on peut quand même ajouter une donne.
 - **Saisie d'une donne** : preneur, contrat (Prise, Garde, Garde sans, Garde contre), partenaire, nombre de bouts et points de l'attaque ou de la défense, plus les primes : petit au bout, poignées et chelem.
 - **Résultat affiché avant de valider** : « Garde gagnée de 11 », le détail du calcul et les points de chaque joueur.
 - **Barème FFT complet** : (25 + écart) × coefficient, petit au bout, poignées, chelem, demi-point au camp gagnant, répartition à 3, 4 et 5 joueurs. La somme des scores d'une donne vaut toujours zéro.
+- **Feuille FFT** : un onglet présente les scores comme la feuille de marque de la FFT, avec une colonne + et une colonne − par joueur, le total et le bilan.
 - **Statistiques** : parties jouées et gagnées, prises réussies par contrat, records, petits au bout, poignées, chelems.
 
 À l'Uno :
@@ -140,7 +142,7 @@ Tout nouveau fichier dans `css/`, `js/` ou `icons/` doit être ajouté à la lis
 
 ### Ajouter un jeu
 
-1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`), Harmonies celui d'un jeu à réglages et à feuilles de score (`options`, `sheet`, `tieBreak`), 7 Wonders Duel et Magic ceux de jeux avec leur propre écran de partie et leur propre calcul (`gameView`, `compute`).
+1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`), Harmonies celui d'un jeu à réglages et à feuilles de score (`options`, `sheet`, `tieBreak`), le Tarot celui d'un jeu avec un onglet de plus sur l'écran de partie (`extraTab`), 7 Wonders Duel et Magic ceux de jeux avec leur propre écran de partie et leur propre calcul (`gameView`, `compute`).
 2. L'ajouter à la liste `GAMES` de `js/games.js`.
 3. Lui donner une couleur dans `css/app.css` (`[data-game='<id>']`, en clair et en sombre) et un emblème (`emblem`) : voir `docs/charte-rendu.md`.
 4. Ajouter ses fichiers à `ASSETS` dans `sw.js`.
