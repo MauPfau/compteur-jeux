@@ -7,7 +7,7 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - backlog.md: ideas and tasks not yet planned
 
 ## Current state
-- 2026-12-25 : Tarot, positions à la table (Nord, Sud, Est, Ouest), réalisées sur la branche `tarot-positions`, pas encore publiées (demander l'accord).
+- 2026-12-25 : Tarot, positions à la table (Nord, Sud, Est, Ouest), publiées avec l'accord du propriétaire. Reste à essayer sur son téléphone.
 - 2026-12-25 : Tarot, nombre de donnes prévu et onglet « Feuille FFT », publiés avec l'accord du propriétaire (25f5984). Vu sur son téléphone : colonnes écrasées, corrigé et publié le même jour avec son accord. Reste à confirmer sur son téléphone, y compris hors ligne. Conception : docs/plans/2026-12-25-tarot-feuille-fft-design.md ; plan : docs/plans/2026-12-25-tarot-feuille-fft.md.
 - 2026-12-24 : 7 Wonders Duel (Panthéon, Agora) publié avec l'accord du propriétaire. Le propriétaire confirme que c'est bon sur son téléphone. Plan : docs/plans/2026-12-24-7-wonders-duel.md.
 - 2026-12-24 : 7 Wonders (Leaders, Cities, Armada) publié avec l'accord du propriétaire. Le propriétaire confirme que c'est bon sur son téléphone. Conception (7 Wonders et Duel) : docs/plans/2026-12-24-7-wonders-design.md ; plan : docs/plans/2026-12-24-7-wonders.md.
