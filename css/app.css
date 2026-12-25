@@ -386,6 +386,19 @@ table.scores tfoot td { border-top: 2px solid var(--game); font-weight: 700; fon
 .cell-note { display: block; color: var(--muted); font-size: var(--t-xs); font-weight: 400; }
 td.taker { background: var(--game-soft); border-radius: 8px; }
 
+/* Feuille de marque : deux colonnes (+ et −) par joueur, serrées pour tenir à quatre joueurs sur un téléphone */
+table.marks { font-size: 0.8rem; }
+.score-wrap:has(> table.marks) { padding-right: 4px; }
+table.marks th, table.marks td { padding: 9px 1.5px; }
+table.marks tbody td { height: 44px; }
+table.marks thead th { text-align: center; max-width: 0; }
+table.marks thead th.plus[colspan] { font-size: inherit; }
+table.marks th:first-child, table.marks td:first-child { padding-left: 10px; }
+table.marks td.deal-num { min-width: 0; max-width: none; font-size: 0.75rem; overflow-wrap: normal; }
+table.marks .plus { border-left: 1px solid var(--line); }
+table.marks tfoot td { font-size: 0.75rem; }
+table.marks tfoot .balance td { border-top: 1px solid var(--line); }
+
 /* Aperçu d'une donne */
 .preview {
   border-radius: var(--r-lg); padding: 14px var(--s4); margin: var(--s3) 0;

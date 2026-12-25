@@ -6,6 +6,9 @@ import { parsePoints } from '../js/games/tarot/deal.js';
 import { deleteGamesMessage } from '../js/views/home.js';
 import { targetMessage } from '../js/results.js';
 import { plural, scoreText } from '../js/ui.js';
+import { openTab, tabsOf } from '../js/views/game.js';
+import { tarot } from '../js/games/tarot/index.js';
+import { uno } from '../js/games/uno/index.js';
 
 test('nom du fichier de sauvegarde daté', () => {
   assert.equal(backupFileName(new Date(2026, 11, 9)), 'compteur-tarot-sauvegarde-2026-12-09.json');
@@ -51,4 +54,12 @@ test('annonce du score visé atteint', () => {
 test('un score négatif garde le vrai signe moins, même sans signe +', () => {
   assert.equal(scoreText({ signedScores: false }, -10), '−10');
   assert.equal(scoreText({ signedScores: true }, -10), '−10');
+});
+
+test('onglets de la partie : ceux du jeu, et Scores si le dernier choisi n\'existe pas', () => {
+  assert.deepEqual(tabsOf(tarot).map(([, label]) => label), ['Scores', 'Feuille FFT', 'Courbe']);
+  assert.deepEqual(tabsOf(uno).map(([, label]) => label), ['Scores', 'Courbe']);
+  assert.equal(openTab(tarot, 'feuille'), 'feuille');
+  assert.equal(openTab(uno, 'feuille'), 'scores');
+  assert.equal(openTab(uno, 'courbe'), 'courbe');
 });

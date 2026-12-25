@@ -2,7 +2,7 @@
 // Stratégie « réseau d'abord » : en ligne, on prend toujours la dernière version publiée
 // (et on rafraîchit le cache) ; hors ligne, on sert la copie en cache.
 // La liste ASSETS est vérifiée par scripts/check.mjs : tout fichier de l'app doit y être.
-const CACHE = 'compteur-v7';
+const CACHE = 'compteur-v8';
 // L'adresse est partagée avec d'autres sites : on ne supprime que les anciens caches de cette app.
 const isOldCache = (key) => key.startsWith('compteur-') && key !== CACHE;
 const ASSETS = [
@@ -65,6 +65,9 @@ const ASSETS = [
   './js/games/skullking/statsview.js',
   './js/games/tarot/deal.js',
   './js/games/tarot/index.js',
+  './js/games/tarot/marksheet.js',
+  './js/games/tarot/marksheetview.js',
+  './js/games/tarot/options.js',
   './js/games/tarot/rules.js',
   './js/games/tarot/scoring.js',
   './js/games/tarot/stats.js',

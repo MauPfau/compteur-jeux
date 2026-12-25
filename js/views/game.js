@@ -7,6 +7,16 @@ import { sheetBoard } from './sheet.js';
 
 let lastTab = 'scores';
 
+/** Onglets de l'écran de partie : [clé, texte][]. */
+export const tabsOf = (type) => [
+  ['scores', 'Scores'],
+  ...(type.extraTab ? [[type.extraTab.key, type.extraTab.label]] : []),
+  ['courbe', 'Courbe'],
+];
+
+/** Onglet à ouvrir : le dernier choisi, s'il existe dans ce jeu. */
+export const openTab = (type, key) => (tabsOf(type).some(([k]) => k === key) ? key : 'scores');
+
 export function gameView(ctx, gameId) {
   const { type, store, go, render, link } = ctx;
   const word = type.dealWord;
@@ -25,7 +35,7 @@ export function gameView(ctx, gameId) {
   const ending = finished ? null : gameEnding(type, game, totals, name);
   const pending = finished ? null : pendingDeal(type, game);
   const root = h('section', { class: 'page' });
-  let tab = lastTab;
+  let tab = openTab(type, lastTab);
 
   // Les actions peuvent échouer si une autre page a modifié la partie entre-temps.
   function attempt(fn) {
@@ -69,8 +79,18 @@ export function gameView(ctx, gameId) {
       h('span', { class: 'item-title' }, sideName(r.id)),
       h('span', { class: `total ${tone(r.total)}` }, score(r.total))))));
 
+  /** Attributs d'une ligne de tableau qui ouvre sa donne (rien à ouvrir quand la partie est terminée). */
+  function rowAttrs(deal, i) {
+    if (finished) return { class: 'locked' };
+    const open = () => go(link(`/partie/${game.id}/donne/${deal.id}`));
+    return {
+      tabindex: 0, role: 'link', 'aria-label': `${capital(word)} ${i + 1}, modifier`,
+      onclick: open, onkeydown: (e) => { if (e.key === 'Enter') open(); },
+    };
+  }
+
   const table = () => (deals.length === 0
-    ? h('p', { class: 'empty' }, `Aucune ${word} pour l'instant.`)
+    ? noDeals()
     : h('div', { class: 'score-wrap' },
       h('table', { class: 'scores' },
         h('caption', { class: 'sr-only' }, `Scores par ${word}. Touche une ligne pour la modifier.`),
@@ -80,12 +100,8 @@ export function gameView(ctx, gameId) {
             ? s.playerIds.map((id) => h('span', { class: 'side-member' }, name(id)))
             : sideName(s.id))))),
         h('tbody', {}, deals.map(({ deal, result }, i) => {
-          const open = () => go(link(`/partie/${game.id}/donne/${deal.id}`));
           const { title, detail, highlight } = type.describeDeal(deal, result, name);
-          return h('tr', finished ? { class: 'locked' } : {
-            tabindex: 0, role: 'link', 'aria-label': `${capital(word)} ${i + 1}, modifier`,
-            onclick: open, onkeydown: (e) => { if (e.key === 'Enter') open(); },
-          },
+          return h('tr', rowAttrs(deal, i),
           h('td', { class: 'deal-num' },
             h('span', { class: 'contract' }, `${i + 1}. ${title}`),
             detail),
@@ -99,6 +115,19 @@ export function gameView(ctx, gameId) {
           h('td', {}, 'Total'),
           ids.map((id) => h('td', { class: tone(totals[id]) }, score(totals[id]))))))));
 
+  const noDeals = () => h('p', { class: 'empty' }, `Aucune ${word} pour l'instant.`);
+
+  /** Aide sous un tableau ; `legend` explique ses couleurs. */
+  const hint = (legend = '') => deals.length > 0 && h('p', { class: 'hint' }, finished
+    ? `${legend} Rouvre la partie pour corriger une ${word}.`
+    : `Touche une ${word} pour la corriger${type.removable === 'last' ? '. Seule la dernière peut être supprimée.' : ' ou la supprimer.'} ${legend}`);
+
+  function tabContent() {
+    if (tab === 'courbe') return scoreChart(type, ids.map((id) => ({ id, name: sideName(id) })), cumulative);
+    if (tab === 'scores') return [table(), hint(type.highlightHint)];
+    return [deals.length ? type.extraTab.view({ ids, deals, name: sideName, rowAttrs }) : noDeals(), hint()];
+  }
+
   /** Tableau des donnes et courbe, avec la saisie d'une nouvelle donne. */
   function dealsBoard() {
     return [
@@ -106,16 +135,12 @@ export function gameView(ctx, gameId) {
         h('p', { class: 'item-title' }, ending.message),
         h('button', { class: 'btn primary block', onclick: finish }, 'Terminer la partie')),
       h('div', { class: 'tabs', role: 'tablist' },
-        [['scores', 'Scores'], ['courbe', 'Courbe']].map(([key, label]) => h('button', {
+        tabsOf(type).map(([key, label]) => h('button', {
           type: 'button', role: 'tab',
           'aria-selected': tab === key ? 'true' : 'false',
           onclick: () => { tab = key; draw(); },
         }, label))),
-      tab === 'scores'
-        ? [table(), deals.length > 0 && h('p', { class: 'hint' }, finished
-          ? `${type.highlightHint} Rouvre la partie pour corriger une ${word}.`
-          : `Touche une ${word} pour la corriger${type.removable === 'last' ? '. Seule la dernière peut être supprimée.' : ' ou la supprimer.'} ${type.highlightHint}`)]
-        : scoreChart(type, ids.map((id) => ({ id, name: sideName(id) })), cumulative),
+      tabContent(),
       !finished && (pending || !ending || ending.canAdd) && h('div', { class: 'sticky-action' },
         h('a', { class: 'btn primary block big', href: link(`/partie/${game.id}/donne${pending ? `/${pending.id}` : ''}`) },
           pending ? 'Saisir les résultats' : `+ Nouvelle ${word}`)),
@@ -130,7 +155,7 @@ export function gameView(ctx, gameId) {
       header(type.name, { back: link('/') }),
       banner([
         `${finished ? 'Partie terminée' : 'Partie en cours'} · ${plural(game.playerIds.length, 'joueur')}${target ? ` · premier à ${fmt(target)}` : ''}`,
-        type.options?.describe(game.options),
+        type.options?.describe(game.options, game),
         `${fmtDate(game.createdAt)} à ${fmtTime(game.createdAt)}`,
       ], sheets ? sheets.top : played && standings()),
       sheets ? sheets.content : dealsBoard(),

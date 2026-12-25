@@ -3,6 +3,8 @@ import { CONTRACTS, scoreDeal, validateDeal } from './scoring.js';
 import { dealView } from './deal.js';
 import { statsView } from './statsview.js';
 import { rulesView } from './rules.js';
+import { DEFAULTS, cleanOptions, describeOptions, ending, optionsView, validateOptions } from './options.js';
+import { markSheetView } from './marksheetview.js';
 
 /** Ne garde que les champs connus d'une donne (et retire les valeurs inutiles). */
 function cleanDeal(input) {
@@ -53,6 +55,11 @@ export const tarot = {
   targetScore: null,
   signedScores: true,
   highlightHint: 'Case colorée = preneur.',
+  options: {
+    defaults: DEFAULTS, validate: validateOptions, clean: cleanOptions, describe: describeOptions, view: optionsView,
+  },
+  ending,
+  extraTab: { key: 'feuille', label: 'Feuille FFT', view: markSheetView },
   cleanDeal,
   validateDeal,
   scoreDeal,
