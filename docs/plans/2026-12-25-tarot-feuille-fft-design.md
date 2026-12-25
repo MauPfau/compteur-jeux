@@ -6,7 +6,7 @@ Approuvée par le propriétaire le 2026-12-25. Demandes venues de joueurs.
 - Savoir quand la partie s'arrête : choisir un nombre de donnes en la créant.
 - Relire et vérifier les scores comme sur papier : la feuille de marque de la FFT.
 
-Tarot seulement. Hors sujet : n° de table, position, Nord/Sud/Est/Ouest, visa des joueurs, partage ou impression dédiée, changement du nombre de donnes en cours de partie.
+Tarot seulement. Hors sujet : n° de table, n° de position, visa des joueurs, partage ou impression dédiée, changement du nombre de donnes en cours de partie.
 
 ## Approches
 1. **Un onglet de plus, « Feuille FFT »** (choisie par le propriétaire) : le tableau actuel ne change pas.
@@ -26,6 +26,12 @@ Tarot seulement. Hors sujet : n° de table, position, Nord/Sud/Est/Ouest, visa d
 - Toucher une ligne ouvre la donne, comme dans l'onglet Scores ; partie terminée = lecture seule.
 - À 3 et 4 joueurs la feuille tient à 360 px de large ; à 5 elle défile dans son cadre, première colonne fixe.
 - Le + et le − ne reposent pas sur la seule couleur : ils sont écrits en tête de colonne.
+
+## Positions à la table (ajout approuvé le 2026-12-25)
+- Case « Positions à la table (facultatif) » à la création, à 4 joueurs seulement ; fixées ensuite, comme le nombre de donnes.
+- Proposées dans l'ordre de la table et le sens du jeu : Nord, Ouest, Sud, Est. Choisir une place prise échange les deux joueurs.
+- Feuille FFT : une ligne « Position » et les colonnes dans l'ordre Nord, Sud, Est, Ouest. Scores et Courbe ne changent pas.
+- Écarté : l'attribution automatique sans correction, fausse si les joueurs sont touchés dans l'autre sens.
 
 ## Contraintes
 - Les écrans communs ne citent aucun jeu : le type de jeu déclare ce qu'il propose.

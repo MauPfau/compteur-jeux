@@ -125,7 +125,7 @@ export function gameView(ctx, gameId) {
   function tabContent() {
     if (tab === 'courbe') return scoreChart(type, ids.map((id) => ({ id, name: sideName(id) })), cumulative);
     if (tab === 'scores') return [table(), hint(type.highlightHint)];
-    return [deals.length ? type.extraTab.view({ ids, deals, name: sideName, rowAttrs }) : noDeals(), hint()];
+    return [deals.length ? type.extraTab.view({ game, ids, deals, name: sideName, rowAttrs }) : noDeals(), hint()];
   }
 
   /** Tableau des donnes et courbe, avec la saisie d'une nouvelle donne. */

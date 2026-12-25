@@ -41,7 +41,7 @@ import { magic } from './games/magic/index.js';
  *   réglages choisis à la création. `view` reçoit les joueurs choisis ; `redraw: false` pendant une saisie de texte,
  *   sinon le clavier perd le curseur. `clean` : pour des réglages par joueur, ne garde que ceux de la partie
  *   (`playerIds`), après avoir remplacé leur identifiant par `mapId` (import) ; sert aussi à convertir un texte tapé
- * @property {{key: string, label: string, view: (data: {ids: string[], deals: object[], name: (id: string) => string,
+ * @property {{key: string, label: string, view: (data: {game: object, ids: string[], deals: object[], name: (id: string) => string,
  *   rowAttrs: (deal: object, i: number) => object}) => Node}} [extraTab]
  *   onglet de plus sur l'écran de partie, entre Scores et Courbe. `deals` : les donnes calculées ; `rowAttrs` : attributs
  *   d'une ligne de tableau qui ouvre la donne

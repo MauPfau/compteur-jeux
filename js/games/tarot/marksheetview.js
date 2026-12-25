@@ -2,8 +2,12 @@
 import { h, tone } from '../../ui.js';
 import { CONTRACTS } from './scoring.js';
 import { markSheet } from './marksheet.js';
+import { POSITION_NAMES, sheetOrder } from './positions.js';
 
-export function markSheetView({ ids, deals, name, rowAttrs }) {
+export function markSheetView({ game, ids: tableOrder, deals, name, rowAttrs }) {
+  const positions = game.options?.positions;
+  const placed = sheetOrder(positions, tableOrder); // null : partie sans positions
+  const ids = placed ?? tableOrder;
   const { rows, digits, totals, balance } = markSheet(ids, deals);
   const pair = (plus, minus, cls = '') => [
     h('td', { class: `plus ${cls}` }, plus),
@@ -13,6 +17,9 @@ export function markSheetView({ ids, deals, name, rowAttrs }) {
     h('table', { class: 'scores marks', style: `--columns: ${ids.length * 2}; --digits: ${digits}` },
       h('caption', { class: 'sr-only' }, 'Feuille de marque : gains (+) et pertes (−) de chaque joueur, par donne.'),
       h('thead', {},
+        placed && h('tr', {},
+          h('th', { scope: 'row' }, 'Position'),
+          ids.map((id) => h('th', { scope: 'colgroup', colspan: 2, class: 'plus' }, POSITION_NAMES[positions[id]]))),
         h('tr', {},
           h('th', { scope: 'row' }, 'Nom'),
           ids.map((id) => h('th', { scope: 'colgroup', colspan: 2, class: 'plus', title: name(id) }, name(id)))),

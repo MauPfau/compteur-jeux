@@ -2,8 +2,9 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-25: (propriétaire) Tarot : positions Nord, Sud, Est, Ouest facultatives, à 4 joueurs, fixées à la création. Elles sont proposées dans le sens du jeu (Nord, Ouest, Sud, Est) et modifiables par échange ; seule la Feuille FFT change (ligne Position, colonnes dans l'ordre Nord, Sud, Est, Ouest).
 2026-12-25: (propriétaire) Tarot : nombre de donnes facultatif, fixé à la création ; l'app annonce la fin sans bloquer l'ajout d'une donne. Demandes venues de joueurs.
-2026-12-25: (propriétaire) Feuille de marque FFT dans un onglet à part : le tableau actuel garde la case du preneur et « gagnée de 11 ». Sans n° de table, position ni points cardinaux, qui servent en tournoi.
+2026-12-25: (propriétaire) Feuille de marque FFT dans un onglet à part : le tableau actuel garde la case du preneur et « gagnée de 11 ». Sans n° de table ni n° de position, qui servent en tournoi.
 2026-12-25: (Claude) `extraTab` du type de jeu ajoute un onglet à l'écran de partie commun, qui ne cite toujours aucun jeu.
 2026-12-24: (propriétaire) 7 Wonders Duel : une seule feuille par partie, qui la termine ; les suprématies comptent dans les victoires mais pas dans les moyennes ; une victoire partagée compte pour les deux.
 2026-12-24: (Claude) 7 Wonders Duel a son propre écran (`gameView`) et son propre calcul (`compute`), comme Magic : la feuille commune par joueur ne convient ni au militaire (un seul joueur) ni aux suprématies.

@@ -453,6 +453,13 @@ input.target { max-width: 8em; }
 .announce-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .announce-buttons .btn { justify-content: space-between; padding: 0 10px; text-align: left; line-height: 1.2; }
 
+/* Positions à la table : le nom et ses quatre places, l'un sous l'autre sur un très petit écran */
+.check-line.flush { margin-top: 0; }
+.position-row { display: grid; grid-template-columns: 5em minmax(0, 1fr); align-items: center; gap: var(--s2); margin-top: var(--s2); }
+.position-row .seg button { padding: 4px 0; font-size: 0.88rem; }
+.position-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 350px) { .position-row { grid-template-columns: minmax(0, 1fr); gap: var(--s1); } }
+
 /* Feuilles de score : tableau par ligne, liens vers les feuilles, saisie d'une feuille */
 .sheet-options { font-weight: 600; margin: 0 0 var(--s3); text-align: center; }
 table.sheets { table-layout: fixed; }
