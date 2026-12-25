@@ -4,13 +4,13 @@ import { CONTRACTS } from './scoring.js';
 import { markSheet } from './marksheet.js';
 
 export function markSheetView({ ids, deals, name, rowAttrs }) {
-  const { rows, totals, balance } = markSheet(ids, deals);
+  const { rows, digits, totals, balance } = markSheet(ids, deals);
   const pair = (plus, minus, cls = '') => [
     h('td', { class: `plus ${cls}` }, plus),
-    h('td', { class: cls }, minus),
+    h('td', { class: `minus ${cls}` }, minus),
   ];
   return h('div', { class: 'score-wrap' },
-    h('table', { class: 'scores marks' },
+    h('table', { class: 'scores marks', style: `--columns: ${ids.length * 2}; --digits: ${digits}` },
       h('caption', { class: 'sr-only' }, 'Feuille de marque : gains (+) et pertes (−) de chaque joueur, par donne.'),
       h('thead', {},
         h('tr', {},
@@ -20,7 +20,7 @@ export function markSheetView({ ids, deals, name, rowAttrs }) {
           h('th', { scope: 'col' }, 'Contrat'),
           ids.map((id) => [
             h('th', { scope: 'col', class: 'plus', 'aria-label': `${name(id)}, plus` }, '+'),
-            h('th', { scope: 'col', 'aria-label': `${name(id)}, moins` }, '−'),
+            h('th', { scope: 'col', class: 'minus', 'aria-label': `${name(id)}, moins` }, '−'),
           ]))),
       h('tbody', {}, rows.map(({ deal, cells }, i) => h('tr', rowAttrs(deal, i),
         h('td', { class: 'deal-num' }, h('span', { class: 'contract' }, `${i + 1}.\u00a0${CONTRACTS[deal.contract]?.label ?? '?'}`)),
@@ -29,6 +29,6 @@ export function markSheetView({ ids, deals, name, rowAttrs }) {
         h('tr', {}, h('td', {}, 'Total'), ids.map((id) => pair(totals[id].plus, totals[id].minus))),
         h('tr', { class: 'balance' }, h('td', {}, 'Bilan'), ids.map((id) => {
           const n = balance[id];
-          return pair(n >= 0 ? n : null, n < 0 ? `−${-n}` : null, tone(n));
+          return pair(n >= 0 ? n : null, n < 0 && h('span', {}, `−${-n}`), tone(n));
         })))));
 }

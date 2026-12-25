@@ -60,3 +60,11 @@ test('à 5 joueurs, le bilan est le total de la partie', () => {
   assert.deepEqual(balance, result.totals);
   assert.equal(Object.values(balance).reduce((s, n) => s + n, 0), 0);
 });
+
+test('largeur des colonnes : chiffres du plus grand total, 3 au moins', () => {
+  const digits = (n) => markSheet(['a', 'b'], [{ deal: {}, result: { scores: { a: n, b: -n } } }]).digits;
+  assert.equal(digits(42), 3);
+  assert.equal(digits(998), 3);
+  assert.equal(digits(1746), 4);
+  assert.equal(markSheet(['a', 'b'], []).digits, 3);
+});

@@ -386,18 +386,27 @@ table.scores tfoot td { border-top: 2px solid var(--game); font-weight: 700; fon
 .cell-note { display: block; color: var(--muted); font-size: var(--t-xs); font-weight: 400; }
 td.taker { background: var(--game-soft); border-radius: 8px; }
 
-/* Feuille de marque : deux colonnes (+ et −) par joueur, serrées pour tenir à quatre joueurs sur un téléphone */
-table.marks { font-size: 0.8rem; }
+/* Feuille de marque : deux colonnes (+ et −) par joueur, toutes de la même largeur, même vides.
+   Elles ne descendent pas sous la largeur du plus grand nombre : au-delà, le tableau défile dans son cadre. */
 .score-wrap:has(> table.marks) { padding-right: 4px; }
-table.marks th, table.marks td { padding: 9px 1.5px; }
+table.marks {
+  --first: 4.2rem;
+  table-layout: fixed; font-size: 0.75rem;
+  min-width: calc(var(--first) + var(--columns) * (var(--digits) * 0.43rem + 4px));
+}
+table.marks th, table.marks td { padding: 9px 1px; text-align: center; }
+table.marks thead th { font-size: inherit; max-width: none; }
+table.marks th:first-child, table.marks td:first-child { width: var(--first); padding-left: 10px; }
+table.marks td.deal-num { min-width: 0; max-width: none; font-size: inherit; overflow-wrap: normal; }
 table.marks tbody td { height: 44px; }
-table.marks thead th { text-align: center; max-width: 0; }
-table.marks thead th.plus[colspan] { font-size: inherit; }
-table.marks th:first-child, table.marks td:first-child { padding-left: 10px; }
-table.marks td.deal-num { min-width: 0; max-width: none; font-size: 0.75rem; overflow-wrap: normal; }
-table.marks .plus { border-left: 1px solid var(--line); }
-table.marks tfoot td { font-size: 0.75rem; }
-table.marks tfoot .balance td { border-top: 1px solid var(--line); }
+table.marks tfoot td { font-size: inherit; }
+table.marks thead tr + tr, table.marks tfoot .balance td { border-top: 1px solid var(--line); }
+table.marks .plus { border-left: 2px solid var(--line); }
+table.marks .minus { border-left: 1px dashed var(--line); }
+table.marks .balance .minus { border-left: none; }
+/* Bilan négatif : les chiffres restent centrés sous le total, le signe dépasse à gauche (case + vide) */
+table.marks .balance span { display: inline-block; margin-left: -0.6em; }
+@media (min-width: 400px) { table.marks { --first: 5.6rem; } }
 
 /* Aperçu d'une donne */
 .preview {

@@ -2,6 +2,7 @@
 
 Traps met in this project: `YYYY-MM-DD: what went wrong. What to do instead.` Delete what is no longer true.
 
+2026-12-25: Feuille FFT publiée avec des colonnes + écrasées : un tableau à largeur automatique réduit à presque rien une colonne sans valeur. Pour des colonnes régulières, `table-layout: fixed`, et essayer aussi une partie courte où des joueurs n'ont rien dans une colonne.
 2026-12-24: Avec plusieurs doigts posés, le navigateur n'envoie pas de `click`. Sur un écran partagé, compter l'appui au `pointerup` (js/games/magic/press.js), et garder `click` pour le clavier et les lecteurs d'écran.
 2026-12-24: Une erreur de saisie se place dans `.sticky-action`, au-dessus du bouton (`problemBox` de js/views/dealform.js) : ailleurs, elle finit hors de l'écran sur les longs formulaires.
 2026-12-24: Changer CACHE dans sw.js à chaque publication, même sans nouveau fichier : le cache hors ligne est alors refait d'un bloc. Mettre à jour le numéro dans tests/sw.test.js.
