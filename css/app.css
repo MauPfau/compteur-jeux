@@ -780,7 +780,8 @@ body:has(.lg-night) { min-height: 100dvh; }
 .lg-path li { white-space: nowrap; }
 .lg-path .todo { color: var(--text); }
 .lg-path .current > :first-child { padding: 1px 8px; border-radius: 999px; background: var(--game); color: var(--on-game); font-weight: 700; }
-.lg-card-note { display: block; line-height: 1.25; }
+.lg-card-name { min-height: var(--tap); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.lg-power { margin: 0 0 var(--s3); font-size: var(--t-sm); }
 .lg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: var(--s2) 0; }
 .lg-pick {
   min-height: 44px; padding: 2px var(--s2); border: 0; border-radius: var(--r-sm); background: var(--game-soft); color: var(--game-ink);
