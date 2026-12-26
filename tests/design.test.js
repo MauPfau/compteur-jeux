@@ -74,11 +74,11 @@ test('tuile : qui mène la partie en cours', () => {
   assert.equal(leaderText(uno, store), null);
 });
 
-test('tuile : une équipe mène au pluriel, des feuilles à remplir se comptent', () => {
+test('tuile : une équipe mène au pluriel, des catégories à compter se comptent', () => {
   const c = open(coinche, ['Anne', 'Benoît', 'Chloé', 'David']);
   assert.equal(leaderText(coinche, c.store), '4 joueurs');
   const h = open(harmonies, ['Anne', 'Benoît']);
-  assert.equal(leaderText(harmonies, h.store), 'Feuilles remplies : 0 sur 2');
+  assert.equal(leaderText(harmonies, h.store), 'Catégories comptées : 0 sur 6');
 });
 
 test('ordre des tuiles : la partie en cours la plus récente devant, sinon le dernier jeu joué', () => {

@@ -1,0 +1,374 @@
+{
+  "app": "compteur-harmonies",
+  "exportedAt": "2026-12-24T20:00:34.000Z",
+  "version": 1,
+  "players": [
+    {
+      "id": "b8e348f5-004a-4ef0-aa24-6f3a1ef118c5",
+      "name": "Anne",
+      "createdAt": 1798142401000
+    },
+    {
+      "id": "17cd54a2-9521-4442-8aaf-b91c7e4b1377",
+      "name": "Benoît",
+      "createdAt": 1798142402000
+    }
+  ],
+  "games": [
+    {
+      "id": "993258a2-4935-47e1-b84f-19903ba48172",
+      "createdAt": 1798142403000,
+      "updatedAt": 1798142409000,
+      "finishedAt": 1798142408000,
+      "playerIds": [
+        "b8e348f5-004a-4ef0-aa24-6f3a1ef118c5",
+        "17cd54a2-9521-4442-8aaf-b91c7e4b1377"
+      ],
+      "options": {
+        "side": "A",
+        "spirits": true,
+        "sanctuaries": true,
+        "whispers": true
+      },
+      "deals": [
+        {
+          "id": "b7fd3211-8fd3-45b2-af82-78255aa2aeb7",
+          "createdAt": 1798142404000,
+          "playerId": "b8e348f5-004a-4ef0-aa24-6f3a1ef118c5",
+          "trees": [
+            2,
+            1,
+            1
+          ],
+          "mountains": [
+            1,
+            2,
+            0
+          ],
+          "fields": 2,
+          "buildings": 2,
+          "water": 4,
+          "animals": [
+            16,
+            9
+          ],
+          "spirit": 10,
+          "sanctuaries": [
+            5,
+            4
+          ],
+          "whispers": {
+            "alone": 2,
+            "shared": 1
+          },
+          "cubes": null
+        },
+        {
+          "id": "516f5892-2849-4551-bf83-0f8128a0dd66",
+          "createdAt": 1798142406000,
+          "playerId": "17cd54a2-9521-4442-8aaf-b91c7e4b1377",
+          "trees": [
+            0,
+            0,
+            0
+          ],
+          "mountains": [
+            0,
+            0,
+            0
+          ],
+          "fields": 0,
+          "buildings": 0,
+          "water": 0,
+          "animals": [],
+          "spirit": 0,
+          "sanctuaries": [],
+          "whispers": {
+            "alone": 0,
+            "shared": 0
+          },
+          "cubes": null
+        }
+      ]
+    },
+    {
+      "id": "a5f3aedd-23c7-4c5b-b635-d14c219413f2",
+      "createdAt": 1798142410000,
+      "updatedAt": 1798142416000,
+      "finishedAt": 1798142415000,
+      "playerIds": [
+        "b8e348f5-004a-4ef0-aa24-6f3a1ef118c5",
+        "17cd54a2-9521-4442-8aaf-b91c7e4b1377"
+      ],
+      "options": {
+        "side": "B",
+        "spirits": true,
+        "sanctuaries": true,
+        "whispers": true
+      },
+      "deals": [
+        {
+          "id": "bde52d60-f753-420c-9805-05923660e6c6",
+          "createdAt": 1798142411000,
+          "playerId": "b8e348f5-004a-4ef0-aa24-6f3a1ef118c5",
+          "trees": [
+            2,
+            1,
+            1
+          ],
+          "mountains": [
+            1,
+            2,
+            0
+          ],
+          "fields": 2,
+          "buildings": 2,
+          "water": 4,
+          "animals": [
+            16,
+            9
+          ],
+          "spirit": 10,
+          "sanctuaries": [
+            5,
+            4
+          ],
+          "whispers": {
+            "alone": 2,
+            "shared": 1
+          },
+          "cubes": null
+        },
+        {
+          "id": "75679a2c-aece-4e5b-9c49-dd42cf73da52",
+          "createdAt": 1798142413000,
+          "playerId": "17cd54a2-9521-4442-8aaf-b91c7e4b1377",
+          "trees": [
+            0,
+            0,
+            0
+          ],
+          "mountains": [
+            0,
+            0,
+            0
+          ],
+          "fields": 0,
+          "buildings": 0,
+          "water": 1,
+          "animals": [],
+          "spirit": 0,
+          "sanctuaries": [],
+          "whispers": {
+            "alone": 0,
+            "shared": 0
+          },
+          "cubes": null
+        }
+      ]
+    },
+    {
+      "id": "af4d1356-0411-4d58-bf3c-a875aae05096",
+      "createdAt": 1798142417000,
+      "updatedAt": 1798142423000,
+      "finishedAt": 1798142422000,
+      "playerIds": [
+        "b8e348f5-004a-4ef0-aa24-6f3a1ef118c5",
+        "17cd54a2-9521-4442-8aaf-b91c7e4b1377"
+      ],
+      "options": {
+        "side": "C",
+        "spirits": true,
+        "sanctuaries": true,
+        "whispers": true
+      },
+      "deals": [
+        {
+          "id": "d14a82f9-d517-4797-8ce8-2511ec26699c",
+          "createdAt": 1798142418000,
+          "playerId": "b8e348f5-004a-4ef0-aa24-6f3a1ef118c5",
+          "trees": [
+            2,
+            1,
+            1
+          ],
+          "mountains": [
+            1,
+            2,
+            0
+          ],
+          "fields": 2,
+          "buildings": 2,
+          "water": 4,
+          "animals": [
+            16,
+            9
+          ],
+          "spirit": 10,
+          "sanctuaries": [
+            5,
+            4
+          ],
+          "whispers": {
+            "alone": 2,
+            "shared": 1
+          },
+          "cubes": null
+        },
+        {
+          "id": "2bef4d8d-0d03-4e0b-961b-d7c18b3198ae",
+          "createdAt": 1798142420000,
+          "playerId": "17cd54a2-9521-4442-8aaf-b91c7e4b1377",
+          "trees": [
+            0,
+            0,
+            0
+          ],
+          "mountains": [
+            0,
+            0,
+            0
+          ],
+          "fields": 0,
+          "buildings": 0,
+          "water": 0,
+          "animals": [],
+          "spirit": 0,
+          "sanctuaries": [],
+          "whispers": {
+            "alone": 0,
+            "shared": 0
+          },
+          "cubes": null
+        }
+      ]
+    },
+    {
+      "id": "592059e8-bd76-4d1c-81ac-0a54370bf10e",
+      "createdAt": 1798142424000,
+      "updatedAt": 1798142430000,
+      "finishedAt": 1798142429000,
+      "playerIds": [
+        "b8e348f5-004a-4ef0-aa24-6f3a1ef118c5",
+        "17cd54a2-9521-4442-8aaf-b91c7e4b1377"
+      ],
+      "options": {
+        "side": "D",
+        "spirits": true,
+        "sanctuaries": true,
+        "whispers": true
+      },
+      "deals": [
+        {
+          "id": "a175ad86-e68d-4253-8d10-772d2f3812d4",
+          "createdAt": 1798142425000,
+          "playerId": "b8e348f5-004a-4ef0-aa24-6f3a1ef118c5",
+          "trees": [
+            2,
+            1,
+            1
+          ],
+          "mountains": [
+            1,
+            2,
+            0
+          ],
+          "fields": 2,
+          "buildings": 2,
+          "water": 4,
+          "animals": [
+            16,
+            9
+          ],
+          "spirit": 10,
+          "sanctuaries": [
+            5,
+            4
+          ],
+          "whispers": {
+            "alone": 2,
+            "shared": 1
+          },
+          "cubes": null
+        },
+        {
+          "id": "8e2a6378-8083-435d-8aed-8f57f4cbaa4c",
+          "createdAt": 1798142427000,
+          "playerId": "17cd54a2-9521-4442-8aaf-b91c7e4b1377",
+          "trees": [
+            0,
+            0,
+            0
+          ],
+          "mountains": [
+            0,
+            0,
+            0
+          ],
+          "fields": 0,
+          "buildings": 0,
+          "water": 0,
+          "animals": [],
+          "spirit": 0,
+          "sanctuaries": [],
+          "whispers": {
+            "alone": 0,
+            "shared": 0
+          },
+          "cubes": null
+        }
+      ]
+    },
+    {
+      "id": "cbce181a-cf8f-4674-ae95-7d1fe5e75a2b",
+      "createdAt": 1798142431000,
+      "updatedAt": 1798142433000,
+      "finishedAt": null,
+      "playerIds": [
+        "b8e348f5-004a-4ef0-aa24-6f3a1ef118c5",
+        "17cd54a2-9521-4442-8aaf-b91c7e4b1377"
+      ],
+      "options": {
+        "side": "A",
+        "spirits": false,
+        "sanctuaries": false,
+        "whispers": false
+      },
+      "deals": [
+        {
+          "id": "52044daf-8b73-4780-a2d7-afea95116d36",
+          "createdAt": 1798142432000,
+          "playerId": "b8e348f5-004a-4ef0-aa24-6f3a1ef118c5",
+          "trees": [
+            2,
+            1,
+            1
+          ],
+          "mountains": [
+            1,
+            2,
+            0
+          ],
+          "fields": 2,
+          "buildings": 2,
+          "water": 4,
+          "animals": [
+            16,
+            9
+          ],
+          "spirit": 10,
+          "sanctuaries": [
+            5,
+            4
+          ],
+          "whispers": {
+            "alone": 2,
+            "shared": 1
+          },
+          "cubes": null
+        }
+      ]
+    }
+  ],
+  "currentGameId": "cbce181a-cf8f-4674-ae95-7d1fe5e75a2b"
+}

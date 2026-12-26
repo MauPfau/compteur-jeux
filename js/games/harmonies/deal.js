@@ -4,7 +4,7 @@ import { counter, keepFocus, saveDeal, problemBox } from '../../views/dealform.j
 import { openSheet, removeSheet } from '../../views/sheet.js';
 import {
   MAX_CARD, MAX_NEIGHBOURS, SPACES, cleanDeal, describeOptions, emptySheet, rows, sheetPoints, unitValues, validateDeal,
-} from './scoring.js';
+} from './legacy.js';
 
 export function dealView(ctx, gameId, askedId) {
   const { game, playerId, existing, back, locked } = openSheet(ctx, gameId, askedId);

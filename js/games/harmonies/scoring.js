@@ -1,140 +1,129 @@
-// Calcul d'une feuille de score d'Harmonies (livrets du jeu de base et de Crescendo).
-// Une feuille garde les éléments comptés sur la table, jamais les points.
+// Feuille de score d'Harmonies, en points déjà additionnés, comme la feuille du jeu.
+// `null` = pas encore compté. Les feuilles de l'ancienne forme sont converties à la lecture (legacy.js).
+import { cleanLegacy, fromLegacy, isLegacy, legacyErrors } from './legacy.js';
 
-export const SIDES = ['A', 'B', 'C', 'D'];
-
-/** Réglages au départ : le jeu de base, face A, sans module. */
-export const DEFAULTS = { side: 'A', spirits: false, sanctuaries: false, whispers: false };
-
-const MODULES = { spirits: 'Esprits', sanctuaries: 'Sanctuaires', whispers: 'Murmures' };
-
-/** Cases d'un plateau : aucun élément ne peut être compté plus de fois. */
-export const SPACES = 23;
+/** Une carte Animal ou un sanctuaire, et une autre case de la feuille. */
 export const MAX_CARD = 99;
-export const MAX_NEIGHBOURS = 6;
+export const MAX_POINTS = 200;
 
-const TREES = [1, 3, 7];
-const TREES_D = [2, 4, 9];
-const MOUNTAINS = [1, 3, 7];
-const RIVER = [0, 0, 2, 5, 8, 11, 15];
+/** Catégories qui gardent une valeur par carte ou par tuile. */
+export const CARD_KEYS = ['animals', 'sanctuaries'];
+const POINT_KEYS = ['trees', 'mountains', 'fields', 'buildings', 'water', 'spirit', 'whispers'];
 
-/** Points d'un élément, selon la face jouée (l'eau des faces A, C et D se compte à part). */
-export const unitValues = ({ side }) => ({
-  trees: side === 'D' ? TREES_D : TREES,
-  mountains: MOUNTAINS,
-  fields: side === 'D' ? 6 : 5,
-  buildings: side === 'C' ? 8 : 5,
-  island: 5,
-  sanctuary: 3,
-  whispers: { alone: 2, shared: 5 },
-});
-
-/** Points d'une rivière : 6 jetons font 15 points, puis 4 par jeton. */
-const riverValue = (length) => RIVER[length] ?? 15 + 4 * (length - 6);
-
-const sum = (list) => list.reduce((a, b) => a + b, 0);
-const bySize = (counts, values) => sum(counts.map((n, i) => n * values[i]));
+/** Réglages au départ. `side` (face du plateau) n'existe que dans les anciennes parties. */
+export const DEFAULTS = { side: null, spirits: false, sanctuaries: false, whispers: false };
+const SIDES = ['A', 'B', 'C', 'D'];
+const MODULES = { spirits: 'Esprits', sanctuaries: 'Sanctuaires', whispers: 'Murmures' };
 
 /** Message si les réglages d'une partie ne conviennent pas, sinon null. */
 export function validateOptions(options) {
-  if (!SIDES.includes(options.side)) return 'Choisis la face du plateau : A, B, C ou D.';
+  if (options.side !== null && !SIDES.includes(options.side)) return 'Choisis la face du plateau : A, B, C ou D.';
   if (Object.keys(MODULES).some((key) => typeof options[key] !== 'boolean')) return 'Réglage inconnu.';
   return null;
 }
 
-/** « Face B · Esprits ». */
+/** « Esprits · Murmures », précédé de « Face B » pour une ancienne partie. null s'il n'y a rien à dire. */
 export const describeOptions = (options) => [
-  `Face ${options.side}`, ...Object.keys(MODULES).filter((key) => options[key]).map((key) => MODULES[key]),
-].join(' · ');
+  options.side && `Face ${options.side}`, ...Object.keys(MODULES).filter((key) => options[key]).map((key) => MODULES[key]),
+].filter(Boolean).join(' · ') || null;
 
-/** Feuille vierge. `water` : longueur de la rivière, ou nombre d'îles sur la face B (toujours au moins une). */
-export const emptySheet = (playerId, options) => ({
-  playerId, trees: [0, 0, 0], mountains: [0, 0, 0], fields: 0, buildings: 0, water: options.side === 'B' ? 1 : 0,
-  animals: [], spirit: 0, sanctuaries: [], whispers: { alone: 0, shared: 0 }, cubes: null,
+/** Catégories de la partie, dans l'ordre de la feuille du jeu, avec un rappel du barème. */
+export const rows = (options) => [
+  { key: 'trees', label: 'Arbres', hint: 'Taille 1, 2, 3 : 1, 3, 7 points (face D : 2, 4, 9, et 0 sur une case aride).' },
+  { key: 'mountains', label: 'Montagnes', hint: 'Taille 1, 2, 3 : 1, 3, 7 points, si elle en touche une autre.' },
+  { key: 'fields', label: 'Champs', hint: '5 points par champ d\'au moins 2 jetons (face D : 6, si l\'un est sur une case ordinaire).' },
+  { key: 'buildings', label: 'Bâtiments', hint: '5 points avec au moins 3 couleurs autour (face C : 8 points, 4 couleurs).' },
+  { key: 'water', label: 'Eau', hint: 'Rivière de 1 à 6 jetons : 0, 2, 5, 8, 11, 15, puis 4 par jeton (face B : 5 par île).' },
+  { key: 'animals', label: 'Animaux', hint: 'Par carte, même incomplète : le plus grand nombre qui n\'a plus de cube.' },
+  options.sanctuaries && { key: 'sanctuaries', label: 'Sanctuaires', hint: 'Pour chacun, 3 points par case voisine de l\'une de ses 2 couleurs.' },
+  options.spirits && { key: 'spirit', label: 'Esprit', hint: 'Points de la carte, 0 si son cube n\'est pas posé.' },
+  options.whispers && { key: 'whispers', label: 'Murmures', hint: '2 points par cube seul, 5 par cube qui partage sa case avec un Animal ou un Esprit.' },
+].filter(Boolean);
+
+/** Feuille où rien n'est encore compté. */
+export const emptySheet = (playerId) => ({
+  playerId, points: Object.fromEntries(POINT_KEYS.map((key) => [key, null])), animals: null, sanctuaries: null, cubes: null,
 });
 
-/** Lignes utiles de la feuille, avec la condition à vérifier sur la table pour la face jouée. */
-export function rows(options) {
-  const { side } = options;
-  return [
-    { key: 'trees', label: 'Arbres', hint: side === 'D' ? 'Par taille, sans ceux posés sur une case aride.' : 'Nombre d\'arbres de chaque taille.' },
-    { key: 'mountains', label: 'Montagnes', hint: 'Par taille, seulement celles qui en touchent une autre.' },
-    { key: 'fields', label: 'Champs', hint: side === 'D' ? 'D\'au moins 2 jetons, dont un sur une case ordinaire.' : 'D\'au moins 2 jetons.' },
-    { key: 'buildings', label: 'Bâtiments', hint: `Entourés d'au moins ${side === 'C' ? 4 : 3} couleurs différentes.` },
-    side === 'B'
-      ? { key: 'water', label: 'Îles', hint: 'Zones séparées par l\'eau. Il y en a toujours au moins une.' }
-      : { key: 'water', label: 'Rivière', hint: 'Jetons de la plus longue, par le plus court chemin d\'un bout à l\'autre.' },
-    { key: 'animals', label: 'Cartes Animal', hint: 'Pour chaque carte, même incomplète : le plus grand nombre qui n\'a plus de cube.' },
-    options.spirits && { key: 'spirit', label: 'Esprit', hint: 'Points de la carte Esprit, 0 si son cube n\'est pas posé.' },
-    options.sanctuaries && { key: 'sanctuaries', label: 'Sanctuaires', hint: 'Pour chacun, cases voisines dont le jeton du dessus est de l\'une de ses 2 couleurs.' },
-    options.whispers && { key: 'whispers', label: 'Murmures', hint: 'Cubes seuls sur leur case, et cubes qui la partagent avec un Animal ou un Esprit.' },
-  ].filter(Boolean);
-}
+/** Feuille en points, quelle que soit la version qui l'a enregistrée. */
+export const toPoints = (deal, options) => (isLegacy(deal) ? fromLegacy(deal, options) : deal);
 
-const copy = (list) => (Array.isArray(list) ? [...list] : list);
+/** Valeur d'une catégorie : un nombre, une liste pour les cartes, ou null. */
+export const valueOf = (sheet, key) => (CARD_KEYS.includes(key) ? sheet[key] : sheet.points[key]);
+
+/** Nouvelle feuille avec cette valeur ; le reste ne change pas. */
+export const withValue = (sheet, key, value) => (CARD_KEYS.includes(key)
+  ? { ...sheet, [key]: value } : { ...sheet, points: { ...sheet.points, [key]: value } });
+
+const copy = (list) => (Array.isArray(list) ? [...list] : list ?? null);
 
 /** Ne garde que les champs connus d'une feuille. */
-export const cleanDeal = (input) => ({
+export const cleanDeal = (input) => (isLegacy(input) ? cleanLegacy(input) : {
   playerId: input.playerId,
-  trees: copy(input.trees),
-  mountains: copy(input.mountains),
-  fields: input.fields,
-  buildings: input.buildings,
-  water: input.water,
-  animals: copy(input.animals ?? []),
-  spirit: input.spirit ?? 0,
-  sanctuaries: copy(input.sanctuaries ?? []),
-  whispers: { alone: input.whispers?.alone ?? 0, shared: input.whispers?.shared ?? 0 },
+  points: Object.fromEntries(POINT_KEYS.map((key) => [key, input.points?.[key] ?? null])),
+  animals: copy(input.animals),
+  sanctuaries: copy(input.sanctuaries),
   cubes: input.cubes ?? null,
 });
 
 /** Remplace l'identifiant du joueur (import dans un téléphone qui le connaît déjà). */
 export const mapDeal = (deal, mapId) => ({ ...deal, playerId: mapId(deal.playerId) });
 
+const isWhole = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
+const LABELS = Object.fromEntries(rows({ spirits: true, sanctuaries: true, whispers: true }).map(({ key, label }) => [key, label]));
+
+/** Ce qui est accepté dans une catégorie, pour un message d'erreur. */
+export const limitText = (key) => (CARD_KEYS.includes(key)
+  ? `${LABELS[key]} : de 0 à ${MAX_CARD} points par ${key === 'animals' ? 'carte' : 'tuile'}`
+  : `${LABELS[key]} : un nombre entier de 0 à ${MAX_POINTS}`);
+
+/** Cette valeur convient-elle à la catégorie ? null (pas encore compté) convient toujours. */
+export const isValid = (key, value) => value === null || (CARD_KEYS.includes(key)
+  ? Array.isArray(value) && value.every((n) => isWhole(n, MAX_CARD)) : isWhole(value, MAX_POINTS));
+
 /** Problèmes d'une feuille (liste vide si tout va bien). */
 export function validateDeal(deal, playerIds, options) {
-  const isCount = (n, max = SPACES) => Number.isInteger(n) && n >= 0 && n <= max;
-  const areCounts = (list, max, length = list?.length) => Array.isArray(list) && list.length === length && list.every((n) => isCount(n, max));
-  const errors = [];
-  if (!playerIds.includes(deal.playerId)) errors.push('Joueur inconnu.');
-  if (!areCounts(deal.trees, SPACES, 3)) errors.push(`Arbres : de 0 à ${SPACES} par taille.`);
-  if (!areCounts(deal.mountains, SPACES, 3)) errors.push(`Montagnes : de 0 à ${SPACES} par taille.`);
-  if (!isCount(deal.fields)) errors.push(`Champs : de 0 à ${SPACES}.`);
-  if (!isCount(deal.buildings)) errors.push(`Bâtiments : de 0 à ${SPACES}.`);
-  if (!isCount(deal.water)) errors.push(`Eau : de 0 à ${SPACES}.`);
-  else if (options.side === 'B' && deal.water === 0) errors.push('Eau : il y a toujours au moins une île.');
-  if (!areCounts(deal.animals, MAX_CARD)) errors.push(`Cartes Animal : de 0 à ${MAX_CARD} points par carte.`);
-  if (!isCount(deal.spirit, MAX_CARD)) errors.push(`Esprit : de 0 à ${MAX_CARD} points.`);
-  if (!areCounts(deal.sanctuaries, MAX_NEIGHBOURS)) errors.push(`Sanctuaires : de 0 à ${MAX_NEIGHBOURS} cases voisines chacun.`);
-  if (!isCount(deal.whispers.alone) || !isCount(deal.whispers.shared)) errors.push(`Murmures : de 0 à ${SPACES}.`);
-  if (deal.cubes !== null && !isCount(deal.cubes, MAX_CARD)) errors.push(`Départage : de 0 à ${MAX_CARD} cubes.`);
+  if (isLegacy(deal)) return legacyErrors(deal, playerIds, options);
+  const errors = [...POINT_KEYS, ...CARD_KEYS].filter((key) => !isValid(key, valueOf(deal, key))).map((key) => `${limitText(key)}.`);
+  if (!playerIds.includes(deal.playerId)) errors.unshift('Joueur inconnu.');
+  if (deal.cubes !== null && !isWhole(deal.cubes, MAX_CARD)) errors.push(`Départage : de 0 à ${MAX_CARD} cubes.`);
   return errors;
 }
 
-/** Points de chaque ligne utile, et leur total. */
-export function sheetPoints(deal, options) {
-  const units = unitValues(options);
-  const values = {
-    trees: () => bySize(deal.trees, units.trees),
-    mountains: () => bySize(deal.mountains, units.mountains),
-    fields: () => deal.fields * units.fields,
-    buildings: () => deal.buildings * units.buildings,
-    water: () => (options.side === 'B' ? deal.water * units.island : riverValue(deal.water)),
-    animals: () => sum(deal.animals),
-    spirit: () => deal.spirit,
-    sanctuaries: () => sum(deal.sanctuaries) * units.sanctuary,
-    whispers: () => deal.whispers.alone * units.whispers.alone + deal.whispers.shared * units.whispers.shared,
-  };
-  const parts = Object.fromEntries(rows(options).map(({ key }) => [key, values[key]()]));
-  return { parts, total: sum(Object.values(parts)) };
-}
+export const sum = (list) => list.reduce((a, b) => a + b, 0);
 
-/** @returns {{scores: Record<string, number>, parts: Record<string, number>, total: number}} */
+/** @returns {{scores: Record<string, number>, parts: Record<string, number|null>, total: number}} */
 export function scoreDeal(deal, playerIds, options) {
   const errors = validateDeal(deal, playerIds, options);
   if (errors.length) throw new Error(errors.join(' '));
-  const { parts, total } = sheetPoints(deal, options);
+  const sheet = toPoints(deal, options);
+  const parts = Object.fromEntries(rows(options).map(({ key }) => {
+    const value = valueOf(sheet, key);
+    return [key, Array.isArray(value) ? sum(value) : value];
+  }));
+  const total = sum(Object.values(parts));
   return { scores: Object.fromEntries(playerIds.map((id) => [id, id === deal.playerId ? total : 0])), parts, total };
+}
+
+/** Toutes les catégories de la partie sont-elles comptées sur cette feuille ? */
+export const isComplete = (deal, options) => rows(options).every(({ key }) => valueOf(toPoints(deal, options), key) !== null);
+
+/** La catégorie est-elle comptée pour toute la table ? */
+export const isCounted = (game, key) => game.playerIds.every((id) => {
+  const deal = game.deals.find((d) => d.playerId === id);
+  return !!deal && valueOf(toPoints(deal, game.options), key) !== null;
+});
+
+/** Première catégorie qui reste à compter, après `afterKey` s'il est donné. null s'il n'y en a pas. */
+export function nextCategory(game, afterKey) {
+  const keys = rows(game.options).map(({ key }) => key);
+  return keys.slice(keys.indexOf(afterKey) + 1).find((key) => !isCounted(game, key)) ?? null;
+}
+
+/** Avancement du décompte. */
+export function progress(game) {
+  const all = rows(game.options);
+  return { label: 'Catégories comptées', done: all.filter(({ key }) => isCounted(game, key)).length, total: all.length };
 }
 
 /** Égalité en tête : le plus grand nombre de cubes Animal posés l'emporte. */
