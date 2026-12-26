@@ -105,6 +105,7 @@ export function openTools(ctx, gameId, { root, undo, finish }) {
       fold(opened, 'journal', 'Journal des changements', journal(game, name)),
       h('div', { class: 'mtg-choices' },
         h('button', { type: 'button', class: 'btn block', onclick: () => { dlg.close(); finish(); } }, 'Terminer la partie'),
+        h('a', { class: 'btn block', href: link(`/partie/${gameId}/reglages`) }, 'Modifier les réglages'),
         h('a', { class: 'btn block', href: link('/') }, 'Quitter l\'écran (la partie est gardée)'),
         h('button', { type: 'button', class: 'btn ghost block danger-text', onclick: () => removeGame(ctx, game) }, 'Supprimer cette partie')),
       h('div', { class: 'row end mtg-actions' },

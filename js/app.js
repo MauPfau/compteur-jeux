@@ -8,6 +8,7 @@ import { homeView } from './views/home.js';
 import { newGameView } from './views/newgame.js';
 import { playersView } from './views/players.js';
 import { gameView } from './views/game.js';
+import { settingsView } from './views/settings.js';
 import { backupView } from './views/backup.js';
 
 function openStorage() {
@@ -39,6 +40,7 @@ const routes = [
   [/^\/joueurs$/, () => playersView],
   [/^\/partie\/([\w-]+)$/, (type) => type.gameView ?? gameView],
   [/^\/partie\/([\w-]+)\/donne(?:\/([\w-]+))?$/, (type) => type.dealView],
+  [/^\/partie\/([\w-]+)\/reglages$/, () => settingsView],
   [/^\/stats$/, (type) => type.statsView],
   [/^\/regles$/, (type) => type.rulesView],
   [/^\/sauvegarde$/, () => backupView],
@@ -84,12 +86,12 @@ function gamePage(type, path) {
     break;
   }
   // Une page peut demander tout l'écran (classe no-nav).
-  const bare = isDealPath(path) || content?.classList.contains('no-nav');
+  const bare = isEntryPath(path) || content?.classList.contains('no-nav');
   return { content: content || notFound(link('/')), nav: !bare && navBar(path, link) };
 }
 
-// Pendant la saisie d'une donne : pas d'onglets, et pas de mise à jour qui effacerait la saisie.
-const isDealPath = (path) => /\/donne/.test(path);
+// Pendant la saisie d'une donne ou des réglages : pas d'onglets, et pas de mise à jour qui effacerait la saisie.
+const isEntryPath = (path) => /^\/partie\/[^/]+\/(donne|reglages)/.test(path);
 
 /** Habille l'app aux couleurs du jeu ouvert, barre d'état du téléphone comprise. */
 function dress(type) {
@@ -139,12 +141,12 @@ function notFound(home) {
 window.addEventListener('hashchange', () => render());
 
 // Une autre page de l'app (onglet, app installée) a modifié les données : on se met à jour,
-// sauf pendant une saisie de donne pour ne pas effacer ce qui est en cours.
+// sauf pendant une saisie pour ne pas effacer ce qui est en cours.
 window.addEventListener('storage', (e) => {
   const type = GAMES.find((g) => g.storageKey === e.key);
   if (!type || !storeOf(type).sync()) return;
   const route = currentRoute();
-  const shown = route.page === 'choice' || (route.page === 'game' && route.gameId === type.id && !isDealPath(route.path));
+  const shown = route.page === 'choice' || (route.page === 'game' && route.gameId === type.id && !isEntryPath(route.path));
   if (shown) render({ keepScroll: true });
 });
 render();

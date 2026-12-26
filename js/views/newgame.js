@@ -1,7 +1,7 @@
 // Nouvelle partie : choisir les joueurs (l'ordre de sélection = l'ordre autour de la table).
 import { h, header, toast, fill, plural, parseWhole } from '../ui.js';
 import { sideNamer, sidesOf } from '../results.js';
-import { keepFocus } from './dealform.js';
+import { keepFocus, targetField } from './dealform.js';
 
 export function newGameView({ type, store, go, link }) {
   const { min, max } = type.players;
@@ -70,12 +70,7 @@ export function newGameView({ type, store, go, link }) {
         h('label', { class: 'sr-only', for: 'new-player' }, 'Nom du nouveau joueur'),
         h('input', { id: 'new-player', type: 'text', placeholder: 'Nouveau joueur', maxlength: 30, autocomplete: 'off', enterkeyhint: 'done', value: nameText, oninput: (e) => { nameText = e.target.value; } }),
         h('button', { class: 'btn', type: 'submit' }, 'Ajouter')),
-      hasTarget && h('div', { class: 'field' },
-        h('label', { class: 'label', for: 'target' }, 'Score visé'),
-        h('input', {
-          id: 'target', class: 'target', type: 'text', inputmode: 'numeric', autocomplete: 'off', value: targetText,
-          oninput: (e) => { targetText = e.target.value; },
-        })),
+      hasTarget && targetField(targetText, (text) => { targetText = text; }),
       type.options?.view(options, (next, { redraw = true } = {}) => { options = next; if (redraw) draw(); },
         selected.map((id) => ({ id, name: store.playerName(id) }))),
       h('div', { class: 'sticky-action' },

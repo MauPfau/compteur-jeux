@@ -61,7 +61,7 @@ export function legacyErrors(deal, playerIds, options) {
   return errors;
 }
 
-/** La même feuille, en points (forme : voir scoring.js). */
+/** La même feuille, en points (forme : voir scoring.js). Une extension absente de la partie n'a pas été comptée : null, pas 0. */
 export function fromLegacy(deal, options) {
   const units = unitValues(options);
   const { playerId, trees, mountains, fields, buildings, water, animals, spirit, sanctuaries, whispers, cubes } = cleanLegacy(deal);
@@ -73,11 +73,11 @@ export function fromLegacy(deal, options) {
       fields: fields * units.fields,
       buildings: buildings * units.buildings,
       water: options.side === 'B' ? water * units.island : riverValue(water),
-      spirit,
-      whispers: whispers.alone * units.whispers.alone + whispers.shared * units.whispers.shared,
+      spirit: options.spirits ? spirit : null,
+      whispers: !options.whispers ? null : whispers.alone * units.whispers.alone + whispers.shared * units.whispers.shared,
     },
     animals,
-    sanctuaries: sanctuaries.map((n) => n * units.sanctuary),
+    sanctuaries: options.sanctuaries ? sanctuaries.map((n) => n * units.sanctuary) : null,
     cubes,
   };
 }

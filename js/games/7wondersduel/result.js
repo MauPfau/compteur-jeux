@@ -1,6 +1,7 @@
 // Écran d'une partie de 7 Wonders Duel : le résultat, ou l'invitation à le saisir.
 import { h, header, banner, fmt, fmtDate, fmtTime, plural } from '../../ui.js';
 import { removeGame } from '../../views/home.js';
+import { settingsLink } from '../../views/settings.js';
 import { ENDS, compute, describeOptions, rows } from './scoring.js';
 
 /** « Anne contre Benoît ». */
@@ -63,5 +64,6 @@ export function resultView(ctx, gameId) {
     h('div', { class: 'sticky-action' }, played
       ? h('a', { class: `btn block ${finished ? '' : 'primary big'}`, href: form }, 'Corriger le résultat')
       : h('a', { class: 'btn primary block big', href: form }, 'Saisir le résultat')),
+    settingsLink(ctx, game),
     h('button', { type: 'button', class: 'btn ghost block danger-text', style: 'margin-top:8px', onclick: () => removeGame(ctx, game) }, 'Supprimer cette partie'));
 }

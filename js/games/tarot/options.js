@@ -1,4 +1,4 @@
-// Réglages d'une partie de Tarot, choisis à la création et facultatifs : nombre de donnes prévu, positions à la table.
+// Réglages d'une partie de Tarot, choisis à la création et modifiables ensuite et facultatifs : nombre de donnes prévu, positions à la table.
 import { h, ofName, parseWhole, plural } from '../../ui.js';
 import { seg } from '../../views/dealform.js';
 import { POSITIONS, canHavePositions, completePositions, movePlayer, validPositions } from './positions.js';

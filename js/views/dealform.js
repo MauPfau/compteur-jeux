@@ -45,6 +45,14 @@ export function keepFocus(root, draw) {
   if (key) [...root.querySelectorAll('[data-key]')].find((el) => el.dataset.key === key)?.focus({ preventScroll: true });
 }
 
+/** Champ « Score visé », à la création d'une partie et dans ses réglages. */
+export const targetField = (value, onInput) => h('div', { class: 'field' },
+  h('label', { class: 'label', for: 'target' }, 'Score visé'),
+  h('input', {
+    id: 'target', class: 'target', type: 'text', inputmode: 'numeric', autocomplete: 'off', value,
+    oninput: (e) => onInput(e.target.value),
+  }));
+
 /** Page affichée quand il n'y a rien à saisir. */
 export const messagePage = (title, message, back) => h('section', { class: 'page' },
   header(title, { back }),

@@ -1,4 +1,4 @@
-// Réglages d'une partie d'Harmonies, choisis à la création.
+// Réglages d'une partie d'Harmonies, choisis à la création et modifiables ensuite.
 import { h } from '../../ui.js';
 import { field } from '../../views/dealform.js';
 

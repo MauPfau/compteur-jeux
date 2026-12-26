@@ -37,10 +37,13 @@ import { magic } from './games/magic/index.js';
  *   équipes, dans l'ordre du tableau ; `scoreDeal` rend alors un score par équipe (par défaut : un camp par joueur)
  * @property {{defaults: object, validate: (options: object) => string|null, describe: (options: object, game: object) => string|null,
  *   view: (options: object, onChange: (options: object, how?: {redraw?: boolean}) => void, players: {id: string, name: string}[]) => Node,
- *   clean?: (options: object, playerIds: string[], mapId?: (id: string) => string) => object}} [options]
- *   réglages choisis à la création. `view` reçoit les joueurs choisis ; `redraw: false` pendant une saisie de texte,
+ *   clean?: (options: object, playerIds: string[], mapId?: (id: string) => string) => object,
+ *   adapt?: (deal: object, previous: object) => object, changeHint?: string}} [options]
+ *   réglages choisis à la création, modifiables pendant la partie. `view` reçoit les joueurs choisis ; `redraw: false` pendant une saisie de texte,
  *   sinon le clavier perd le curseur. `clean` : pour des réglages par joueur, ne garde que ceux de la partie
- *   (`playerIds`), après avoir remplacé leur identifiant par `mapId` (import) ; sert aussi à convertir un texte tapé
+ *   (`playerIds`), après avoir remplacé leur identifiant par `mapId` (import) ; sert aussi à convertir un texte tapé.
+ *   `adapt` : donne déjà notée, à convertir avant un changement de réglages (`previous` : ceux d'avant) ; `changeHint` : effet
+ *   d'un changement sur ce qui est déjà noté
  * @property {{key: string, label: string, view: (data: {game: object, ids: string[], deals: object[], name: (id: string) => string,
  *   rowAttrs: (deal: object, i: number) => object}) => Node}} [extraTab]
  *   onglet de plus sur l'écran de partie, entre Scores et Courbe. `deals` : les donnes calculées ; `rowAttrs` : attributs

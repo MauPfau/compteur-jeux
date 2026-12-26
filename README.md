@@ -23,6 +23,7 @@ Pour tous les jeux (7 Wonders Duel et Magic ont leur propre écran de partie, d�
 
 - **Résultat affiché avant de valider**, et correction possible : touche une ligne du tableau pour la modifier ou la supprimer, les totaux se recalculent.
 - **Fin de partie** : classement final. Une partie terminée reste dans l'historique et peut être rouverte.
+- **Réglages modifiables pendant la partie** (extension oubliée, score visé…) : bouton « Modifier les réglages » de l'écran de partie, ou menu « Outils » à Magic. Ce qui est déjà noté est gardé ; un changement qui le contredit est refusé.
 - **Courbe** de l'évolution des scores au fil de la partie (sauf à Harmonies et à 7 Wonders, qui se comptent en une fois).
 - **Statistiques par joueur**, **règles** résumées avec le lien vers la notice officielle, et **sauvegarde** dans un fichier.
 - **Thème clair ou sombre**, selon le réglage du téléphone.

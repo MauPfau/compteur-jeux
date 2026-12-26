@@ -1,4 +1,4 @@
-// Réglages d'une partie de 7 Wonders Duel, choisis à la création : les extensions.
+// Réglages d'une partie de 7 Wonders Duel, choisis à la création et modifiables ensuite : les extensions.
 import { h } from '../../ui.js';
 import { field } from '../../views/dealform.js';
 import { EXPANSIONS } from './scoring.js';

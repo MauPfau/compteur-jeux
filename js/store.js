@@ -224,6 +224,28 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       return game;
     },
 
+    /**
+     * Change des réglages d'une partie en cours ; ceux qui ne sont pas cités restent tels quels.
+     * Refusé si une donne déjà notée ne va plus avec.
+     */
+    updateOptions(gameId, changes) {
+      const g = findGame(gameId);
+      refuseFinished(g);
+      const { options } = gameOptions({ ...g.options, ...changes }, g.playerIds);
+      if (!options) throw new Error('Ce jeu n\'a pas de réglages.');
+      if (type.targetScore !== null && !isTarget(options.target)) throw new Error(TARGET_ERROR);
+      const problem = type.options?.validate(options);
+      if (problem) throw new Error(problem);
+      const deals = g.deals.map((d) => (type.options?.adapt ? { id: d.id, createdAt: d.createdAt, ...type.options.adapt(d, g.options) } : d));
+      if (deals.some((d) => type.validateDeal(type.cleanDeal(d), g.playerIds, options).length)) {
+        throw new Error(`Réglages refusés : une ${type.dealWord} déjà notée ne va pas avec.`);
+      }
+      g.options = { ...g.options, ...options };
+      g.deals = deals;
+      g.updatedAt = now();
+      save();
+    },
+
     addDeal(gameId, input) {
       const g = findGame(gameId);
       refuseFinished(g);
@@ -438,7 +460,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
   };
 
   // Toute modification repart des données à jour du stockage.
-  for (const name of ['addPlayer', 'renamePlayer', 'deletePlayer', 'createGame', 'addDeal', 'updateDeal', 'updateSheets', 'setTieBreak',
+  for (const name of ['addPlayer', 'renamePlayer', 'deletePlayer', 'createGame', 'updateOptions', 'addDeal', 'updateDeal', 'updateSheets', 'setTieBreak',
     'deleteDeal', 'deleteGame', 'deleteGames', 'finishGame', 'reopenGame', 'setCurrentGame', 'importData']) {
     const fn = api[name];
     api[name] = (...args) => { sync(); return fn(...args); };

@@ -4,6 +4,7 @@ import { computeGame, gameEnding, pendingDeal, sideNamer, sidesOf } from '../res
 import { scoreChart } from './chart.js';
 import { deleteGamesMessage } from './home.js';
 import { sheetBoard } from './sheet.js';
+import { settingsLink } from './settings.js';
 
 let lastTab = 'scores';
 
@@ -160,6 +161,7 @@ export function gameView(ctx, gameId) {
       ], sheets ? sheets.top : played && standings()),
       sheets ? sheets.content : dealsBoard(),
       finished && h('button', { class: 'btn block', style: 'margin-top:16px', onclick: reopen }, 'Rouvrir la partie'),
+      settingsLink(ctx, game),
       h('button', { class: 'btn ghost block danger-text', style: 'margin-top:8px', onclick: remove }, 'Supprimer cette partie'),
     );
   }

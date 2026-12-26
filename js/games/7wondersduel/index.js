@@ -24,7 +24,10 @@ export const duel = {
   targetScore: null,
   signedScores: false,
   highlightHint: '',
-  options: { defaults: DEFAULTS, validate: validateOptions, describe: describeOptions, view: optionsView },
+  options: {
+    defaults: DEFAULTS, validate: validateOptions, describe: describeOptions, view: optionsView,
+    changeHint: 'Le résultat déjà noté compte 0 pour une extension ajoutée : ouvre-le pour le compléter. Une extension retirée ne compte plus, mais ses points reviennent si tu la remets.',
+  },
   cleanDeal,
   validateDeal,
   validateNew,

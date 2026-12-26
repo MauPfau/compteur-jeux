@@ -23,7 +23,10 @@ export const magic = {
   targetScore: null,
   signedScores: false,
   highlightHint: '',
-  options: { defaults: DEFAULTS, validate: validateOptions, describe: describeOptions, view: optionsView, clean: cleanOptions },
+  options: {
+    defaults: DEFAULTS, validate: validateOptions, describe: describeOptions, view: optionsView, clean: cleanOptions,
+    changeHint: 'Changer les points de vie de départ décale ceux de tous les joueurs.',
+  },
   cleanDeal,
   validateDeal,
   validateNew,

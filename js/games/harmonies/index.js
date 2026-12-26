@@ -1,6 +1,6 @@
 // Harmonies, décrit pour les écrans et les données communs (forme du type de jeu : voir js/games.js).
 import {
-  DEFAULTS, cleanDeal, describeOptions, isComplete, mapDeal, progress, rows, scoreDeal, tieBreak, validateDeal, validateOptions,
+  DEFAULTS, cleanDeal, describeOptions, isComplete, mapDeal, progress, rows, scoreDeal, tieBreak, toPoints, validateDeal, validateOptions,
 } from './scoring.js';
 import { dealView } from './deal.js';
 import { resume } from './entry.js';
@@ -24,7 +24,10 @@ export const harmonies = {
   targetScore: null,
   signedScores: false,
   highlightHint: '',
-  options: { defaults: DEFAULTS, validate: validateOptions, describe: describeOptions, view: optionsView },
+  options: {
+    defaults: DEFAULTS, validate: validateOptions, describe: describeOptions, view: optionsView, adapt: toPoints,
+    changeHint: 'Une extension ajoutée reste à compter. Une extension retirée ne compte plus, mais ses points reviennent si tu la remets.',
+  },
   sheet: { rows, isComplete, progress, resume, view: sheetView },
   tieBreak,
   cleanDeal,

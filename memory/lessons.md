@@ -2,6 +2,8 @@
 
 Traps met in this project: `YYYY-MM-DD: what went wrong. What to do instead.` Delete what is no longer true.
 
+2026-12-26: Au `hashchange`, js/app.js redessine la page avant les écouteurs des écrans (sur `window`, l'ordre d'inscription compte, pas `capture`). Un écran qui enregistre en étant quitté doit appeler `render()` ensuite, sinon la page suivante montre les anciennes données.
+2026-12-26: Un ajout à l'écran de partie commun (js/views/game.js) ne se voit pas à 7 Wonders Duel ni à Magic, qui ont le leur (`gameView`). Essayer chaque jeu de `GAMES`.
 2026-12-26: Un écran de saisie qui s'enregistre quand on le quitte effaçait ce qu'une autre page venait d'enregistrer, même sans rien toucher. Comparer la saisie à ce que l'écran affichait en s'ouvrant, pas aux données actuelles. Pour l'essayer : deux pages dans le navigateur, l'une dans une iframe.
 2026-12-25: Feuille FFT publiée avec des colonnes + écrasées : un tableau à largeur automatique réduit à presque rien une colonne sans valeur. Pour des colonnes régulières, `table-layout: fixed`, et essayer aussi une partie courte où des joueurs n'ont rien dans une colonne.
 2026-12-24: Avec plusieurs doigts posés, le navigateur n'envoie pas de `click`. Sur un écran partagé, compter l'appui au `pointerup` (js/games/magic/press.js), et garder `click` pour le clavier et les lecteurs d'écran.

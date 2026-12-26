@@ -22,7 +22,10 @@ export const sevenWonders = {
   targetScore: null,
   signedScores: false,
   highlightHint: '',
-  options: { defaults: DEFAULTS, validate: validateOptions, describe: describeOptions, view: optionsView },
+  options: {
+    defaults: DEFAULTS, validate: validateOptions, describe: describeOptions, view: optionsView,
+    changeHint: 'Une feuille déjà remplie compte 0 pour une extension ajoutée : ouvre-la pour la compléter. Une extension retirée ne compte plus, mais ses points reviennent si tu la remets.',
+  },
   sheet: { rows },
   tieBreak,
   cleanDeal,

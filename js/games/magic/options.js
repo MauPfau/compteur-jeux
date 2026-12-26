@@ -1,4 +1,4 @@
-// Réglages d'une partie de Magic, choisis à la création : mode, points de vie de départ, decks.
+// Réglages d'une partie de Magic, choisis à la création et modifiables ensuite : mode, points de vie de départ, decks.
 import { h, ofName, parseWhole } from '../../ui.js';
 import { field, seg } from '../../views/dealform.js';
 import { MAX_DECK, START } from './state.js';
