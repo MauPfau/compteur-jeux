@@ -2,6 +2,15 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-26: (propriétaire) Loup-Garou : app companion du meneur, version « assistant » (l'app connaît les pouvoirs et propose, le meneur décide), en trois étapes : base et Personnages, puis Nouvelle Lune, puis Le Village. Choix du propriétaire, qui veut toutes les extensions officielles.
+2026-12-26: (propriétaire) Loup-Garou : les rôles se notent en faisant le tour de la table après la distribution des cartes. Habitude du propriétaire comme meneur.
+2026-12-26: (Claude) Loup-Garou : l'état d'une partie n'est jamais enregistré, il est recalculé depuis le journal des actions ; annuler = retirer la dernière action. Même principe que les scores des autres jeux.
+2026-12-26: (Claude) Loup-Garou : un choix contraire aux règles est grisé, pas interdit (appui court : la raison ; appui long : on le prend). Le meneur garde la main.
+2026-12-26: (Claude) Loup-Garou : points flous du livret tranchés dans la conception, § 6, et listés dans la page Règles. Entre autres : le Loup-Garou Blanc n'est arrêté ni par le Salvateur ni par la Sorcière ; un couple de deux camps opposés gagne seul.
+2026-12-26: (Claude) Loup-Garou : cartes en jeu verrouillées dès que le tour de table commence ; ensuite on corrige le rôle d'un joueur dans Outils > Joueurs. Changer le paquet rendrait les rôles déjà notés incohérents.
+2026-12-26: (Claude) Loup-Garou : « Suivant » ignore les appuis pendant 0,4 s après un changement d'étape. Un double appui la nuit sautait une étape.
+2026-12-26: (Claude) Loup-Garou : « Masquer » couvre l'écran jusqu'à un appui maintenu, et l'accueil comme l'historique ne montrent jamais un rôle ni un nom de mort avant la fin. Des joueurs peuvent voir le téléphone.
+2026-12-26: (Claude) Loup-Garou : variantes du livret non gérées. Certaines se jouent sans rien changer à l'app, les autres changent trop de règles (conception, § 6).
 2026-12-26: (Claude) import d'un jeu dont seule la dernière donne se corrige (`editable: 'last'`, Zombicide) : les donnes sont rejouées une à une par `validateNew`, et une suite incohérente est refusée. Toute nouvelle règle de `validateNew` s'applique donc aussi aux anciennes sauvegardes.
 2026-12-26: (propriétaire) Zombicide : app companion qui garde la progression des survivants, pas un compteur de points. Campagne Fort Hendrix avec The Seven jouables, ou jeu de base seul avec la même progression (règle maison).
 2026-12-26: (propriétaire) Zombicide : un bilan à chaque fin de mission, où l'on valide ce qui est conservé, carte par carte.

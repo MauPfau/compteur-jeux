@@ -2,6 +2,9 @@
 
 Ideas and tasks not yet planned. Remove an item when it is done or dropped.
 
+- Loup-Garou, étape 2 : extension Nouvelle Lune (36 cartes Événement). Demander au propriétaire des photos de ses cartes : le livret ne donne pas tous les textes. Conception : docs/plans/2026-12-26-loup-garou-design.md.
+- Loup-Garou, étape 3 : extension Le Village (bâtiments et métiers).
+- Loup-Garou : essayer l'étape 1 pendant une vraie soirée avant de lancer l'étape 2 (lisibilité dans le noir, vitesse du tour de table).
 - Zombicide : comparer js/games/zombicide/data.js (paliers, compétences, missions) avec la feuille de campagne Fort Hendrix du propriétaire.
 - Zombicide : noms français des missions et des compétences, d'après ses livrets.
 - Tester une vraie soirée sur le téléphone, y compris en mode avion (app installée via Brave, à la nouvelle adresse depuis le 2026-12-24).

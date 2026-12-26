@@ -5,7 +5,7 @@ import { ROLES } from '../js/games/loupgarou/roles.js';
 import { DEFAULTS, cleanDeal, cleanOptions, deckProblem, mapDeal, validateChange, validateDeal } from '../js/games/loupgarou/actions.js';
 import { gameState, hasPower, neighbours, nextSeat, player, remaining } from '../js/games/loupgarou/state.js';
 import {
-  blocked, callees, bearGrowls, draftProblem, foxAnswer, nextStep, nightSteps, proposeDawn, seerAnswer, toAction,
+  blocked, callees, bearGrowls, draftProblem, foxAnswer, nextStep, nightSteps, proposeDawn, seerAnswer, targetCount, toAction,
 } from '../js/games/loupgarou/night.js';
 import { canVoteTwice, finishWith, followUps, reminders, reopen, replay, servantFor, suggestEnd, suggestTie, suggestVote } from '../js/games/loupgarou/day.js';
 import { describeAction, homeText, journal, liveText } from '../js/games/loupgarou/texts.js';
@@ -335,3 +335,29 @@ test('Joueur de Flûte : un seul joueur s\'il n\'en reste qu\'un à charmer', ()
   assert.equal(draftProblem(gameState(g), 'flute', { targets: ['d'] }), null);
 });
 
+test('sauvegarde : 20 joueurs et 8 nuits remplies tiennent en 40 Ko', () => {
+  const storage = memoryStorage();
+  const store = createStore(loupgarou, storage);
+  for (let i = 0; i < 20; i += 1) store.addPlayer(`Joueur ${i}`);
+  const ids = store.players().map((p) => p.id);
+  const roles = ['loup', 'loup', 'infect', 'grandloup', 'loupblanc', 'voyante', 'cupidon', 'sorciere', 'chasseur', 'salvateur', 'flute',
+    'ancien', 'petitefille', 'renard', 'juge', 'enfant', 'chienloup', 'soeur', 'soeur', 'corbeau'].map((r) => (ROLES[r] ? r : 'villageois'));
+  const before = storage.getItem(loupgarou.storageKey).length;
+  const game = store.createGame(ids, { deck: count(roles) });
+  roles.forEach((role, i) => store.addDeal(game.id, { kind: 'role', playerId: ids[i], role }));
+  for (let night = 0; night < 8; night += 1) {
+    store.addDeal(game.id, NIGHT);
+    for (let id = nextStep(gameState(store.game(game.id))); id; id = nextStep(gameState(store.game(game.id)))) {
+      const state = gameState(store.game(game.id));
+      const targets = ids.filter((x) => !blocked(state, id, x)).slice(0, targetCount(state, id));
+      const over = { chienloup: { choice: 'village' }, infect: { choice: 'non' }, juge: { text: 'x'.repeat(60) } }[id] ?? {};
+      store.addDeal(game.id, step(id, { ...(targets.length && { targets }), ...over }));
+    }
+    store.addDeal(game.id, dawn(dead(ids[19 - night])));
+    store.addDeal(game.id, { kind: 'note', playerId: ids[0], text: 'n'.repeat(200) });
+    store.addDeal(game.id, { kind: 'vote', result: 'none' });
+  }
+  const size = storage.getItem(loupgarou.storageKey).length - before;
+  assert.ok(store.game(game.id).deals.length > 80, 'les étapes sont bien remplies');
+  assert.ok(size < 40 * 1024, `${size} caractères`);
+});

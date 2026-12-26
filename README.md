@@ -13,6 +13,7 @@ Une web app pour compter les points pendant une soirée jeux. Au démarrage, ell
 | **7 Wonders Duel** | 2 | officiel, Repos Production, avec ou sans les extensions Panthéon et Agora ; aux points ou par suprématie |
 | **Magic** | 2 à 6 | app companion : points de vie suivis en direct, en Commander ou en Classique |
 | **Zombicide** (2e édition) | 1 à 6 | app companion : progression des survivants d'une session à l'autre, campagne Fort Hendrix ou jeu de base |
+| **Loup-Garou** (Thiercelieux) | 5 à 43 | app companion du meneur : rôles de chacun, nuit guidée étape par étape, votes et victoire ; jeu de base et extension Personnages |
 
 Chaque jeu est indépendant : ses joueurs, ses parties, ses statistiques et sa sauvegarde.
 
@@ -20,7 +21,7 @@ Chaque jeu est indépendant : ses joueurs, ses parties, ses statistiques et sa s
 
 ## Ce qu'elle fait
 
-Pour tous les jeux (7 Wonders Duel, Magic et Zombicide ont leur propre écran de partie, décrit plus bas) :
+Pour tous les jeux (7 Wonders Duel, Magic, Zombicide et Loup-Garou ont leur propre écran de partie, décrit plus bas) :
 
 - **Résultat affiché avant de valider**, et correction possible : touche une ligne du tableau pour la modifier ou la supprimer, les totaux se recalculent.
 - **Fin de partie** : classement final. Une partie terminée reste dans l'historique et peut être rouverte.
@@ -107,6 +108,19 @@ Au Skull King :
 - **Statistiques** : missions et survivants perdus par joueur, missions, niveaux Rouge et morts par personnage.
 - **À vérifier** : les paliers et les compétences viennent d'une autre extension au même système, Washington Z.C. Le jeu de base ne prévoit aucune progression : c'est une règle maison.
 
+Au Loup-Garou (le téléphone reste dans les mains du meneur) :
+
+- **Cartes en jeu** choisies en créant la partie, parmi les 29 personnages. L'app compte les cartes et les loups, et complète avec des Simples Villageois.
+- **Tour de table** après la distribution : le meneur regarde la carte de chacun et la touche. Seules les cartes restantes sont proposées.
+- **Nuit guidée** : l'app donne l'ordre d'appel, saute les personnages absents et montre quoi demander. Écran sombre, une étape à la fois.
+- **Bilan du matin** proposé d'après la nuit : protections, potions, infection, chagrin d'amour. Le meneur corrige avant de valider.
+- **Jour** : vote, égalité, Capitaine, tir du Chasseur, Servante Dévouée, Idiot du Village, et rappels utiles (l'ours grogne, qui n'a plus le droit de voter…).
+- **L'app propose, le meneur décide** : un choix déconseillé est grisé, mais un appui long le prend quand même.
+- **Outils** : notes par joueur, corrections, journal, autre mort, annuler autant d'actions que tu veux. **Masquer** cache tout l'écran d'un geste.
+- **Fin de partie** : victoire proposée, rôles de tous, récit nuit par nuit, et « Rejouer » avec les mêmes joueurs et les mêmes cartes.
+- **Statistiques** : victoires par joueur, par camp et par personnage.
+- **Pas encore là** : les extensions Nouvelle Lune et Le Village, et les variantes du livret qui changent les règles.
+
 Tes scores restent sur ton téléphone : rien n'est envoyé sur internet, et il n'y a ni compte ni publicité.
 
 ## Installer l'app sur Android
@@ -158,7 +172,7 @@ Tout nouveau fichier dans `css/`, `js/` ou `icons/` doit être ajouté à la lis
 
 ### Ajouter un jeu
 
-1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`), 7 Wonders celui d'un jeu à réglages et à feuilles de score (`options`, `sheet`, `tieBreak`), Harmonies celui d'un jeu qui remplit et affiche ces feuilles à sa façon (`sheet.resume`, `sheet.view`), le Tarot celui d'un jeu avec un onglet de plus sur l'écran de partie (`extraTab`), 7 Wonders Duel et Magic ceux de jeux avec leur propre écran de partie et leur propre calcul (`gameView`, `compute`), Zombicide celui d'un jeu sans points, où la partie s'appelle une campagne (`gameWord`, `homeText`) et où seule la dernière entrée se corrige (`editable`).
+1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`), 7 Wonders celui d'un jeu à réglages et à feuilles de score (`options`, `sheet`, `tieBreak`), Harmonies celui d'un jeu qui remplit et affiche ces feuilles à sa façon (`sheet.resume`, `sheet.view`), le Tarot celui d'un jeu avec un onglet de plus sur l'écran de partie (`extraTab`), 7 Wonders Duel et Magic ceux de jeux avec leur propre écran de partie et leur propre calcul (`gameView`, `compute`), Zombicide celui d'un jeu sans points, où la partie s'appelle une campagne (`gameWord`, `homeText`) et où seule la dernière entrée se corrige (`editable`), Loup-Garou celui d'un jeu dont l'écran suit les étapes d'un journal d'actions.
 2. L'ajouter à la liste `GAMES` de `js/games.js`.
 3. Lui donner une couleur dans `css/app.css` (`[data-game='<id>']`, en clair et en sombre) et un emblème (`emblem`) : voir `docs/charte-rendu.md`.
 4. Ajouter ses fichiers à `ASSETS` dans `sw.js`.
@@ -168,4 +182,4 @@ Sa clé de stockage doit commencer par `compteur-` et ne plus jamais changer : c
 
 ## Règles des jeux
 
-Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Au Skull King, il suit le [livret de Grandpa Beck's Games](https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf) (barème classique). À la Coinche, il suit le [règlement de la Fédération Française de Belote](https://www.ffbelote.org/wp-content/uploads/2015/11/REGLES-DE-LA-BELOTE-COINCHEE.pdf). À Harmonies, le rappel du barème suit les livrets de Libellud : [jeu de base](https://cdn.svc.asmodee.net/production-libellud/uploads/2024/03/HAR_Rules_FR.pdf), [Crescendo](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/08/HC_RULES_FR_compressed.pdf) et [Pulse](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/07/HARMONIES_PULSE_RULES_ML.pdf). À 7 Wonders et à 7 Wonders Duel, il suit les livrets de Repos Production ([7 Wonders](https://www.rprod.com/en/games/7-wonders), [Duel](https://www.rprod.com/en/games/7-wonders-duel)). Pour Magic, l'aide-mémoire renvoie aux [règles officielles de Wizards of the Coast](https://magic.wizards.com/fr/rules). Pour Zombicide, la page Règles renvoie à la [page officielle de Fort Hendrix](https://www.zombicide.com/fort-hendrix/) ; les paliers et les compétences viennent du livret de Washington Z.C. et sont regroupés dans `js/games/zombicide/data.js`. Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.
+Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Au Skull King, il suit le [livret de Grandpa Beck's Games](https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf) (barème classique). À la Coinche, il suit le [règlement de la Fédération Française de Belote](https://www.ffbelote.org/wp-content/uploads/2015/11/REGLES-DE-LA-BELOTE-COINCHEE.pdf). À Harmonies, le rappel du barème suit les livrets de Libellud : [jeu de base](https://cdn.svc.asmodee.net/production-libellud/uploads/2024/03/HAR_Rules_FR.pdf), [Crescendo](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/08/HC_RULES_FR_compressed.pdf) et [Pulse](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/07/HARMONIES_PULSE_RULES_ML.pdf). À 7 Wonders et à 7 Wonders Duel, il suit les livrets de Repos Production ([7 Wonders](https://www.rprod.com/en/games/7-wonders), [Duel](https://www.rprod.com/en/games/7-wonders-duel)). Pour Magic, l'aide-mémoire renvoie aux [règles officielles de Wizards of the Coast](https://magic.wizards.com/fr/rules). Pour Zombicide, la page Règles renvoie à la [page officielle de Fort Hendrix](https://www.zombicide.com/fort-hendrix/) ; les paliers et les compétences viennent du livret de Washington Z.C. et sont regroupés dans `js/games/zombicide/data.js`. Au Loup-Garou, l'ordre d'appel et les pouvoirs suivent le [livret du Pacte des Loups-Garous de Thiercelieux](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2023/07/WerewolvesThePact_FR_Rules.pdf) ; les points qu'il laisse flous sont listés dans la page Règles. Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.

@@ -630,8 +630,8 @@ test('Joueur de Flûte : un seul joueur s\'il n\'en reste qu\'un à charmer', ()
 
 **Files:** Modify `README.md`, `CLAUDE.md`, `memory/{INDEX,decisions,backlog}.md`, `sw.js`, `tests/sw.test.js`. Test : `tests/loupgarou.test.js`.
 
-- [ ] **Step 1 :** Ajouter un test de taille : une partie à 20 joueurs et 8 nuits, toutes étapes remplies, avec les identifiants réels du magasin (`createStore` en mémoire), prend moins de 40 Ko dans la sauvegarde. S'il échoue, le dire au propriétaire avant de changer le format.
-- [ ] **Step 2 :** `sw.js` : `CACHE = 'compteur-v14'`. `tests/sw.test.js` : ajouter `compteur-v14` aux caches présents et `compteur-v13` aux caches supprimés.
-- [ ] **Step 3 :** README : ligne du tableau (« 5 à 43 », app companion du meneur), section « Au Loup-Garou », source des règles. CLAUDE.md : Loup-Garou parmi les apps companion.
-- [ ] **Step 4 :** Mémoire : décisions du propriétaire (assistant, trois étapes, tour de table après la distribution, toutes les extensions officielles) et de Claude (points flous tranchés, variantes écartées, Loup-Garou Blanc non arrêté par les potions). Backlog : étapes 2 et 3, photos des 36 cartes Événement, essai pendant une vraie soirée.
-- [ ] **Step 5 :** verify → OK. Commit `docs: Loup-Garou, assistant du meneur`. Demander l'accord du propriétaire avant de fusionner et de publier.
+- [x] **Step 1 :** Ajouter un test de taille : une partie à 20 joueurs et 8 nuits, toutes étapes remplies, avec les identifiants réels du magasin (`createStore` en mémoire), prend moins de 40 Ko dans la sauvegarde. S'il échoue, le dire au propriétaire avant de changer le format.
+- [x] **Step 2 :** `sw.js` : `CACHE = 'compteur-v14'`. `tests/sw.test.js` : ajouter `compteur-v14` aux caches présents et `compteur-v13` aux caches supprimés.
+- [x] **Step 3 :** README : ligne du tableau (« 5 à 43 », app companion du meneur), section « Au Loup-Garou », source des règles. CLAUDE.md : Loup-Garou parmi les apps companion.
+- [x] **Step 4 :** Mémoire : décisions du propriétaire (assistant, trois étapes, tour de table après la distribution, toutes les extensions officielles) et de Claude (points flous tranchés, variantes écartées, Loup-Garou Blanc non arrêté par les potions). Backlog : étapes 2 et 3, photos des 36 cartes Événement, essai pendant une vraie soirée.
+- [x] **Step 5 :** verify → OK. Commit `docs: Loup-Garou, assistant du meneur`. Demander l'accord du propriétaire avant de fusionner et de publier.
