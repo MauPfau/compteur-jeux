@@ -1,0 +1,131 @@
+// Zombicide : progression des survivants, bilan de mission, statistiques et sauvegarde.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { MISSIONS, SURVIVORS } from '../js/games/zombicide/data.js';
+import {
+  CAMPAIGN_DEFAULTS, DEFAULTS, campaignState, cleanDeal, cleanOptions, countMissions, describeEntry, freeSurvivors, homeText, isPending,
+  liveText, mapDeal, nextMission, rewardsDue, suggestEnd, validateChange, validateDeal, validateNew, validateOptions,
+} from '../js/games/zombicide/state.js';
+
+const team = [{ id: 'm1', survivor: 'Michelle', playerId: 'a' }, { id: 'm2', survivor: 'Homelander', playerId: 'b' }];
+const game = (deals, extra) => ({ playerIds: ['a', 'b'], options: { ...DEFAULTS, team }, finishedAt: null, deals, ...extra });
+const rep = (memberId, over = {}) => ({ memberId, state: 'up', orange: false, red: false, extra: 0, rewards: [], gear: [], feats: [], replacement: null, ...over });
+const mission = (id, reports, over = {}) => ({ kind: 'mission', mission: id, won: true, penny: true, done: true, reports, ...over });
+const of = (g, id) => campaignState(g).members.find((m) => m.id === id);
+const m1 = mission('h1', [
+  rep('m1', { orange: true, red: true, rewards: [{ kind: 'skill', name: 'Lifesaver' }], gear: [{ name: 'Machette', kept: true }, { name: 'Pistolet', kept: false }], feats: ['Contaminé'] }),
+  rep('m2', { orange: true }),
+]);
+const deathOf = (playerId) => mission('h2', [
+  rep('m1', { state: 'dead', orange: true, replacement: { id: 'm3', survivor: 'Karl', playerId } }), rep('m2', { state: 'absent' })]);
+const death = deathOf('a');
+
+test('une mission met les fiches à jour', () => {
+  assert.deepEqual(of(game([m1]), 'm1'), { id: 'm1', survivor: 'Michelle', playerId: 'a', alive: true, diedIn: null,
+    xp: 2, skills: ['Lifesaver'], bonus: 0, gear: ['Machette'], feats: ['Contaminé'], played: 1 });
+  assert.equal(of(game([m1]), 'm2').xp, 1);
+});
+test('K.-O. : matériel perdu, survivant gardé', () => {
+  const s = of(game([m1, mission('h2', [rep('m1', { state: 'ko' }), rep('m2')])]), 'm1');
+  assert.deepEqual([s.alive, s.gear, s.xp], [true, [], 2]);
+});
+test('n\'a pas joué : rien ne change', () => {
+  const s = of(game([m1, mission('h2', [rep('m1', { state: 'absent' }), rep('m2')])]), 'm1');
+  assert.deepEqual([s.gear, s.xp, s.played], [['Machette'], 2, 1]);
+});
+test('mort et remplaçant, puis annulation', () => {
+  const g = game([m1, death]);
+  assert.deepEqual([of(g, 'm1').alive, of(g, 'm1').diedIn], [false, 'h2']);
+  assert.deepEqual(of(g, 'm3'), { id: 'm3', survivor: 'Karl', playerId: 'a', alive: true, diedIn: null,
+    xp: 0, skills: [], bonus: 0, gear: [], feats: ['Contaminé'], played: 0 });
+  const undone = game([m1]);
+  assert.equal(of(undone, 'm3'), undefined);
+  assert.deepEqual([of(undone, 'm1').alive, of(undone, 'm1').gear], [true, ['Machette']]);
+});
+test('bilan en attente : rien n\'est encore compté', () => {
+  const draft = { ...m1, done: false, reports: [rep('m1', { orange: true }), rep('m2', { state: null })] };
+  assert.ok(isPending(draft));
+  assert.deepEqual(validateDeal(cleanDeal(draft), ['a', 'b'], game([]).options), []);
+  assert.equal(of(game([draft]), 'm1').xp, 0);
+  assert.equal(nextMission(game([draft])), 'h1');
+});
+test('récompenses dues : oubliées ou deux paliers d\'un coup', () => {
+  const due = (xp, skills, bonus) => rewardsDue({ xp, skills, bonus });
+  assert.deepEqual([due(1, [], 0), due(2, [], 0), due(5, [], 0), due(5, ['x'], 1), due(20, [], 0), due(0, ['x'], 0)], [0, 1, 2, 0, 7, 0]);
+});
+test('correction et arrivée', () => {
+  const g = game([m1, { kind: 'fix', memberId: 'm1', xp: 7, gear: [] }, { kind: 'join', member: { id: 'm3', survivor: 'Karl', playerId: null }, replaces: null }]);
+  assert.deepEqual([of(g, 'm1').xp, of(g, 'm1').gear, of(g, 'm1').skills], [7, [], ['Lifesaver']]);
+  assert.deepEqual([of(g, 'm3').alive, of(g, 'm3').feats], [true, []]);
+  assert.equal(countMissions(g), 1);
+});
+test('entrées refusées', () => {
+  const { options } = game([]);
+  const ok = (d, o = options) => validateDeal(cleanDeal(d), ['a', 'b'], o).length === 0;
+  assert.ok(ok(m1));
+  assert.ok(!ok(mission('b3', [rep('m1')])), 'mission d\'une autre campagne');
+  assert.ok(!ok(mission('h1', [rep('m1', { red: true })])), 'Rouge sans Orange');
+  assert.ok(!ok(mission('h1', [rep('m1', { state: null })])), 'survivant non rempli');
+  assert.ok(!ok(mission('h1', [rep('m1', { gear: [{ name: 'Machette', kept: null }] })])), 'carte non validée');
+  assert.ok(!ok(mission('h1', [rep('m1'), rep('m1')])));
+  assert.ok(!ok({ kind: 'fix', memberId: 'm1', xp: -1 }));
+  assert.ok(!ok({ kind: 'autre' }));
+});
+test('entrées refusées selon la campagne', () => {
+  assert.equal(validateNew(m1, game([])), null);
+  assert.ok(validateNew(mission('h1', [rep('m1')]), game([])), 'il manque un survivant vivant');
+  assert.ok(validateNew(mission('h3', [rep('m1'), rep('m2')]), game([m1, death])), 'm1 est mort');
+  const join = (survivor, id = 'm9') => ({ kind: 'join', member: { id, survivor, playerId: null }, replaces: null });
+  assert.equal(validateNew(join('Wayne'), game([])), null);
+  assert.ok(validateNew(join('michelle'), game([])), 'déjà dans la campagne');
+  assert.ok(validateNew(join('Wayne', 'm1'), game([])));
+  const full = { ...DEFAULTS, team: SURVIVORS.hendrix.map((survivor, i) => ({ id: `m${i + 1}`, survivor, playerId: null })) };
+  assert.ok(validateNew(join('Amy'), game([], { options: full })), 'déjà 6 vivants');
+});
+test('prochaine mission et fin proposée', () => {
+  assert.equal(nextMission(game([m1])), 'h2');
+  assert.equal(nextMission(game([{ ...m1, won: false }])), 'h1');
+  assert.equal(suggestEnd(game([m1])), null);
+  assert.equal(suggestEnd(game([{ ...m1, penny: false }])).won, false);
+  assert.equal(suggestEnd(game([mission('h1', [rep('m1', { state: 'ko' }), rep('m2', { state: 'ko' })])])).reason, 'Plus personne debout.');
+  assert.equal(suggestEnd(game([mission('h1', [rep('m1', { state: 'ko' }), rep('m2', { state: 'absent' })])])), null);
+  assert.equal(suggestEnd(game([{ ...m1, mission: 'h10' }])).won, true);
+});
+test('réglages : équipe figée après la première entrée, joueur modifiable', () => {
+  const { options } = game([]);
+  const swap = [{ ...team[0], survivor: 'Karl' }, team[1]];
+  assert.equal(validateChange({ ...options, team: swap }, game([])), null);
+  assert.ok(validateChange({ ...options, team: swap }, game([m1])));
+  assert.ok(validateChange({ ...options, campaign: 'base' }, game([m1])));
+  assert.equal(validateChange({ ...options, keepGear: false, team: [{ ...team[0], playerId: 'b' }, team[1]] }, game([m1])), null);
+  assert.ok(validateOptions({ ...options, team: [] }));
+  assert.ok(validateOptions({ ...options, team: [team[0], { ...team[1], survivor: 'MICHELLE' }] }));
+});
+test('import : les joueurs suivent dans l\'équipe et les remplaçants', () => {
+  const up = (id) => id.toUpperCase();
+  assert.deepEqual(cleanOptions(game([]).options, ['A', 'B'], up).team.map((m) => m.playerId), ['A', 'B']);
+  assert.equal(mapDeal(death, up).reports[0].replacement.playerId, 'A');
+  assert.equal(mapDeal({ kind: 'join', member: { id: 'm4', survivor: 'Riley', playerId: null }, replaces: null }, up).member.playerId, null);
+});
+test('jeu de base : 26 missions, ni Penny ni extension', () => {
+  const options = { ...DEFAULTS, campaign: 'base', ...CAMPAIGN_DEFAULTS.base, team };
+  const g = game([mission('b0', [rep('m1', { gear: null }), rep('m2', { gear: null })], { penny: null })], { options });
+  assert.deepEqual(validateDeal(cleanDeal(g.deals[0]), ['a', 'b'], options), []);
+  assert.equal(campaignState(g).penny, null);
+  assert.equal(MISSIONS.base.length, 26);
+  assert.deepEqual(Object.keys(freeSurvivors(g)), ['base']);
+});
+test('textes', () => {
+  assert.equal(liveText(game([m1])), 'Fort Hendrix · prochaine : M2 Digital Clues');
+  assert.deepEqual(homeText(game([m1]), (id) => id.toUpperCase()), { title: 'Fort Hendrix', detail: 'A et B · 1 mission', status: 'Non terminée' });
+  assert.equal(homeText(game([m1, { kind: 'end', won: false }], { finishedAt: 1 }), String).status, 'Perdue');
+  assert.equal(describeEntry(m1, game([m1])), 'M1 Gathering the Braves : réussie');
+});
+test('ressusciter ou remplacer : jamais plus de 6 vivants, jamais deux successeurs', () => {
+  const lone = { kind: 'join', member: { id: 'm4', survivor: 'Riley', playerId: null }, replaces: 'm1' };
+  assert.ok(validateNew(lone, game([m1])), 'm1 est vivant');
+  assert.ok(validateNew(lone, game([m1, death])), 'm1 a déjà un remplaçant');
+  const plain = mission('h2', [rep('m1', { state: 'dead' }), rep('m2')]);
+  assert.equal(validateNew(lone, game([m1, plain])), null);
+  assert.deepEqual(of(game([m1, plain, lone]), 'm4').feats, ['Contaminé']);
+});

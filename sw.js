@@ -83,6 +83,8 @@ const ASSETS = [
   './js/games/uno/scoring.js',
   './js/games/uno/stats.js',
   './js/games/uno/statsview.js',
+  './js/games/zombicide/data.js',
+  './js/games/zombicide/state.js',
   './js/results.js',
   './js/routes.js',
   './js/sheetstats.js',
