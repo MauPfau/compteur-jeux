@@ -49,6 +49,7 @@ const ASSETS = [
   './js/games/harmonies/statsview.js',
   './js/games/harmonies/symbols.js',
   './js/games/loupgarou/actions.js',
+  './js/games/loupgarou/night.js',
   './js/games/loupgarou/roles.js',
   './js/games/loupgarou/state.js',
   './js/games/magic/board.js',

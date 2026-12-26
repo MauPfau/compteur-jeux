@@ -260,7 +260,7 @@ test('import : tous les joueurs cités suivent', () => {
 
 **Joueurs grisés** : mort (« Mort. ») ; `salvateur` (« Déjà protégé la nuit dernière. ») ; `loups` et `grandloup` sur un `wolf` (« C'est un loup. ») ; `loupblanc` sur un non-`wolf` (« Ce n'est pas un loup. ») ou lui-même ; `flute` sur lui-même (« C'est lui. ») ou déjà charmé (« Déjà charmé. ») ; `voyante` et `enfant` sur eux-mêmes (« C'est lui. »).
 
-- [ ] **Step 1 : Écrire les tests**
+- [x] **Step 1 : Écrire les tests**
 
 ```js
 test('ordre d\'appel : première nuit, puis les suivantes', () => {
@@ -356,9 +356,9 @@ test('fermer l\'app ou annuler : on retrouve la même étape', () => {
 });
 ```
 
-- [ ] **Step 2 :** `npm test` → échec.
-- [ ] **Step 3 :** Écrire `night.js`. `nightVictims` et `foxAnswer`, dont l'état a besoin, restent dans `state.js` et sont réexportés : pas d'import circulaire.
-- [ ] **Step 4 :** verify → OK. **Step 5 :** Commit `feat: nuit du Loup-Garou, ordre d'appel et bilan proposé`.
+- [x] **Step 2 :** `npm test` → échec.
+- [x] **Step 3 :** Écrire `night.js`. `nightVictims` et `foxAnswer`, dont l'état a besoin, restent dans `state.js` et sont réexportés : pas d'import circulaire.
+- [x] **Step 4 :** verify → OK. **Step 5 :** Commit `feat: nuit du Loup-Garou, ordre d'appel et bilan proposé`.
 
 ### Task 4 : Le jour, la fin, les textes et les statistiques
 

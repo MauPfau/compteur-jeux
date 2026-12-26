@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { ROLES } from '../js/games/loupgarou/roles.js';
 import { DEFAULTS, cleanDeal, cleanOptions, deckProblem, mapDeal, validateChange, validateDeal } from '../js/games/loupgarou/actions.js';
 import { gameState, hasPower, neighbours, nextSeat, player, remaining } from '../js/games/loupgarou/state.js';
+import {
+  blocked, callees, bearGrowls, foxAnswer, nextStep, nightSteps, proposeDawn, seerAnswer,
+} from '../js/games/loupgarou/night.js';
 
 const IDS = [...'abcdefghijklmnopqrstuvwxyz'];
 const count = (roles) => roles.reduce((d, r) => ({ ...d, [r]: (d[r] ?? 0) + 1 }), {});
@@ -78,5 +81,97 @@ test('import : tous les joueurs cités suivent', () => {
   assert.deepEqual(mapDeal(cleanDeal({ kind: 'fix', lovers: ['a', 'b'] }), up).lovers, ['A', 'B']);
   assert.deepEqual(mapDeal(cleanDeal({ kind: 'fix', heal: true }), up).heal, true);
   assert.deepEqual(mapDeal(cleanDeal({ kind: 'end', team: 'village', winnerIds: ['a'] }), up).winnerIds, ['A']);
+});
+
+test('ordre d\'appel : première nuit, puis les suivantes', () => {
+  const g = play(table('comedien', 'cupidon', 'voyante', 'renard', 'juge', 'soeur', 'soeur', 'frere', 'frere', 'frere', 'enfant', 'chienloup',
+    'salvateur', 'loup', 'infect', 'grandloup', 'loupblanc', 'sorciere', 'flute'), { kind: 'setup', actor: ['ancien', 'chasseur', 'idiot'] }, NIGHT);
+  const first = ['comedien', 'cupidon', 'voyante', 'renard', 'juge', 'soeurs', 'freres', 'enfant', 'chienloup', 'salvateur', 'loups', 'infect', 'grandloup', 'sorciere', 'flute'];
+  assert.deepEqual(nightSteps(gameState(g)), first);
+  assert.equal(nextStep(gameState(g)), 'comedien');
+  assert.equal(nextStep(at(g, step('comedien', { skipped: true }))), 'cupidon');
+  assert.ok(nightSteps(at(g, on('cupidon', 'a', 'b'))).includes('amoureux'));
+  assert.deepEqual(nightSteps(at(g, dawn(), NIGHT)), ['comedien', 'voyante', 'renard', 'salvateur', 'loups', 'loupblanc', 'infect', 'grandloup', 'sorciere', 'flute']);
+});
+test('Salvateur : protège, mais pas deux nuits de suite', () => {
+  const g = play(table('loup', 'salvateur', 'villageois', 'villageois'), NIGHT, on('salvateur', 'c'));
+  assert.deepEqual(proposeDawn(at(g, on('loups', 'c'))), { deaths: [], saved: [{ playerId: 'c', why: 'protege' }] });
+  assert.equal(blocked(at(g, dawn(), NIGHT), 'salvateur', 'c'), 'Déjà protégé la nuit dernière.');
+  assert.equal(blocked(at(g, dawn(), NIGHT, step('salvateur', { skipped: true }), dawn(), NIGHT), 'salvateur', 'c'), null);
+});
+test('Sorcière : deux potions la même nuit, une seule victime sauvée', () => {
+  const g = play(table('loup', 'grandloup', 'sorciere', 'villageois', 'villageois', 'villageois'), NIGHT, on('loups', 'd'), on('grandloup', 'e'));
+  const s = at(g, step('sorciere', { heal: 'd', poison: 'f' }));
+  assert.deepEqual(proposeDawn(s), { deaths: [dead('e', 'grandloup'), dead('f', 'sorciere')], saved: [{ playerId: 'd', why: 'gueri' }] });
+  assert.deepEqual(s.potions, { heal: false, poison: false });
+});
+test('amoureux : le chagrin suit', () => {
+  const g = play(table('loup', 'cupidon', 'villageois', 'villageois'), NIGHT, on('cupidon', 'c', 'd'), on('loups', 'c'));
+  assert.deepEqual(proposeDawn(gameState(g)).deaths, [dead('c'), dead('d', 'chagrin')]);
+});
+test('infection : malgré la protection, et le pouvoir reste', () => {
+  const g = play(table('infect', 'voyante', 'villageois', 'salvateur'), NIGHT, on('salvateur', 'b'), on('loups', 'b'), step('infect', { choice: 'oui' }));
+  const s = gameState(g);
+  assert.deepEqual([proposeDawn(s).deaths, of(s, 'b').wolf, of(s, 'b').infected], [[], true, true]);
+  const next = at(g, dawn(), NIGHT);
+  assert.deepEqual([nightSteps(next), callees(next, 'loups')], [['voyante', 'salvateur', 'loups'], ['a', 'b']]);
+});
+test('Ancien : survit une fois, même à l\'infection', () => {
+  const g = play(table('infect', 'ancien', 'villageois'), NIGHT, on('loups', 'b'), step('infect', { choice: 'oui' }));
+  assert.deepEqual([proposeDawn(gameState(g)).saved, of(gameState(g), 'b').wolf], [[{ playerId: 'b', why: 'ancien' }], false]);
+  assert.deepEqual(proposeDawn(at(g, dawn(), NIGHT, on('loups', 'b'))).deaths, [dead('b')]);
+});
+test('Petite Fille surprise : elle meurt à la place, même protégée', () => {
+  const g = play(table('loup', 'petitefille', 'salvateur', 'villageois'), NIGHT, on('salvateur', 'b'), step('loups', { targets: ['d'], caught: true }));
+  assert.deepEqual(proposeDawn(gameState(g)).deaths, [dead('b')]);
+});
+test('Grand-Méchant-Loup : plus de seconde victime dès qu\'un loup est mort', () => {
+  const g = table('loup', 'grandloup', 'villageois', 'villageois');
+  assert.ok(nightSteps(at(g, NIGHT)).includes('grandloup'));
+  assert.ok(!nightSteps(at(g, out('a'), NIGHT)).includes('grandloup'));
+});
+test('Chevalier : le premier loup à sa gauche meurt la nuit suivante', () => {
+  const g = play(table('villageois', 'chevalier', 'villageois', 'loup', 'loup'), NIGHT, on('loups', 'b'), dawn(dead('b')));
+  assert.equal(of(gameState(g), 'd').alive, true);
+  assert.deepEqual(proposeDawn(at(g, NIGHT)).deaths, [dead('d', 'rouille')]);
+});
+test('Voyante, Chien-Loup et Loup-Garou Blanc', () => {
+  const g = play(table('loupblanc', 'chienloup', 'voyante', 'villageois'), NIGHT, step('chienloup', { choice: 'loups' }));
+  assert.deepEqual([callees(gameState(g), 'loups'), seerAnswer(gameState(g), 'b')], [['a', 'b'], 'chienloup']);
+  assert.deepEqual(proposeDawn(at(g, dawn(), NIGHT, on('loupblanc', 'b'))).deaths, [dead('b', 'blanc')]);
+});
+test('infecté : l\'ours grogne toujours, le Joueur de Flûte n\'est plus appelé', () => {
+  const hit = (role) => play(table('infect', 'villageois', role, 'villageois', 'villageois'), NIGHT, on('loups', 'c'), step('infect', { choice: 'oui' }), dawn());
+  assert.equal(bearGrowls(gameState(hit('ours'))), true);
+  assert.equal(seerAnswer(gameState(hit('ours')), 'c'), 'ours', 'la carte ne change pas');
+  assert.deepEqual(nightSteps(at(hit('flute'), NIGHT)), ['loups']);
+});
+test('Renard et Montreur d\'Ours : voisins vivants', () => {
+  const g = table('renard', 'loup', 'villageois', 'ours', 'villageois', 'villageois');
+  assert.deepEqual([foxAnswer(gameState(g), 'c'), foxAnswer(gameState(g), 'e')], [true, false]);
+  assert.equal(at(g, NIGHT, on('renard', 'e')).foxLost, true);
+  assert.equal(at(g, NIGHT, on('renard', 'c')).foxLost, false);
+  assert.equal(bearGrowls(gameState(g)), false);
+  assert.equal(bearGrowls(at(g, out('c'))), true);
+});
+test('Comédien : emprunte un pouvoir pour une nuit', () => {
+  const g = play(table('loup', 'comedien', 'villageois', 'villageois'), { kind: 'setup', actor: ['voyante', 'salvateur', 'chasseur'] }, NIGHT, step('comedien', { choice: 'voyante' }));
+  assert.deepEqual([nightSteps(gameState(g)), callees(gameState(g), 'voyante')], [['comedien', 'voyante', 'loups'], ['b']]);
+  const s = at(g, dawn(), NIGHT);
+  assert.deepEqual([s.actor, s.actorPower], [['salvateur', 'chasseur'], null]);
+});
+test('Voleur : prend une carte du centre, appelée la même nuit', () => {
+  const g = { ...table('loup', 'voleur', 'villageois', 'villageois', 'villageois'), options: { deck: { loup: 1, voleur: 1, villageois: 3, voyante: 1, cupidon: 1 } } };
+  assert.deepEqual(gameState(g).center, ['voyante', 'cupidon']);
+  const s = at(g, NIGHT, step('voleur', { choice: 'cupidon' }));
+  assert.deepEqual([of(s, 'b').role, of(s, 'b').first, nextStep(s)], ['cupidon', 'voleur', 'cupidon']);
+});
+test('fermer l\'app ou annuler : on retrouve la même étape', () => {
+  const g = play(table('loup', 'voyante', 'villageois', 'villageois'), NIGHT, on('voyante', 'a'), on('loups', 'c'));
+  assert.equal(nextStep(gameState(JSON.parse(JSON.stringify(g)))), null);
+  const day = play(g, dawn(dead('c')));
+  assert.deepEqual([gameState(day).phase, of(gameState(day), 'c').alive], ['day', false]);
+  const undone = gameState({ ...day, deals: day.deals.slice(0, -1) });
+  assert.deepEqual([undone.phase, nextStep(undone), of(undone, 'c').alive, proposeDawn(undone).deaths], ['night', null, true, [dead('c')]]);
 });
 
