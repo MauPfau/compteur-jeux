@@ -1,13 +1,13 @@
 // Statistiques par joueur, communes aux jeux à feuilles de score.
-import { computeGame } from './results.js';
+import { computeGame, isSheetComplete } from './results.js';
 
 const mean = (list) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : null);
 
 /**
- * Statistiques par joueur sur toutes les feuilles remplies.
+ * Statistiques par joueur sur toutes les feuilles entièrement remplies.
  * - partie gagnée = 1er (ex æquo compris) d'une partie terminée ;
  * - `parts` : points moyens par ligne, sur les parties où cette ligne existait (null sinon).
- * @param {{scoreDeal: Function, tieBreak?: object}} type
+ * @param {{scoreDeal: Function, tieBreak?: object, sheet?: object}} type
  * @param {string[]} keys lignes possibles d'une feuille
  */
 export function sheetStats(type, keys, state) {
@@ -23,7 +23,9 @@ export function sheetStats(type, keys, state) {
       d.finished++;
       if (rank === 1) d.won++;
     }
-    for (const { deal, result } of deals) if (result) data.get(deal.playerId)?.sheets.push(result);
+    for (const { deal, result } of deals) {
+      if (result && isSheetComplete(type, deal, game.options)) data.get(deal.playerId)?.sheets.push(result);
+    }
   }
 
   return state.players.map(({ id, name }) => {

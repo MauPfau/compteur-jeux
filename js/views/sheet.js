@@ -4,9 +4,16 @@ import { h, header, fmt, ofName, parseWhole, toast, confirmDialog, capital } fro
 import { missingSheets, nameList, openTie, topTie } from '../results.js';
 import { messagePage } from './dealform.js';
 
+/** Avancement de la saisie : feuilles remplies, ou ce que compte le jeu. */
+const steps = (type, game) => type.sheet.progress?.(game) ?? {
+  label: `${capital(type.dealWord)}s remplies`, done: game.playerIds.length - missingSheets(type, game).length, total: game.playerIds.length,
+};
+
 /** « Feuilles remplies : 2 sur 3 ». */
-export const progress = (type, game) => (
-  `${capital(type.dealWord)}s remplies : ${game.playerIds.length - missingSheets(type, game).length} sur ${game.playerIds.length}`);
+export function progress(type, game) {
+  const { label, done, total } = steps(type, game);
+  return `${label} : ${done} sur ${total}`;
+}
 
 /** « Égalité entre Anne et Bob. Pièces : Anne 4, Bob 6. Le plus grand nombre l'emporte. » entries : [nom, valeur][]. */
 export function tieText(label, entries) {
@@ -31,8 +38,10 @@ export function sheetBoard({ type, store, render, link }, game, { deals, totals 
   const missing = missingSheets(type, game);
   const sheets = new Map(deals.map(({ deal, result }) => [deal.playerId, result]));
   const href = (id) => link(`/partie/${game.id}/donne/${id}`);
+  const points = (n) => (n == null ? '—' : fmt(n));
 
   function table() {
+    if (type.sheet.view) return type.sheet.view({ game, deals, name, href: finished ? null : href });
     const column = (id) => (finished ? {} : { onclick: () => { globalThis.location.hash = href(id); } });
     return h('div', { class: 'score-wrap' },
       h('table', { class: `scores sheets ${game.playerIds.length > 4 ? 'many' : ''}`, style: `--players:${game.playerIds.length}` },
@@ -42,7 +51,7 @@ export function sheetBoard({ type, store, render, link }, game, { deals, totals 
           game.playerIds.map((id) => h('th', { scope: 'col', title: name(id), ...column(id) }, name(id))))),
         h('tbody', {}, type.sheet.rows(game.options).map(({ key, label }) => h('tr', {},
           h('th', { scope: 'row' }, label),
-          game.playerIds.map((id) => h('td', column(id), sheets.get(id) ? fmt(sheets.get(id).parts[key]) : '—'))))),
+          game.playerIds.map((id) => h('td', column(id), points(sheets.get(id)?.parts[key])))))),
         h('tfoot', {}, h('tr', {},
           h('td', {}, 'Total'),
           game.playerIds.map((id) => h('td', column(id), sheets.get(id) ? fmt(totals[id]) : '—'))))));
@@ -81,21 +90,27 @@ export function sheetBoard({ type, store, render, link }, game, { deals, totals 
 
   function actions() {
     if (finished) return null;
+    const end = () => h('button', { class: `btn block big ${openTie(type, game).length ? '' : 'primary'}`, type: 'button', onclick: finish }, 'Terminer la partie');
+    if (type.sheet.resume) {
+      return h('div', { class: 'sticky-action' }, missing.length
+        ? h('a', { class: 'btn primary block big', href: link(`/partie/${game.id}/donne`) }, type.sheet.resume(game))
+        : end());
+    }
     const filled = game.playerIds.filter((id) => sheets.has(id));
     return [
       h('div', { class: 'sticky-action' }, missing.length
         ? h('a', { class: 'btn primary block big', href: href(missing[0]) }, `Remplir la feuille ${ofName(name(missing[0]))}`)
-        : h('button', { class: `btn block big ${openTie(type, game).length ? '' : 'primary'}`, type: 'button', onclick: finish }, 'Terminer la partie')),
+        : end()),
       (filled.length > 0 || missing.length > 1) && h('div', { class: 'sheet-links' },
         missing.slice(1).map((id) => h('a', { class: 'btn', href: href(id) }, `${name(id)} : remplir`)),
         filled.map((id) => h('a', { class: 'btn', href: href(id) }, `${name(id)} : corriger`))),
     ];
   }
 
-  const done = game.playerIds.length - missing.length;
+  const { done, total } = steps(type, game);
   const filling = () => h('div', { class: 'card' },
     h('p', { class: 'item-title', role: 'status' }, `${progress(type, game)}.`),
-    h('div', { class: 'meter', 'aria-hidden': 'true' }, h('span', { style: `width:${(100 * done) / game.playerIds.length}%` })));
+    h('div', { class: 'meter', 'aria-hidden': 'true' }, h('span', { style: `width:${(100 * done) / total}%` })));
   return {
     top: missing.length ? filling() : standings(),
     content: [!missing.length && tie(), table(), actions()],

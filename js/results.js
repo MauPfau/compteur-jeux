@@ -69,9 +69,12 @@ export function gameEnding(type, game, totals, name) {
   return reached.length ? { message: targetMessage(reached.map(sideName), game.options.target), canAdd: true } : null;
 }
 
-/** Joueurs dont la feuille de score reste à remplir ([] pour un jeu sans feuilles). */
+/** Une feuille enregistrée est-elle entièrement remplie ? Toujours, si le jeu ne dit rien. */
+export const isSheetComplete = (type, deal, options) => type.sheet?.isComplete?.(deal, options) ?? true;
+
+/** Joueurs dont la feuille de score reste à remplir ou à compléter ([] pour un jeu sans feuilles). */
 export const missingSheets = (type, game) => (type.sheet
-  ? game.playerIds.filter((id) => !game.deals.some((d) => d.playerId === id)) : []);
+  ? game.playerIds.filter((id) => !game.deals.some((d) => d.playerId === id && isSheetComplete(type, d, game.options))) : []);
 
 /** Valeur de départage d'un joueur, ou null si elle n'est pas saisie. */
 const tieValue = (type, game) => type.tieBreak && ((id) => {

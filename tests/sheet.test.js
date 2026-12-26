@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
 import { computeGame, missingSheets, openTie } from '../js/results.js';
 import { ofName } from '../js/ui.js';
-import { tieText } from '../js/views/sheet.js';
+import { sheetStats } from '../js/sheetstats.js';
+import { progress, tieText } from '../js/views/sheet.js';
 
 const sheetGame = {
   id: 'feuilles', name: 'Feuilles', storageKey: 'compteur-feuilles', dealWord: 'feuille', targetScore: null, signedScores: false,
@@ -121,4 +122,84 @@ test('texte du départage', () => {
   assert.equal(tieText('Pièces', [['Anne', 4], ['Bob', 6]]), 'Égalité entre Anne et Bob. Pièces : Anne 4, Bob 6. Le plus grand nombre l\'emporte.');
   assert.equal(tieText('Pièces', [['Anne', 6], ['Bob', 6]]), 'Égalité entre Anne et Bob. Pièces : Anne 6, Bob 6. La victoire est partagée.');
   assert.equal(tieText('Pièces', [['Anne', 6], ['Bob', 6], ['Chloé', 4]]), 'Égalité entre Anne, Bob et Chloé. Pièces : Anne 6, Bob 6, Chloé 4. Anne et Bob se partagent la victoire.');
+});
+
+// Jeu dont les feuilles se remplissent peu à peu : `pts` null = pas encore compté.
+const partial = { ...sheetGame, sheet: { ...sheetGame.sheet, isComplete: (d) => d.pts !== null } };
+function setupPartial(points = [], storage = memoryStorage()) {
+  const store = createStore(partial, storage);
+  const ids = ['A', 'B', 'C'].map((n) => store.addPlayer(n).id);
+  const g = store.createGame(ids);
+  if (points.length) store.updateSheets(g.id, (sheet, id) => ({ playerId: id, pts: points[ids.indexOf(id)] }));
+  return { store, ids, g, game: () => store.game(g.id) };
+}
+
+test('toutes les feuilles d\'un coup : créées, puis modifiées en gardant leur identité', () => {
+  const { store, ids, g, game } = setupPartial();
+  const seen = [];
+  store.updateSheets(g.id, (sheet, id) => { seen.push([sheet, id]); return { playerId: id, pts: 1 }; });
+  assert.deepEqual(seen, ids.map((id) => [null, id]));
+  assert.deepEqual(game().deals.map((d) => [d.playerId, d.pts]), ids.map((id) => [id, 1]));
+  const before = game().deals.map((d) => [d.id, d.createdAt]);
+  store.updateSheets(g.id, (sheet) => ({ ...sheet, pts: sheet.pts + 1 }));
+  assert.deepEqual(game().deals.map((d) => d.pts), [2, 2, 2]);
+  assert.deepEqual(game().deals.map((d) => [d.id, d.createdAt]), before);
+});
+
+test('toutes les feuilles d\'un coup : une feuille refusée, ou une partie terminée, ne change rien', () => {
+  const { store, ids, g, game } = setupPartial([1, 2, 3]);
+  const before = JSON.stringify(game());
+  assert.throws(() => store.updateSheets(g.id, (sheet, id) => ({ ...sheet, pts: 9, playerId: id === ids[2] ? 'z' : id })), /Joueur inconnu\./);
+  assert.equal(JSON.stringify(game()), before);
+  store.finishGame(g.id);
+  assert.throws(() => store.updateSheets(g.id, (sheet) => sheet), /Cette partie est terminée\./);
+});
+
+test('deux pages ouvertes : chacune garde ce que l\'autre a enregistré', () => {
+  const storage = memoryStorage();
+  const { store, g } = setupPartial([1, 2, 3], storage);
+  const other = createStore(partial, storage);
+  store.updateSheets(g.id, (sheet) => ({ ...sheet, pts: 7 }));
+  other.updateSheets(g.id, (sheet) => ({ ...sheet, cubes: 3 }));
+  assert.deepEqual(other.game(g.id).deals.map((d) => [d.pts, d.cubes]), [[7, 3], [7, 3], [7, 3]]);
+});
+
+test('feuille incomplète : manquante pour terminer et pour importer une partie terminée', () => {
+  const { store, ids, g, game } = setupPartial([1, 2, null]);
+  assert.deepEqual(missingSheets(partial, game()), [ids[2]]);
+  assert.throws(() => store.finishGame(g.id), /Il manque la feuille de C\./);
+  const load = (patch) => {
+    const file = JSON.parse(store.exportData());
+    const to = createStore(partial, memoryStorage());
+    to.importData(JSON.stringify({ ...file, games: [{ ...file.games[0], ...patch }] }));
+    return to.games()[0];
+  };
+  assert.equal(load({}).deals[2].pts, null);
+  assert.throws(() => load({ finishedAt: 1 }), /Sauvegarde refusée : Il manque la feuille de C\./);
+});
+
+test('import : la feuille est jugée complète selon les réglages de la partie', () => {
+  const type = { ...partial, sheet: { ...partial.sheet, isComplete: (d, options) => !options.double || d.pts !== null } };
+  const store = createStore(type, memoryStorage());
+  const ids = ['A', 'B'].map((n) => store.addPlayer(n).id);
+  const g = store.createGame(ids);
+  store.updateSheets(g.id, (sheet, id) => ({ playerId: id, pts: null }));
+  store.finishGame(g.id);
+  const to = createStore(type, memoryStorage());
+  to.importData(store.exportData());
+  assert.equal(to.games().length, 1);
+});
+
+test('statistiques : une feuille incomplète ne compte pas dans les moyennes', () => {
+  const type = { ...partial, scoreDeal: (d, ids, o) => ({ ...sheetGame.scoreDeal(d, ids, o), total: d.pts, parts: { pts: d.pts } }) };
+  const { store } = setupPartial([4, 6, null]);
+  const stats = sheetStats(type, ['pts'], store.getState());
+  assert.deepEqual(stats.map((s) => [s.name, s.best, s.parts.pts]), [['B', 6, 6], ['A', 4, 4], ['C', null, null]]);
+});
+
+test('avancement : feuilles remplies, ou ce que compte le jeu', () => {
+  const { game } = setupPartial([1, 2, null]);
+  assert.equal(progress(partial, game()), 'Feuilles remplies : 2 sur 3');
+  const own = { ...partial, sheet: { ...partial.sheet, progress: () => ({ label: 'Cases', done: 1, total: 4 }) } };
+  assert.equal(progress(own, game()), 'Cases : 1 sur 4');
 });

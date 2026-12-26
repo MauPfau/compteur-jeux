@@ -45,8 +45,16 @@ import { magic } from './games/magic/index.js';
  *   rowAttrs: (deal: object, i: number) => object}) => Node}} [extraTab]
  *   onglet de plus sur l'écran de partie, entre Scores et Courbe. `deals` : les donnes calculées ; `rowAttrs` : attributs
  *   d'une ligne de tableau qui ouvre la donne
- * @property {{rows: (options: object) => {key: string, label: string}[]}} [sheet]
+ * @property {{rows: (options: object) => {key: string, label: string}[],
+ *   isComplete?: (deal: object, options: object) => boolean,
+ *   progress?: (game: object) => {label: string, done: number, total: number},
+ *   resume?: (game: object) => string,
+ *   view?: (data: {game: object, deals: object[], name: (id: string) => string, href: ((key: string) => string)|null}) => Node}} [sheet]
  *   feuilles de score : une « donne » par joueur (champ `playerId`), et `scoreDeal` rend aussi `parts`, les points par ligne
+ *   (null : pas encore compté). Facultatif, pour un jeu qui remplit toutes les feuilles ensemble, peu à peu
+ *   (`store.updateSheets`) : `isComplete`, la feuille est-elle entière ; `progress`, l'avancement affiché ; `resume`, texte
+ *   du bouton qui reprend la saisie, à la place d'un bouton par joueur ; `view`, l'affichage des feuilles, à la place du
+ *   tableau (`href` : adresse qui ouvre la saisie d'une ligne, null si la partie est terminée)
  * @property {{label: string, question?: string, value: (deal: object) => number|null, apply?: (deal: object, n: number) => object}} [tieBreak]
  *   valeur qui départage les joueurs à égalité en tête ; la plus grande l'emporte. Elle leur est demandée (`question`, `apply`),
  *   sauf sans `apply` : elle est alors déjà sur la feuille

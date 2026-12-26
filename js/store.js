@@ -260,6 +260,29 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     },
 
     /**
+     * Jeu à feuilles : change d'un coup la feuille de chaque joueur, telle qu'elle est maintenant.
+     * Si l'une d'elles est refusée, aucune ne change.
+     * @param {(sheet: object|null, playerId: string) => object} change `sheet` null : pas encore commencée
+     */
+    updateSheets(gameId, change) {
+      const g = findGame(gameId);
+      refuseFinished(g);
+      const sheets = new Map(g.playerIds.map((id) => {
+        const previous = g.deals.find((d) => d.playerId === id) ?? null;
+        const deal = type.cleanDeal(change(previous && clone(previous), id));
+        const errors = type.validateDeal(deal, g.playerIds, g.options);
+        if (errors.length) throw new Error(errors.join(' '));
+        if (deal.playerId !== id) throw new Error('Une feuille ne change pas de joueur.');
+        return [id, { id: previous?.id ?? newId(), createdAt: previous?.createdAt ?? now(), ...deal }];
+      }));
+      const known = g.deals.map((d) => d.playerId);
+      g.deals = [...known, ...g.playerIds.filter((id) => !known.includes(id))].map((id) => sheets.get(id));
+      state.currentGameId = g.id;
+      g.updatedAt = now();
+      save();
+    },
+
+    /**
      * Départage : enregistre la valeur de chaque joueur cité sur sa feuille, telle qu'elle est maintenant.
      * @param {Record<string, number>} values valeur par joueur
      */
@@ -400,7 +423,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
         }
         const nameOf = (id) => next.players.find((p) => p.id === id).name;
         const problem = deals.map((d, i) => sheetProblem(d, deals.slice(0, i), nameOf)).find(Boolean)
-          ?? (g.finishedAt ? missingProblem({ playerIds, deals }, nameOf) : null);
+          ?? (g.finishedAt ? missingProblem({ playerIds, options, deals }, nameOf) : null);
         if (problem) throw new Error(`Sauvegarde refusée : ${problem}`);
         next.games.push({
           id: g.id, createdAt: g.createdAt ?? now(), updatedAt: g.updatedAt ?? now(),
@@ -415,7 +438,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
   };
 
   // Toute modification repart des données à jour du stockage.
-  for (const name of ['addPlayer', 'renamePlayer', 'deletePlayer', 'createGame', 'addDeal', 'updateDeal', 'setTieBreak',
+  for (const name of ['addPlayer', 'renamePlayer', 'deletePlayer', 'createGame', 'addDeal', 'updateDeal', 'updateSheets', 'setTieBreak',
     'deleteDeal', 'deleteGame', 'deleteGames', 'finishGame', 'reopenGame', 'setCurrentGame', 'importData']) {
     const fn = api[name];
     api[name] = (...args) => { sync(); return fn(...args); };
