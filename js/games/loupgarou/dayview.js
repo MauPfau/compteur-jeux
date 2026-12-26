@@ -1,16 +1,20 @@
 // Écran du jour : d'abord les suites d'une mort, puis la victoire possible, les rappels et le vote.
 import { h } from '../../ui.js';
+import { fold } from '../../views/dealform.js';
 import { nameList } from '../../results.js';
 import { TEAMS, canVoteTwice, followUps, reminders, servantFor, suggestEnd, suggestTie, suggestVote } from './day.js';
 import { withLovers } from './night.js';
 import { ROLES } from './roles.js';
 import { holders, living, player } from './state.js';
 import { deathsText } from './texts.js';
-import { openCaptain, openEnd, playerGrid, toggle } from './tools.js';
+import { openCaptain, openEnd, openPlayers, playerGrid, playerRows, toggle } from './tools.js';
 
 // Victoires proposées que le meneur a écartées, par partie : elles ne sont pas redemandées à chaque action.
 const dismissed = new Map();
 const dismissedIn = (gameId) => dismissed.get(gameId) ?? new Set();
+
+/** Liste des joueurs dépliée au départ ; repliée, elle le reste les jours suivants. */
+const opened = new Set(['players']);
 
 const check = (label, checked, onChange, key) => h('label', { class: 'check-line flush' },
   h('input', { type: 'checkbox', checked, 'data-key': key, onchange: (e) => onChange(e.target.checked) }), h('span', {}, label));
@@ -146,6 +150,7 @@ export function dayView(screen) {
       h('div', { class: 'lg-stack lg-day' },
         button(!state.voted ? 'Éliminer par vote' : second ? 'Second vote (Juge Bègue)' : 'Voter encore', vote, voteDue ? 'primary big' : '', 'vote'),
         !state.captain && !state.captainLost && button('Élire le Capitaine', () => openCaptain(screen), '', 'captain')),
+      fold(opened, 'players', 'Joueurs et personnages', playerRows(state, name, (p) => openPlayers(screen, p.id))),
     ],
     next: { label: `Nuit ${state.night + 1} ›`, quiet: voteDue, onclick: () => act({ kind: 'night' }) },
   };

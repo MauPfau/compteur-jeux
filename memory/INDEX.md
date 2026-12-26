@@ -7,7 +7,7 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - backlog.md: ideas and tasks not yet planned
 
 ## Current state
-- 2026-12-26 : Loup-Garou, étape 1 (jeu de base et Personnages, app companion du meneur) publiée avec l'accord du propriétaire. Le propriétaire confirme que c'est bon sur son téléphone (2026-12-26). Conception : docs/plans/2026-12-26-loup-garou-design.md ; plan : docs/plans/2026-12-26-loup-garou-etape-1.md. Étapes 2 et 3 dans backlog.md.
+- 2026-12-26 : Loup-Garou, étape 1 (jeu de base et Personnages, app companion du meneur) publiée avec l'accord du propriétaire. Le propriétaire confirme que c'est bon sur son téléphone (2026-12-26), chemin de la nuit compris. Conception : docs/plans/2026-12-26-loup-garou-design.md ; plan : docs/plans/2026-12-26-loup-garou-etape-1.md. Étapes 2 et 3 dans backlog.md.
 - 2026-12-26 : Zombicide 2e édition (app companion : campagne, bilan de fin de mission, fiches des survivants) publié avec l'accord du propriétaire. Le propriétaire confirme que c'est bon sur son téléphone (2026-12-26). Conception : docs/plans/2026-12-26-zombicide-design.md ; plan : docs/plans/2026-12-26-zombicide.md.
 - 2026-12-26 : réglages modifiables pendant la partie (`js/views/settings.js`) et petits défauts d'Harmonies corrigés, publiés avec l'accord du propriétaire. Le propriétaire confirme que c'est bon sur son téléphone (2026-12-26).
 - 2026-12-26 : Harmonies, décompte par catégorie et feuille du jeu, publiés avec l'accord du propriétaire. Le propriétaire confirme que c'est bon sur son téléphone (2026-12-26). Conception : docs/plans/2026-12-26-harmonies-decompte-design.md ; plan : docs/plans/2026-12-26-harmonies-decompte.md.

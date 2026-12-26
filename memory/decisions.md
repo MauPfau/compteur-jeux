@@ -2,6 +2,8 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-26: (propriétaire) Loup-Garou : des pictos pour les personnages, et la liste des joueurs avec leur rôle affichée le jour.
+2026-12-26: (Claude) Loup-Garou : pictos = emojis du téléphone (rien à télécharger, pas d'illustration de l'éditeur) ; une étape terminée de la nuit ne garde que son picto, pour tenir sur un petit écran. La liste du jour se replie, et « Masquer » la cache.
 2026-12-26: (propriétaire) Loup-Garou : la nuit montre le chemin de toutes ses étapes, pour voir où on en est.
 2026-12-26: (propriétaire) Loup-Garou : app companion du meneur, version « assistant » (l'app connaît les pouvoirs et propose, le meneur décide), en trois étapes : base et Personnages, puis Nouvelle Lune, puis Le Village. Choix du propriétaire, qui veut toutes les extensions officielles.
 2026-12-26: (propriétaire) Loup-Garou : les rôles se notent en faisant le tour de la table après la distribution des cartes. Habitude du propriétaire comme meneur.

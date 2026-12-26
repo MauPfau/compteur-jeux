@@ -3,6 +3,7 @@ import { h, plural } from '../../ui.js';
 import { counter, field } from '../../views/dealform.js';
 import { cardsNeeded, deckProblem, deckSize, wolfCount } from './actions.js';
 import { deckText } from './day.js';
+import { roleLabel } from './pictos.js';
 import { ROLES } from './roles.js';
 
 const SECTIONS = [['loups', 'Loups'], ['village', 'Village'], ['ambigu', 'Ambigus'], ['solitaire', 'Solitaires']];
@@ -26,7 +27,7 @@ export function optionsView({ deck }, onChange, players, game) {
     const { name, max } = ROLES[role];
     const value = deck[role] ?? 0;
     return h('div', { class: 'counter-row' },
-      h('span', {}, name, TOGETHER.includes(role) && h('small', { class: 'muted' }, ` par ${max}`),
+      h('span', {}, roleLabel(role), TOGETHER.includes(role) && h('small', { class: 'muted' }, ` par ${max}`),
         NOTES[role] && h('small', { class: 'muted lg-card-note' }, NOTES[role])),
       counter({
         value, max, label: name, key: `card-${role}`,

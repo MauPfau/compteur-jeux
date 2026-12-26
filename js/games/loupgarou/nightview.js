@@ -6,7 +6,8 @@ import {
   MAY_SKIP_TARGET, NONE, blocked, callees, draftProblem, foxAnswer, mustSteal, nextStep, nightPlan, nightVictims, proposeDawn, seerAnswer,
   targetCount, toAction, withLovers, wolfVictim,
 } from './night.js';
-import { ROLES, STEP } from './roles.js';
+import { picto, roleLabel } from './pictos.js';
+import { STEP } from './roles.js';
 import { hasPower, holders, player } from './state.js';
 import { guarded, playerGrid, toggle } from './tools.js';
 
@@ -29,7 +30,7 @@ function curable(state) {
 /** Réponse à montrer au joueur appelé, une fois son choix fait. */
 function reply(state, stepId, [target]) {
   if (!target) return null;
-  if (stepId === 'voyante') return ROLES[seerAnswer(state, target)].name;
+  if (stepId === 'voyante') return roleLabel(seerAnswer(state, target));
   if (stepId === 'renard') return foxAnswer(state, target) ? 'Oui, au moins un loup' : 'Non, aucun loup';
   return null;
 }
@@ -44,10 +45,10 @@ function stepBody(screen, stepId, draft, set) {
   });
   switch (stepId) {
     case 'voleur': return choices([
-      ...[...new Set(state.center)].map((role) => [role, ROLES[role].name]),
+      ...[...new Set(state.center)].map((role) => [role, roleLabel(role)]),
       [NONE, 'Garder sa carte', mustSteal(state) && 'Les deux cartes sont des loups : il doit en prendre une.'],
     ], draft.choice, pick);
-    case 'comedien': return choices([...state.actor.map((role) => [role, ROLES[role].name]), [NONE, 'Aucune']], draft.choice, pick);
+    case 'comedien': return choices([...state.actor.map((role) => [role, roleLabel(role)]), [NONE, 'Aucune']], draft.choice, pick);
     case 'chienloup': return choices([['village', 'Avec le village'], ['loups', 'Avec les loups']], draft.choice, pick);
     case 'juge': return h('input', {
       type: 'text', maxlength: MAX_TEXT, autocomplete: 'off', placeholder: 'Son signe', 'aria-label': 'Son signe', value: draft.text, 'data-key': 'sign',
@@ -92,19 +93,26 @@ function stepBody(screen, stepId, draft, set) {
   }
 }
 
+const stepPicto = (id) => picto(id ? STEP[id].role ?? id : 'matin');
 /** Noms courts : toute la nuit doit tenir en deux ou trois lignes. */
 const TAGS = {
   juge: 'Juge', soeurs: 'Sœurs', freres: 'Frères', enfant: 'Enfant', loupblanc: 'Loup Blanc', infect: 'Infect', grandloup: 'Grand Loup', flute: 'Flûte',
 };
 const SPOKEN = { done: 'fait', skipped: 'étape passée', current: 'en cours', todo: 'à venir' };
 
-/** Le chemin de la nuit : ce qui est fait, où on en est, ce qui reste. */
+const MARKS = { done: '✓', skipped: '✕' };
+
+/** Le chemin de la nuit : où on en est et ce qui reste ; une étape terminée ne garde que son picto, pour tenir en peu de lignes. */
 function nightPath(state) {
   const plan = nightPlan(state);
   const morning = plan.some((s) => s.status === 'current') ? 'todo' : 'current';
-  return h('ol', { class: 'lg-path', 'aria-label': 'Étapes de la nuit' }, [...plan, { id: null, status: morning }].map(({ id, status }) => h('li', {
-    class: status, 'aria-current': status === 'current' ? 'step' : null,
-  }, h('span', {}, status === 'done' && h('span', { 'aria-hidden': 'true' }, '✓ '), id ? TAGS[id] ?? STEP[id].label : 'Matin'), h('span', { class: 'sr-only' }, `, ${SPOKEN[status]}`))));
+  return h('ol', { class: 'lg-path', 'aria-label': 'Étapes de la nuit' }, [...plan, { id: null, status: morning }].map(({ id, status }) => {
+    const label = id ? TAGS[id] ?? STEP[id].label : 'Matin';
+    const mark = MARKS[status];
+    return h('li', { class: status, 'aria-current': status === 'current' ? 'step' : null },
+      h('span', {}, stepPicto(id), mark ? h('span', { 'aria-hidden': 'true' }, mark) : label),
+      h('span', { class: 'sr-only' }, `${mark ? label : ''}, ${SPOKEN[status]}`));
+  }));
 }
 
 export function nightView(screen) {
@@ -117,7 +125,7 @@ export function nightView(screen) {
   return {
     body: [
       nightPath(state),
-      h('h2', { class: 'lg-title' }, step.title),
+      h('h2', { class: 'lg-title' }, stepPicto(stepId), step.title),
       h('p', { class: 'lg-names' }, nameList(callees(state, stepId).map(name))),
       h('p', { class: 'hint' }, step.ask),
       stepBody(screen, stepId, draft, set),
@@ -154,7 +162,7 @@ export function dawnView(screen) {
   return {
     body: [
       nightPath(state),
-      h('h2', { class: 'lg-title' }, 'Bilan du matin'),
+      h('h2', { class: 'lg-title' }, stepPicto(null), 'Bilan du matin'),
       ui.deaths.length === 0 && answer('Personne n\'est mort cette nuit.'),
       h('ul', { class: 'lg-table' }, ui.deaths.map((d) => h('li', { class: 'lg-line' },
         h('span', {}, h('span', { class: 'item-title' }, name(d.playerId)), h('small', { class: 'muted' }, CAUSES[d.cause])),

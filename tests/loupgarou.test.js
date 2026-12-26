@@ -1,7 +1,8 @@
 // Loup-Garou : personnages, actions, état, nuit, jour, fin de partie et statistiques.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ROLES } from '../js/games/loupgarou/roles.js';
+import { ROLES, STEPS } from '../js/games/loupgarou/roles.js';
+import { PICTOS } from '../js/games/loupgarou/pictos.js';
 import { DEFAULTS, cleanDeal, cleanOptions, deckProblem, mapDeal, validateChange, validateDeal } from '../js/games/loupgarou/actions.js';
 import { gameState, hasPower, neighbours, nextSeat, player, remaining } from '../js/games/loupgarou/state.js';
 import {
@@ -393,4 +394,10 @@ test('chemin de la nuit : fait, passé, en cours, à venir', () => {
   assert.deepEqual(plan(step('cupidon', { skipped: true })), ['cupidon skipped', 'voyante current', 'loups todo', 'flute todo', 'charmes todo']);
   assert.ok(nightPlan(at(g, on('cupidon', 'a', 'b'), step('voyante'), step('amoureux'), on('loups', 'e'), on('flute', 'a', 'b'), step('charmes')))
     .every((s) => s.status === 'done'));
+});
+test('pictos : un par personnage, tous différents, et un par étape de la nuit', () => {
+  const roles = Object.keys(ROLES).map((role) => PICTOS[role]);
+  assert.ok(roles.every(Boolean));
+  assert.equal(new Set(roles).size, roles.length);
+  assert.ok([...STEPS.map((s) => s.role ?? s.id), 'matin'].every((key) => PICTOS[key]));
 });

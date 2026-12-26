@@ -5,6 +5,7 @@ import { removeGame } from '../../views/home.js';
 import { CAUSES, MAX_NOTE, MAX_TEXT } from './actions.js';
 import { TEAMS, finishWith, winnersOf } from './day.js';
 import { withLovers } from './night.js';
+import { picto, roleLabel } from './pictos.js';
 import { ROLES, WOLF_CARDS } from './roles.js';
 import { living, player } from './state.js';
 import { describeAction, journal } from './texts.js';
@@ -98,8 +99,17 @@ export function tagsOf(state, p) {
   ].filter(Boolean);
 }
 
-/** La table dans l'ordre ; toucher un joueur ouvre sa fiche (note, corrections). */
-function openPlayers(screen) {
+/** La table dans l'ordre : nom, personnage et ce qu'il faut savoir de chacun, morts compris. */
+export const playerRows = (state, name, onPick) => h('ul', { class: 'lg-table' }, state.players.map((p) => h('li', {}, h('button', {
+  type: 'button', class: `lg-row ${p.alive ? '' : 'dead'}`, 'data-key': `row-${p.id}`, onclick: () => onPick(p),
+},
+h('span', { class: 'item-title' }, name(p.id)),
+h('span', {}, p.role ? roleLabel(p.role) : 'Carte pas encore vue'),
+tagsOf(state, p).length > 0 && h('small', { class: 'muted' }, tagsOf(state, p).join(' · ')),
+p.note && h('small', {}, `« ${p.note} »`)))));
+
+/** Fiche d'un joueur (note, corrections), choisi dans la liste ou ouvert directement par `playerId`. */
+export function openPlayers(screen, playerId = null) {
   const { root, name, act } = screen;
   const opened = new Set();
   const body = h('div', {});
@@ -113,13 +123,18 @@ function openPlayers(screen) {
     const note = edit.note.trim();
     if (note !== p.note && !act({ kind: 'note', playerId: p.id, text: note })) return;
     if (Object.keys(changes).length && !act({ kind: 'fix', playerId: p.id, ...changes })) return;
+    leave();
+  }
+  /** Quitte la fiche : retour à la liste, ou à l'écran d'où elle a été ouverte. */
+  function leave() {
     edit = null;
-    draw();
+    if (playerId) dlg.close();
+    else draw();
   }
 
   const sheet = (p) => [
     h('h2', {}, name(p.id)),
-    h('p', { class: 'muted' }, [ROLES[p.role]?.name, ...tagsOf(screen.state, p)].filter(Boolean).join(' · ')),
+    h('p', { class: 'muted' }, picto(p.role), [ROLES[p.role]?.name, ...tagsOf(screen.state, p)].filter(Boolean).join(' · ')),
     h('label', { class: 'fold-label', for: 'lg-note' }, 'Note'),
     h('textarea', { id: 'lg-note', class: 'lg-note', rows: 3, maxlength: MAX_NOTE, 'data-key': 'note', oninput: (e) => { edit.note = e.target.value; } }, edit.note),
     p.role && fold(opened, 'fix', 'Corriger',
@@ -129,9 +144,9 @@ function openPlayers(screen) {
       check('Joue avec les loups', edit.wolf, (on) => { edit.wolf = on; }, 'wolf'),
       check('Sous le charme du Joueur de Flûte', edit.charmed, (on) => { edit.charmed = on; }, 'charmed'),
       check('Ne vote plus', edit.voteless, (on) => { edit.voteless = on; }, 'voteless'),
-      !p.alive && button('Faire revenir en jeu', () => { if (act({ kind: 'fix', playerId: p.id, alive: true })) { edit = null; draw(); } }, 'block')),
+      !p.alive && button('Faire revenir en jeu', () => { if (act({ kind: 'fix', playerId: p.id, alive: true })) leave(); }, 'block')),
     h('div', { class: 'row end lg-foot' },
-      button('Retour', () => { edit = null; draw(); }, 'ghost'), button('Enregistrer', save, 'primary')),
+      button('Retour', leave, 'ghost'), button('Enregistrer', save, 'primary')),
   ];
 
   const list = () => {
@@ -141,13 +156,7 @@ function openPlayers(screen) {
     const dealt = state.players.some((p) => p.role);
     return [
       h('h2', {}, 'Joueurs'),
-      h('ul', { class: 'lg-table' }, state.players.map((p) => h('li', {}, h('button', {
-        type: 'button', class: `lg-row ${p.alive ? '' : 'dead'}`, 'data-key': `row-${p.id}`, onclick: () => { start(p); draw(); },
-      },
-      h('span', { class: 'item-title' }, name(p.id)),
-      h('span', {}, ROLES[p.role]?.name ?? 'Carte pas encore vue'),
-      tagsOf(state, p).length > 0 && h('small', { class: 'muted' }, tagsOf(state, p).join(' · ')),
-      p.note && h('small', {}, `« ${p.note} »`))))),
+      playerRows(state, name, (p) => { start(p); draw(); }),
       dealt && state.phase !== 'roles' && fold(opened, 'global', 'Corriger le couple et les potions',
         h('p', { class: 'hint' }, 'Touche deux joueurs pour en faire des amoureux.'),
         h('div', { class: 'chips' }, state.players.map((p) => h('button', {
@@ -164,6 +173,7 @@ function openPlayers(screen) {
     const p = edit && player(screen.state, edit.id);
     keepFocus(body, () => fill(body, p ? sheet(p) : list()));
   };
+  if (playerId) start(player(screen.state, playerId));
   draw();
   const dlg = openDialog(root, 'Joueurs', body);
 }

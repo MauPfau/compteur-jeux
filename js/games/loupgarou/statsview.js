@@ -1,12 +1,12 @@
 // Statistiques du Loup-Garou par joueur, sur toutes les parties enregistrées.
 import { h, header, plural, stat } from '../../ui.js';
-import { ROLES } from './roles.js';
+import { roleLabel } from './pictos.js';
 import { loupgarouStats } from './stats.js';
 
 const roleTable = (roles) => h('table', { class: 'contract-table' },
   h('thead', {}, h('tr', {}, ['Personnage', 'Parties', 'Victoires'].map((t) => h('th', { scope: 'col' }, t)))),
   h('tbody', {}, roles.map((r) => h('tr', {},
-    h('th', { scope: 'row' }, ROLES[r.role].name), h('td', {}, r.played), h('td', {}, r.won)))));
+    h('th', { scope: 'row' }, roleLabel(r.role)), h('td', {}, r.played), h('td', {}, r.won)))));
 
 const ratio = ({ won, played }) => `${won} / ${played}`;
 

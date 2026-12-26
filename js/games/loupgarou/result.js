@@ -2,7 +2,7 @@
 import { h, header, banner, confirmDialog, fmtDate, fmtTime, plural, toast } from '../../ui.js';
 import { removeGame } from '../../views/home.js';
 import { TEAMS, reopen, replay } from './day.js';
-import { ROLES } from './roles.js';
+import { roleLabel } from './pictos.js';
 import { gameState } from './state.js';
 import { journal } from './texts.js';
 import { journalList, tagsOf } from './tools.js';
@@ -39,7 +39,7 @@ export function resultView(ctx, game) {
       h('span', {},
         h('span', { class: 'item-title' }, name(p.id)),
         tagsOf(state, p).length > 0 && h('small', { class: 'muted' }, tagsOf(state, p).join(' · '))),
-      h('span', { class: 'lg-role' }, ROLES[p.role]?.name ?? '–', won(p) && h('small', { class: 'winner' }, 'a gagné'))))));
+      h('span', { class: 'lg-role' }, p.role ? roleLabel(p.role) : '–', won(p) && h('small', { class: 'winner' }, 'a gagné'))))));
 
   return h('section', { class: 'page' },
     header(type.name, { back: link('/') }),

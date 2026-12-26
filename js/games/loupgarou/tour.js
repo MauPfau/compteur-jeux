@@ -1,5 +1,6 @@
 // Tour de table : après la distribution, le meneur note la carte de chacun, puis règle les cas particuliers.
 import { h } from '../../ui.js';
+import { roleLabel } from './pictos.js';
 import { ROLES } from './roles.js';
 import { nextSeat, remaining, remainingCount } from './state.js';
 import { playerGrid, toggle } from './tools.js';
@@ -19,7 +20,7 @@ export function tourView({ game, state, name, act, gate }) {
           onclick: () => {
             if (gate.open()) act({ kind: 'role', playerId: id, role }); // sinon : second appui d'un double appui
           },
-        }, ROLES[role].name, n > 1 && h('small', {}, ` ×${n}`));
+        }, roleLabel(role), n > 1 && h('small', {}, ` ×${n}`));
       })),
     ],
   };
@@ -50,7 +51,7 @@ export function setupView({ game, state, name, act, ui, redraw }) {
         h('div', { class: 'lg-grid' }, cards.map((role) => h('button', {
           type: 'button', class: 'lg-pick', 'aria-pressed': ui.actor.includes(role) ? 'true' : 'false', 'data-key': `actor-${role}`,
           onclick: () => { ui.actor = toggle(ui.actor, role, wanted); redraw(); },
-        }, ROLES[role].name))),
+        }, roleLabel(role)))),
       ],
       !!deck.sectaire && [
         h('h3', {}, 'Groupes de l\'Abominable Sectaire'),

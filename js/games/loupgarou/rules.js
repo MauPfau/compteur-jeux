@@ -1,5 +1,6 @@
 // Aide-mémoire du Loup-Garou pour le meneur, écrit pour l'app (le livret officiel est lié, pas recopié).
 import { h, header } from '../../ui.js';
+import { picto } from './pictos.js';
 import { ROLES, STEPS } from './roles.js';
 
 export const WEREWOLF_RULES_URL = 'https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2023/07/WerewolvesThePact_FR_Rules.pdf';
@@ -43,7 +44,7 @@ export function rulesView() {
 
     SECTIONS.map(([side, title]) => [
       h('h2', {}, title),
-      h('ul', {}, Object.values(ROLES).filter((r) => r.side === side).map((r) => h('li', {}, h('strong', {}, r.name), ` : ${r.short}`))),
+      h('ul', {}, Object.entries(ROLES).filter(([, r]) => r.side === side).map(([role, r]) => h('li', {}, picto(role), h('strong', {}, r.name), ` : ${r.short}`))),
     ]),
 
     h('h2', {}, 'Points que le livret laisse flous'),

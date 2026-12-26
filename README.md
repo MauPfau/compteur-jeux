@@ -114,7 +114,7 @@ Au Loup-Garou (le téléphone reste dans les mains du meneur) :
 - **Tour de table** après la distribution : le meneur regarde la carte de chacun et la touche. Seules les cartes restantes sont proposées.
 - **Nuit guidée** : l'app donne l'ordre d'appel, saute les personnages absents et montre quoi demander. Écran sombre, une étape à la fois, avec le chemin de toute la nuit en haut : ce qui est fait, où on en est, ce qui reste.
 - **Bilan du matin** proposé d'après la nuit : protections, potions, infection, chagrin d'amour. Le meneur corrige avant de valider.
-- **Jour** : vote, égalité, Capitaine, tir du Chasseur, Servante Dévouée, Idiot du Village, et rappels utiles (l'ours grogne, qui n'a plus le droit de voter…).
+- **Jour** : liste des joueurs avec leur personnage, vote, égalité, Capitaine, tir du Chasseur, Servante Dévouée, Idiot du Village, et rappels utiles (l'ours grogne, qui n'a plus le droit de voter…).
 - **L'app propose, le meneur décide** : un choix déconseillé est grisé, mais un appui long le prend quand même.
 - **Outils** : notes par joueur, corrections, journal, autre mort. Le bouton **Défaire** retire la dernière action, autant de fois que tu veux. **Masquer** cache tout l'écran d'un geste.
 - **Fin de partie** : victoire proposée, rôles de tous, récit nuit par nuit, et « Rejouer » avec les mêmes joueurs et les mêmes cartes.
