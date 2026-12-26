@@ -362,3 +362,30 @@ test('réglages par joueur : ils suivent un joueur de même nom à l\'import', (
   to.importData(from.exportData());
   assert.deepEqual(to.games()[0].options.decks, { [local]: 'Elfes' });
 });
+
+test('entrée modifiable seulement si c\'est la dernière, avec les contrôles d\'une nouvelle', () => {
+  const seen = [];
+  const type = {
+    ...roundGame, isPending: undefined, editable: 'last',
+    validateNew: (deal, game) => { seen.push(game.deals.length); return null; },
+  };
+  const store = createStore(type, memoryStorage());
+  const ids = ['A', 'B'].map((n) => store.addPlayer(n).id);
+  const g = store.createGame(ids);
+  const input = { points: 1 };
+  const first = store.addDeal(g.id, input);
+  const last = store.addDeal(g.id, input);
+  assert.throws(() => store.updateDeal(g.id, first.id, input), /Seule la dernière/);
+  store.updateDeal(g.id, last.id, input);
+  assert.deepEqual(seen, [0, 1, 1]);
+});
+
+test('un jeu peut refuser un changement de réglages selon la partie', () => {
+  const type = { ...seatType, options: { ...seatType.options, validateChange: (next, game) => (game.deals.length ? 'Trop tard.' : null) } };
+  const store = createStore(type, memoryStorage());
+  const ids = ['A', 'B'].map((n) => store.addPlayer(n).id);
+  const g = store.createGame(ids);
+  store.updateOptions(g.id, { decks: { [ids[0]]: 'Elfes' } });
+  store.addDeal(g.id, { points: 1 });
+  assert.throws(() => store.updateOptions(g.id, { decks: {} }), /Trop tard/);
+});

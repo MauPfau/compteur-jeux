@@ -1,6 +1,6 @@
 // Accueil d'un jeu : partie en cours, nouvelle partie, historique (avec un mode « Trier » pour
 // sélectionner et supprimer des parties).
-import { h, header, banner, fill, fmtDate, scoreText, plural, tone, confirmDialog, toast } from '../ui.js';
+import { h, header, banner, capital, fill, fmtDate, scoreText, plural, tone, confirmDialog, toast } from '../ui.js';
 import { computeGame, missingSheets, sideNamer, sidesOf } from '../results.js';
 import { progress } from './sheet.js';
 
@@ -11,10 +11,12 @@ let selected = new Set();
 // Quitter l'accueil (changement d'adresse) termine le tri.
 globalThis.addEventListener?.('hashchange', () => { sorting = false; selected = new Set(); });
 
+const allDeals = (game) => game.deals.length;
+
 /** Texte de confirmation avant de supprimer des parties. */
-export function deleteGamesMessage(games, dealWord = 'donne') {
-  const deals = games.reduce((n, g) => n + g.deals.length, 0);
-  const what = games.length === 1 ? 'cette partie' : `ces ${games.length} parties`;
+export function deleteGamesMessage(games, dealWord = 'donne', { gameWord = 'partie', countDeals = allDeals } = {}) {
+  const deals = games.reduce((n, g) => n + countDeals(g), 0);
+  const what = games.length === 1 ? `cette ${gameWord}` : `ces ${plural(games.length, gameWord)}`;
   return `Supprimer ${what}${deals ? ` (${plural(deals, dealWord)})` : ''} ? `
     + `Les statistiques seront recalculées sans ${games.length === 1 ? 'elle' : 'elles'}. Impossible d'annuler, `
     + 'sauf en réimportant une sauvegarde faite avant.';
@@ -22,10 +24,10 @@ export function deleteGamesMessage(games, dealWord = 'donne') {
 
 /** Supprime la partie après confirmation, puis revient à l'accueil du jeu. */
 export async function removeGame({ type, store, go, link }, game) {
-  if (!await confirmDialog(deleteGamesMessage([game], type.dealWord), { ok: 'Supprimer', danger: true })) return;
+  if (!await confirmDialog(deleteGamesMessage([game], type.dealWord, type), { ok: 'Supprimer', danger: true })) return;
   try {
     store.deleteGame(game.id);
-    toast('Partie supprimée.');
+    toast(`${capital(type.gameWord ?? 'partie')} supprimée.`);
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -34,6 +36,7 @@ export async function removeGame({ type, store, go, link }, game) {
 
 export function homeView({ type, store, go, link }) {
   const root = h('section', { class: 'page' });
+  const { gameWord = 'partie' } = type;
   const namer = (g) => sideNamer(type, g.playerIds, store.playerName);
 
   function stopSorting() {
@@ -44,10 +47,10 @@ export function homeView({ type, store, go, link }) {
   async function removeSelected(history) {
     const games = history.filter((g) => selected.has(g.id));
     if (!games.length) return;
-    if (!await confirmDialog(deleteGamesMessage(games, type.dealWord), { ok: 'Supprimer', danger: true })) return;
+    if (!await confirmDialog(deleteGamesMessage(games, type.dealWord, type), { ok: 'Supprimer', danger: true })) return;
     try {
       const n = store.deleteGames(games.map((g) => g.id));
-      toast(n === 1 ? 'Partie supprimée.' : `${n} parties supprimées.`);
+      toast(n === 1 ? `${capital(gameWord)} supprimée.` : `${plural(n, gameWord)} supprimées.`);
     } catch (err) {
       toast(err.message, 'error');
     }
@@ -56,12 +59,19 @@ export function homeView({ type, store, go, link }) {
   }
 
   function gameSummary(g) {
+    const own = type.homeText?.(g, store.playerName);
+    if (own) {
+      return h('div', { class: 'grow' },
+        h('div', { class: 'item-title' }, own.title),
+        h('div', { class: 'muted small' }, `${fmtDate(g.createdAt)} · ${own.detail}`));
+    }
     return h('div', { class: 'grow' },
       h('div', { class: 'item-title' }, sidesOf(type, g.playerIds).map((s) => namer(g)(s.id)).join(', ')),
       h('div', { class: 'muted small' }, `${fmtDate(g.createdAt)} · ${plural(g.deals.length, type.dealWord)}`));
   }
 
   function gameStatus(g) {
+    if (type.homeText) return h('span', { class: g.finishedAt ? 'winner' : 'badge' }, type.homeText(g, store.playerName).status);
     if (!g.finishedAt) return h('span', { class: 'badge' }, 'Non terminée');
     const { ranking } = computeGame(type, g);
     const winners = g.deals.length ? ranking.filter((r) => r.rank === 1).map((r) => namer(g)(r.id)) : [];
@@ -111,6 +121,13 @@ export function homeView({ type, store, go, link }) {
     if (!history.length) stopSorting();
 
     const currentCard = current && !sorting && (() => {
+      const own = type.homeText?.(current, store.playerName);
+      if (own) {
+        return h('a', { class: 'card current', href: link(`/partie/${current.id}`) },
+          h('div', { class: 'card-head' }, h('span', { class: 'badge live' }, 'En cours'), h('span', { class: 'item-title' }, own.title)),
+          h('p', {}, own.detail),
+          h('span', { class: 'btn primary block' }, `Reprendre la ${gameWord}`));
+      }
       const { ranking } = computeGame(type, current);
       const filling = missingSheets(type, current).length > 0; // le classement n'a pas encore de sens
       return h('a', { class: 'card current', href: link(`/partie/${current.id}`) },
@@ -121,7 +138,7 @@ export function homeView({ type, store, go, link }) {
           ranking.map((r) => h('li', { class: r.rank === 1 ? 'first' : '' },
             h('span', {}, namer(current)(r.id)),
             h('strong', { class: tone(r.total) }, scoreText(type, r.total))))),
-        h('span', { class: 'btn primary block' }, 'Reprendre la partie'));
+        h('span', { class: 'btn primary block' }, `Reprendre la ${gameWord}`));
     })();
 
     bar = h('div', { class: 'sticky-action row' },
@@ -139,8 +156,8 @@ export function homeView({ type, store, go, link }) {
 
     fill(root,
       header(type.name, { back: '#/', backLabel: 'Choisir un autre jeu' }),
-      banner([games.length ? plural(games.length, 'partie') : 'Aucune partie'], currentCard),
-      !sorting && h('a', { class: `btn ${current ? '' : 'primary'} block big`, href: link('/nouvelle') }, '+ Nouvelle partie'),
+      banner([games.length ? plural(games.length, gameWord) : `Aucune ${gameWord}`], currentCard),
+      !sorting && h('a', { class: `btn ${current ? '' : 'primary'} block big`, href: link('/nouvelle') }, `+ Nouvelle ${gameWord}`),
       h('div', { class: 'section-head' },
         h('h2', {}, 'Historique'),
         history.length > 0 && h('button', {
@@ -151,9 +168,9 @@ export function homeView({ type, store, go, link }) {
             root.querySelector('.section-head button')?.focus();
           },
         }, sorting ? 'Terminer' : 'Trier')),
-      sorting && h('p', { class: 'hint' }, 'Coche les parties à supprimer.'),
+      sorting && h('p', { class: 'hint' }, `Coche les ${gameWord}s à supprimer.`),
       history.length === 0
-        ? h('p', { class: 'empty' }, games.length ? 'Aucune autre partie.' : 'Aucune partie pour l\'instant. Lance la première !')
+        ? h('p', { class: 'empty' }, games.length ? `Aucune autre ${gameWord}.` : `Aucune ${gameWord} pour l'instant. Lance la première !`)
         : h('ul', { class: 'list' }, history.map((g) => h('li', {}, sorting ? historyCheck(g) : historyLink(g)))),
       sorting && bar,
     );

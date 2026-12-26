@@ -1,13 +1,13 @@
 // Page d'entrée : à quoi on joue ?
-import { h, emblemUrl, fmt, plural, signed } from '../ui.js';
+import { h, capital, emblemUrl, fmt, plural, signed } from '../ui.js';
 import { computeGame, missingSheets, nameList, sideNamer, sidesOf } from '../results.js';
 import { progress } from './sheet.js';
 
 /** État d'un jeu, affiché sur sa tuile. */
-export function tileStatus(store) {
-  if (store.currentGame()) return 'Partie en cours';
+export function tileStatus(store, gameWord = 'partie') {
+  if (store.currentGame()) return `${capital(gameWord)} en cours`;
   const n = store.games().length;
-  return n ? plural(n, 'partie') : 'Aucune partie';
+  return n ? plural(n, gameWord) : `Aucune ${gameWord}`;
 }
 
 /** Où en est la partie en cours : « Anne mène avec 120 points ». null s'il n'y en a pas. */
@@ -52,8 +52,8 @@ export function choiceView({ games, storeOf }) {
       return h('li', {}, h('a', {
         class: 'tile', href: `#/${type.id}`, 'data-game': type.id, style: `--emblem:${emblemUrl(type)}`,
       },
-      live && h('span', { class: 'tile-badge' }, i === 0 ? tileStatus(store) : 'En cours'),
+      live && h('span', { class: 'tile-badge' }, i === 0 ? tileStatus(store, type.gameWord) : 'En cours'),
       h('span', { class: 'tile-name' }, type.name),
-      h('span', { class: 'tile-status' }, leaderText(type, store) ?? tileStatus(store))));
+      h('span', { class: 'tile-status' }, leaderText(type, store) ?? tileStatus(store, type.gameWord))));
     })));
 }

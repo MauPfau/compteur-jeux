@@ -63,3 +63,9 @@ test('onglets de la partie : ceux du jeu, et Scores si le dernier choisi n\'exis
   assert.equal(openTab(uno, 'feuille'), 'scores');
   assert.equal(openTab(uno, 'courbe'), 'courbe');
 });
+
+test('suppression : mot et nombre propres au jeu', () => {
+  const how = { gameWord: 'campagne', countDeals: () => 2 };
+  assert.match(deleteGamesMessage([{ deals: [{}, {}, {}] }], 'mission', how), /^Supprimer cette campagne \(2 missions\) \? /);
+  assert.match(deleteGamesMessage([{ deals: [] }, { deals: [] }], 'mission', how), /^Supprimer ces 2 campagnes \(4 missions\) \? /);
+});

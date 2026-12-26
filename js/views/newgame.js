@@ -7,6 +7,7 @@ export function newGameView({ type, store, go, link }) {
   const { min, max } = type.players;
   const selected = [];
   const hasTarget = type.targetScore !== null;
+  const { gameWord = 'partie' } = type;
   let nameText = ''; // nom tapé, pas encore ajouté
   let targetText = String(type.targetScore ?? '');
   let options = { ...type.options?.defaults }; // réglages propres au jeu
@@ -54,7 +55,7 @@ export function newGameView({ type, store, go, link }) {
     const players = store.players();
     const n = selected.length;
     fill(root, 
-      header('Nouvelle partie', { back: link('/') }),
+      header(`Nouvelle ${gameWord}`, { back: link('/') }),
       h('p', { class: 'hint' }, type.players.hint),
       players.length === 0 && h('p', { class: 'empty' }, 'Ajoute d\'abord les joueurs ci-dessous.'),
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Joueurs' },
@@ -75,7 +76,7 @@ export function newGameView({ type, store, go, link }) {
         selected.map((id) => ({ id, name: store.playerName(id) }))),
       h('div', { class: 'sticky-action' },
         h('button', { class: 'btn primary block big', disabled: n < min || n > max, onclick: start },
-          n < min ? `Choisis encore ${plural(min - n, 'joueur')}` : `Commencer à ${n} joueurs`)),
+          n < min ? `Choisis encore ${plural(min - n, 'joueur')}` : `Commencer à ${plural(n, 'joueur')}`)),
     );
   });
 

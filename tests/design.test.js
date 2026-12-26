@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GAMES } from '../js/games.js';
 import { createStore, memoryStorage } from '../js/store.js';
-import { leaderText, tileOrder } from '../js/views/choice.js';
+import { leaderText, tileOrder, tileStatus } from '../js/views/choice.js';
 import { uno } from '../js/games/uno/index.js';
 import { coinche } from '../js/games/coinche/index.js';
 import { harmonies } from '../js/games/harmonies/index.js';
@@ -116,4 +116,10 @@ test('tuile : texte propre au jeu', () => {
 test('un message bref ne bloque pas les boutons qu\'il recouvre', () => {
   const start = css.indexOf('.toast {');
   assert.match(css.slice(start, css.indexOf('}', start)), /pointer-events: none/);
+});
+
+test('tuile : mot propre au jeu', () => {
+  const store = createStore(uno, memoryStorage());
+  assert.equal(tileStatus(store, 'campagne'), 'Aucune campagne');
+  assert.equal(tileStatus(store), 'Aucune partie');
 });

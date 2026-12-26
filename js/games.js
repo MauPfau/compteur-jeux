@@ -18,6 +18,10 @@ import { magic } from './games/magic/index.js';
  * @property {string} emblem dessin du jeu : contenu d'un SVG de 24 × 24, d'une seule couleur (sa couleur est dans css/app.css, `[data-game]`)
  * @property {string} storageKey clé dans le stockage du navigateur ; sert aussi à reconnaître une sauvegarde
  * @property {'donne'|'manche'|'feuille'} dealWord mot employé (toujours féminin)
+ * @property {string} [gameWord] mot employé pour une partie, féminin et régulier (« campagne ») ; « partie » par défaut
+ * @property {(game: object) => number} [countDeals] nombre de donnes annoncé avant une suppression, si toutes ne se comptent pas
+ * @property {(game: object, name: (id: string) => string) => {title: string, detail: string, status: string}} [homeText]
+ *   une partie dans l'accueil du jeu, à la place des joueurs, du nombre de donnes et du classement
  * @property {{min: number, max: number, error: string, hint: string}} players
  * @property {number|null} targetScore score visé par défaut, ou null
  * @property {boolean} signedScores true : « +12 » ; false : « 12 »
@@ -32,14 +36,17 @@ import { magic } from './games/magic/index.js';
  * @property {(game: object, totals: Record<string, number>, name: (id: string) => string) => null | {message: string, canAdd: boolean}} [ending]
  *   fin atteinte : texte à annoncer, et peut-on encore ajouter une manche ? (par défaut : le score visé)
  * @property {'last'} [removable] 'last' : seule la dernière manche peut être supprimée
+ * @property {'last'} [editable] 'last' : seule la dernière donne peut être corrigée ; elle repasse alors par `validateNew`
  * @property {(deal: object, playerId: string) => string|null} [cellNote] petit texte sous le score
  * @property {(playerIds: string[]) => {id: string, playerIds: string[]}[]} [sides]
  *   équipes, dans l'ordre du tableau ; `scoreDeal` rend alors un score par équipe (par défaut : un camp par joueur)
  * @property {{defaults: object, validate: (options: object) => string|null, describe: (options: object, game: object) => string|null,
- *   view: (options: object, onChange: (options: object, how?: {redraw?: boolean}) => void, players: {id: string, name: string}[]) => Node,
+ *   view: (options: object, onChange: (options: object, how?: {redraw?: boolean}) => void, players: {id: string, name: string}[], game?: object) => Node,
+ *   validateChange?: (next: object, game: object) => string|null,
  *   clean?: (options: object, playerIds: string[], mapId?: (id: string) => string) => object,
  *   adapt?: (deal: object, previous: object) => object, changeHint?: string}} [options]
- *   réglages choisis à la création, modifiables pendant la partie. `view` reçoit les joueurs choisis ; `redraw: false` pendant une saisie de texte,
+ *   réglages choisis à la création, modifiables pendant la partie. `view` reçoit les joueurs choisis, et la partie si elle existe déjà ;
+ *   `validateChange` : raison de refuser un changement dans cette partie ; `redraw: false` pendant une saisie de texte,
  *   sinon le clavier perd le curseur. `clean` : pour des réglages par joueur, ne garde que ceux de la partie
  *   (`playerIds`), après avoir remplacé leur identifiant par `mapId` (import) ; sert aussi à convertir un texte tapé.
  *   `adapt` : donne déjà notée, à convertir avant un changement de réglages (`previous` : ceux d'avant) ; `changeHint` : effet

@@ -151,6 +151,14 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     if (previous && !type.isPending(previous)) throw new Error(`Les résultats de cette ${type.dealWord} sont déjà saisis.`);
   }
 
+  /** Jeu dont seule la dernière donne se corrige : elle repasse alors les contrôles d'une nouvelle. */
+  function checkEditable(game, deal, i) {
+    if (type.editable !== 'last') return;
+    if (i < game.deals.length - 1) throw new Error(`Seule la dernière ${type.dealWord} peut être corrigée.`);
+    const problem = type.validateNew?.(deal, { ...game, deals: game.deals.slice(0, i) });
+    if (problem) throw new Error(problem);
+  }
+
   /** Jeu à feuilles : une seule par joueur. `others` : les autres feuilles de la partie. */
   function sheetProblem(deal, others, nameOf) {
     return type.sheet && others.some((d) => d.playerId === deal.playerId)
@@ -234,7 +242,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       const { options } = gameOptions({ ...g.options, ...changes }, g.playerIds);
       if (!options) throw new Error('Ce jeu n\'a pas de réglages.');
       if (type.targetScore !== null && !isTarget(options.target)) throw new Error(TARGET_ERROR);
-      const problem = type.options?.validate(options);
+      const problem = type.options?.validate(options) ?? type.options?.validateChange?.(options, g);
       if (problem) throw new Error(problem);
       const deals = g.deals.map((d) => (type.options?.adapt ? { id: d.id, createdAt: d.createdAt, ...type.options.adapt(d, g.options) } : d));
       if (deals.some((d) => type.validateDeal(type.cleanDeal(d), g.playerIds, options).length)) {
@@ -273,6 +281,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       const deal = type.cleanDeal(input);
       const errors = type.validateDeal(deal, g.playerIds, g.options);
       if (errors.length) throw new Error(errors.join(' '));
+      checkEditable(g, deal, i);
       checkPending(g, deal, g.deals[i]);
       checkSheet(g, deal, g.deals[i]);
       g.deals[i] = { id: dealId, createdAt: g.deals[i].createdAt, ...deal };

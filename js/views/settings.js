@@ -41,10 +41,10 @@ export function settingsView({ type, store, go, link }, gameId) {
   }
 
   const draw = () => keepFocus(root, () => fill(root,
-    header('Réglages de la partie', { back }),
+    header(`Réglages de la ${type.gameWord ?? 'partie'}`, { back }),
     hasTarget && targetField(targetText, (text) => { targetText = text; }),
     type.options?.view(options, (next, { redraw = true } = {}) => { options = next; if (redraw) draw(); },
-      game.playerIds.map((id) => ({ id, name: store.playerName(id) }))),
+      game.playerIds.map((id) => ({ id, name: store.playerName(id) })), game),
     game.deals.length > 0 && type.options?.changeHint && h('p', { class: 'hint' }, type.options.changeHint),
     h('div', { class: 'sticky-action' },
       h('button', { class: 'btn primary block big', type: 'button', onclick: save }, 'Enregistrer'))));
