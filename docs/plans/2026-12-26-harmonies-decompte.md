@@ -159,4 +159,4 @@ risk: normal
 - [x] **Step 2 :** README, section « À Harmonies » : saisie par catégorie, points déjà additionnés, animaux carte par carte, feuille du jeu, plus de choix de face. Charte : sur cette feuille, les couleurs désignent des catégories, et non des gains ou des pertes
 - [x] **Step 3 :** mémoire : décisions du propriétaire (saisie 1, points additionnés) et de Claude (case vide, face retirée, `legacy.js`) ; état courant, « à essayer sur son téléphone » ; backlog : idée « Tout sauvegarder » (un fichier pour tous les jeux), proposée et mise de côté
 - [x] **Step 4 :** `bash .claude/verify.sh` → tout passe ; commit `docs: décompte par catégorie à Harmonies`
-- [ ] **Step 5 :** montrer le résultat au propriétaire et demander son accord avant de publier
+- [x] **Step 5 :** montrer le résultat au propriétaire et demander son accord avant de publier

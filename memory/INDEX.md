@@ -7,7 +7,7 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - backlog.md: ideas and tasks not yet planned
 
 ## Current state
-- 2026-12-26 : Harmonies, décompte par catégorie et feuille du jeu, réalisés sur la branche `2026-12-26-harmonies-decompte`. Pas encore publiés ; à essayer sur le téléphone du propriétaire. Conception : docs/plans/2026-12-26-harmonies-decompte-design.md ; plan : docs/plans/2026-12-26-harmonies-decompte.md.
+- 2026-12-26 : Harmonies, décompte par catégorie et feuille du jeu, publiés avec l'accord du propriétaire. Reste à essayer sur son téléphone. Conception : docs/plans/2026-12-26-harmonies-decompte-design.md ; plan : docs/plans/2026-12-26-harmonies-decompte.md.
 - 2026-12-25 : Tarot, positions à la table (Nord, Sud, Est, Ouest), publiées avec l'accord du propriétaire. Reste à essayer sur son téléphone.
 - 2026-12-25 : Tarot, nombre de donnes prévu et onglet « Feuille FFT », publiés avec l'accord du propriétaire (25f5984). Vu sur son téléphone : colonnes écrasées, corrigé et publié le même jour avec son accord. Hors ligne : bon sur son téléphone, d'après le propriétaire (2026-12-25). Conception : docs/plans/2026-12-25-tarot-feuille-fft-design.md ; plan : docs/plans/2026-12-25-tarot-feuille-fft.md.
 - 2026-12-24 : 7 Wonders Duel (Panthéon, Agora) publié avec l'accord du propriétaire. Le propriétaire confirme que c'est bon sur son téléphone. Plan : docs/plans/2026-12-24-7-wonders-duel.md.
