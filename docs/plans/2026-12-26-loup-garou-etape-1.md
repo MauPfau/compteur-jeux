@@ -614,17 +614,17 @@ test('Joueur de Flûte : un seul joueur s\'il n\'en reste qu\'un à charmer', ()
 
 **Interfaces — Consumes:** tâches 4 à 6. **Produces:** `dayView(screen)`, `resultView(ctx, game)`.
 
-- [ ] **Step 1 :** `dayView`, dans cet ordre :
+- [x] **Step 1 :** `dayView`, dans cet ordre :
   - une suite de `followUps` à la fois, en carte prioritaire : tir du Chasseur (`playerGrid`, « Il ne tire pas »), successeur du Capitaine (« Plus de Capitaine »), votants du lendemain ; les morts causées passent par `withLovers` ;
   - victoire proposée (`suggestEnd`) : « Le village a gagné ? », liste des gagnants modifiable, « Terminer », « Continuer » ;
   - `reminders` ;
   - « Éliminer par vote » : `playerGrid`, « Égalité », « Personne » ; puis l'effet proposé en une phrase, avec « Valider » ; si `servantFor` répond : « La Servante prend la carte » ; si `canVoteTwice` : « Second vote (Juge Bègue) » ;
   - « Élire le Capitaine » tant qu'il n'y en a pas et que la charge n'est pas perdue ;
   - bouton principal « Nuit n », secondaire tant que le vote n'est pas fait. Avec l'Ange, avant la première nuit : « Avec l'Ange, on commence par un vote. »
-- [ ] **Step 2 :** « Égalité » : si `suggestTie` donne un Capitaine, « Le Capitaine tranche » (retour à la grille) puis « Le Bouc Émissaire meurt » ; sinon le Bouc Émissaire, sinon « Personne ne meurt ».
-- [ ] **Step 3 :** `resultView` : camp gagnant, rôles de tous (rôle de départ et d'arrivée s'ils diffèrent, gagnants d'abord), `journal` déplié nuit par nuit, « Rejouer », « Rouvrir », « Supprimer ». « Terminer » depuis les outils : choix du camp dans `TEAMS`, gagnants préremplis par `winnersOf`.
-- [ ] **Step 4 :** verify → OK. Navigateur, 360 × 640, clair et sombre : une partie complète à 12 joueurs, du tour de table à la victoire, avec un Chasseur tué, un Capitaine remplacé, un Idiot gracié, une égalité, une Servante ; annuler sur trois tours puis reprendre ; terminer, rouvrir, rejouer. Accueil et tuile pendant la partie : aucun rôle, aucun nom de mort.
-- [ ] **Step 5 :** Commit `feat: jour, vote et fin de partie au Loup-Garou`.
+- [x] **Step 2 :** « Égalité » : si `suggestTie` donne un Capitaine, « Le Capitaine tranche » (retour à la grille) puis « Le Bouc Émissaire meurt » ; sinon le Bouc Émissaire, sinon « Personne ne meurt ».
+- [x] **Step 3 :** `resultView` : camp gagnant, rôles de tous (rôle de départ et d'arrivée s'ils diffèrent, gagnants d'abord), `journal` déplié nuit par nuit, « Rejouer », « Rouvrir », « Supprimer ». « Terminer » depuis les outils : choix du camp dans `TEAMS`, gagnants préremplis par `winnersOf`.
+- [x] **Step 4 :** verify → OK. Navigateur, 360 × 640, clair et sombre : une partie complète à 12 joueurs, du tour de table à la victoire, avec un Chasseur tué, un Capitaine remplacé, un Idiot gracié, une égalité, une Servante ; annuler sur trois tours puis reprendre ; terminer, rouvrir, rejouer. Accueil et tuile pendant la partie : aucun rôle, aucun nom de mort.
+- [x] **Step 5 :** Commit `feat: jour, vote et fin de partie au Loup-Garou`.
 
 ### Task 8 : Documentation et préparation de la publication
 
