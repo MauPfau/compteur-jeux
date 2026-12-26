@@ -5,6 +5,7 @@ import {
   validateChange, validateDeal, validateNew, validateOptions,
 } from './state.js';
 import { campaignView } from './campaign.js';
+import { dealView } from './deal.js';
 import { optionsView } from './options.js';
 import { statsView } from './statsview.js';
 import { rulesView } from './rules.js';
@@ -42,7 +43,7 @@ export const zombicide = {
   homeText,
   liveText,
   gameView: campaignView,
-  dealView: campaignView,
+  dealView,
   statsView,
   rulesView,
 };

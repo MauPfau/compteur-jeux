@@ -65,9 +65,3 @@ export function addField({ drafts, label, key, placeholder, suggestions = [], on
     listId && h('datalist', { id: listId }, suggestions.map((value) => h('option', { value }))),
     h('button', { type: 'button', class: 'btn', onclick: onAdd }, 'Ajouter'));
 }
-
-/** Ajoute un texte tapé, sans espaces autour ; vide : la liste ne change pas. */
-export function addText(items, text, make = (x) => x) {
-  const clean = (text ?? '').trim();
-  return clean ? [...items, make(clean)] : items;
-}

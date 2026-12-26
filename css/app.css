@@ -739,6 +739,14 @@ body:has(.sticky-action) .toast { bottom: calc(var(--nav-h) + var(--safe-b) + 80
 .zc-texts ul { list-style: none; margin: 0 0 var(--s2); padding: 0; }
 .zc-texts li { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); border-top: 1px solid var(--line); }
 
+.zc-card { padding: var(--s2) 0; border-top: 1px solid var(--line); }
+.zc-card .row { min-height: 44px; }
+.zc-recap ul { list-style: none; margin: var(--s1) 0 0; padding: 0; }
+.zc-recap li { padding: 2px 0; overflow-wrap: anywhere; }
+.zc-nav { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s2); }
+.zc-nav .problem { grid-column: 1 / -1; }
+.zc-nav .btn:only-of-type { grid-column: 1 / -1; }
+
 /* Bouton d'import : le vrai champ fichier est caché, le libellé sert de bouton */
 .file-input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
 

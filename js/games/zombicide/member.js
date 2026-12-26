@@ -3,7 +3,8 @@ import { h, fill, plural, toast } from '../../ui.js';
 import { counter, field, keepFocus } from '../../views/dealform.js';
 import { MILESTONES, SKILLS } from './data.js';
 import { campaignState, fixFor, missionName, rewardsDue } from './state.js';
-import { addText, openDialog, textList } from './fields.js';
+import { openDialog, textList } from './fields.js';
+import { addText } from './report.js';
 
 /** Cases d'expérience de la feuille de campagne ; les paliers sont entourés. */
 export const xpBar = (xp) => h('div', { class: 'zc-xp', role: 'img', 'aria-label': `Expérience : ${xp} sur ${MILESTONES.at(-1)}` },

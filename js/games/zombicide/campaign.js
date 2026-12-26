@@ -133,9 +133,9 @@ export function campaignView(ctx, gameId) {
   // Historique
   async function undo(deal) {
     const what = describeEntry(deal, game);
-    const question = isPending(deal) ? 'Abandonner ce bilan ? Ce qui y est noté sera perdu.' : `Annuler « ${what} » ? Les fiches reviennent à leur état d'avant.`;
-    if (!await confirmDialog(question, { ok: isPending(deal) ? 'Abandonner' : 'Annuler cette entrée', danger: true })) return;
-    attempt(() => { store.deleteDeal(gameId, deal.id); toast('Entrée annulée.'); });
+    const question = isPending(deal) ? 'Abandonner ce bilan ? Ce qui y est noté sera perdu.' : `Retirer « ${what} » ? Les fiches reviennent à leur état d'avant.`;
+    if (!await confirmDialog(question, { ok: isPending(deal) ? 'Abandonner' : 'Retirer', danger: true })) return;
+    attempt(() => { store.deleteDeal(gameId, deal.id); toast('Entrée retirée.'); });
   }
   function historyEntry(deal, i) {
     const last = !finished && i === game.deals.length - 1;
@@ -143,7 +143,7 @@ export function campaignView(ctx, gameId) {
       h('div', { class: 'item-title' }, describeEntry(deal, game)),
       h('div', { class: 'muted small' }, fmtDate(deal.createdAt)),
       last && h('div', { class: 'row end' },
-        h('button', { type: 'button', class: 'btn small ghost danger-text', onclick: () => undo(deal) }, isPending(deal) ? 'Abandonner' : 'Annuler'),
+        h('button', { type: 'button', class: 'btn small ghost danger-text', onclick: () => undo(deal) }, isPending(deal) ? 'Abandonner' : 'Retirer'),
         deal.kind === 'mission' && !isPending(deal) && h('a', { class: 'btn small', href: `${entry}/${deal.id}` }, 'Corriger')));
   }
 

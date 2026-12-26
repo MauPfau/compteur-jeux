@@ -9,6 +9,7 @@ import {
 import { createStore, memoryStorage } from '../js/store.js';
 import { zombicide } from '../js/games/zombicide/index.js';
 import { finishWith, reopen } from '../js/games/zombicide/campaign.js';
+import { addText, finalDeal, firstOpen, newDraft, recap, reportProblem } from '../js/games/zombicide/report.js';
 import { zombicideStats } from '../js/games/zombicide/stats.js';
 
 const team = [{ id: 'm1', survivor: 'Michelle', playerId: 'a' }, { id: 'm2', survivor: 'Homelander', playerId: 'b' }];
@@ -172,4 +173,72 @@ test('correction : seulement les valeurs changées, et rien si rien ne change', 
   const member = of(game([m1]), 'm1');
   assert.equal(fixFor(member, { ...member }), null);
   assert.deepEqual(fixFor(member, { ...member, xp: 4, gear: ['Machette', 'Hache'] }), { kind: 'fix', memberId: 'm1', xp: 4, gear: ['Machette', 'Hache'] });
+});
+
+test('brouillon : survivants vivants, matériel à valider', () => {
+  const draft = newDraft(game([m1]));
+  assert.deepEqual([draft.mission, draft.won, draft.penny, draft.done], ['h2', true, true, false]);
+  assert.deepEqual(draft.reports.map((r) => [r.memberId, r.state]), [['m1', null], ['m2', null]]);
+  assert.deepEqual(draft.reports[0].gear, [{ name: 'Machette', kept: null }]);
+  assert.equal(newDraft(game([m1], { options: { ...DEFAULTS, team, keepGear: false } })).reports[0].gear, null);
+  assert.deepEqual(newDraft(game([m1, death])).reports.map((r) => r.memberId), ['m2', 'm3']);
+});
+test('bilan interrompu : repris au bon survivant, fiches intactes', () => {
+  const { store, g } = play();
+  const draft = newDraft(store.game(g.id));
+  const saved = store.addDeal(g.id, draft);
+  const reports = [rep('m1', { orange: true }), draft.reports[1]];
+  store.updateDeal(g.id, saved.id, { ...draft, reports });
+  const again = store.game(g.id).deals[0];
+  assert.equal(firstOpen(again), 1);
+  assert.equal(of(store.game(g.id), 'm1').xp, 0);
+  assert.throws(() => store.addDeal(g.id, m1), /attend ses résultats/);
+  store.updateDeal(g.id, saved.id, { ...draft, done: true, reports: [reports[0], rep('m2')] });
+  assert.equal(of(store.game(g.id), 'm1').xp, 1);
+});
+test('texte tapé sans toucher « Ajouter » : gardé', () => {
+  const make = (name) => ({ name, kept: true });
+  assert.deepEqual(addText([], ' Hache ', make), [{ name: 'Hache', kept: true }]);
+  assert.deepEqual(addText(['x'], '  '), ['x']);
+});
+test('rapport incomplet', () => {
+  assert.equal(reportProblem(rep('m1', { state: null })), 'Indique son état.');
+  assert.equal(reportProblem(rep('m1', { gear: [{ name: 'Machette', kept: null }] })), 'Gardée ou perdue : Machette ?');
+  assert.equal(reportProblem(rep('m1', { state: 'ko', gear: [{ name: 'Machette', kept: null }] })), null);
+  assert.equal(reportProblem(rep('m1', { state: 'absent' })), null);
+});
+test('résumé avant de valider', () => {
+  assert.deepEqual(recap(game([]), m1), [
+    { name: 'Michelle', lines: ['+2 expérience (2)', 'Compétence : Lifesaver', 'Garde : Machette', 'Perd : Pistolet', 'Haut fait : Contaminé'] },
+    { name: 'Homelander', lines: ['+1 expérience (1)'] },
+  ]);
+  assert.deepEqual(recap(game([m1]), death), [
+    { name: 'Michelle', lines: ['Mort', 'Remplaçant : Karl'] }, { name: 'Homelander', lines: ['N\'a pas joué'] },
+  ]);
+});
+test('résumé : K.-O., récompense oubliée, aucun changement', () => {
+  const ko = mission('h1', [rep('m1', { state: 'ko', orange: true, red: true }), rep('m2')]);
+  assert.deepEqual(recap(game([]), ko), [
+    { name: 'Michelle', lines: ['+2 expérience (2)', 'K.-O. : matériel perdu', 'Récompense à choisir'] },
+    { name: 'Homelander', lines: ['Aucun changement'] },
+  ]);
+});
+test('bilan repris au survivant dont une carte reste à valider', () => {
+  const unsure = rep('m1', { gear: [{ name: 'Machette', kept: null }] });
+  assert.equal(firstOpen(mission('h2', [unsure, rep('m2')])), 0);
+  assert.equal(firstOpen(mission('h2', [rep('m1'), rep('m2')])), 2);
+});
+test('avant d\'enregistrer : récompenses en trop retirées, remplaçants numérotés', () => {
+  const both = [{ kind: 'bonus' }, { kind: 'skill', name: 'Destiny' }];
+  const riley = { survivor: 'Riley', playerId: null };
+  const draft = mission('h1', [
+    rep('m1', { orange: true, red: true, rewards: both }), rep('m2', { orange: true, rewards: both }),
+  ]);
+  assert.deepEqual(finalDeal(game([]), draft).reports.map((r) => r.rewards.length), [1, 0]);
+  const dead = mission('h1', [
+    rep('m1', { state: 'dead', orange: true, red: true, rewards: both, replacement: { ...riley, survivor: 'Karl' } }),
+    rep('m2', { state: 'dead', replacement: riley }),
+  ]);
+  const { reports } = finalDeal(game([]), dead);
+  assert.deepEqual(reports.map((r) => [r.rewards.length, r.replacement.id]), [[0, 'm3'], [0, 'm4']]);
 });
