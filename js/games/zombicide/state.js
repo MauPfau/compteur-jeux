@@ -313,3 +313,9 @@ export function describeEntry(deal, game) {
   if (deal.kind === 'join') return `${deal.member.survivor} rejoint l'équipe`;
   return deal.won ? 'Campagne gagnée' : 'Campagne perdue';
 }
+
+/** Correction d'une fiche : seulement les valeurs changées, ou null si rien n'a changé. */
+export function fixFor(member, edited) {
+  const changed = FIXABLE.filter((key) => JSON.stringify(member[key]) !== JSON.stringify(edited[key]));
+  return changed.length ? { kind: 'fix', memberId: member.id, ...Object.fromEntries(changed.map((key) => [key, edited[key]])) } : null;
+}

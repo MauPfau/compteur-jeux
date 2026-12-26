@@ -3,9 +3,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MISSIONS, SURVIVORS } from '../js/games/zombicide/data.js';
 import {
-  CAMPAIGN_DEFAULTS, DEFAULTS, campaignState, cleanDeal, cleanOptions, countMissions, describeEntry, freeSurvivors, homeText, isPending,
+  CAMPAIGN_DEFAULTS, DEFAULTS, campaignState, cleanDeal, cleanOptions, countMissions, describeEntry, fixFor, freeSurvivors, homeText, isPending,
   liveText, mapDeal, nextMission, rewardsDue, suggestEnd, validateChange, validateDeal, validateNew, validateOptions,
 } from '../js/games/zombicide/state.js';
+import { createStore, memoryStorage } from '../js/store.js';
+import { zombicide } from '../js/games/zombicide/index.js';
+import { finishWith, reopen } from '../js/games/zombicide/campaign.js';
+import { zombicideStats } from '../js/games/zombicide/stats.js';
 
 const team = [{ id: 'm1', survivor: 'Michelle', playerId: 'a' }, { id: 'm2', survivor: 'Homelander', playerId: 'b' }];
 const game = (deals, extra) => ({ playerIds: ['a', 'b'], options: { ...DEFAULTS, team }, finishedAt: null, deals, ...extra });
@@ -128,4 +132,44 @@ test('ressusciter ou remplacer : jamais plus de 6 vivants, jamais deux successeu
   const plain = mission('h2', [rep('m1', { state: 'dead' }), rep('m2')]);
   assert.equal(validateNew(lone, game([m1, plain])), null);
   assert.deepEqual(of(game([m1, plain, lone]), 'm4').feats, ['Contaminé']);
+});
+
+const play = (over = {}) => {
+  const store = createStore(zombicide, memoryStorage());
+  const [a, b] = ['Anne', 'Tom'].map((n) => store.addPlayer(n).id);
+  const g = store.createGame([a, b], { ...DEFAULTS, team: [{ ...team[0], playerId: a }, { ...team[1], playerId: b }], ...over });
+  return { store, g, a, b, deals: () => store.game(g.id).deals };
+};
+test('terminer puis rouvrir : aucune trace de la fin', () => {
+  const { store, g, deals } = play();
+  store.addDeal(g.id, m1);
+  finishWith(store, g.id, true);
+  assert.equal(campaignState(store.game(g.id)).result, 'won');
+  reopen(store, g.id);
+  assert.deepEqual(deals().map((d) => d.kind), ['mission']);
+  assert.equal(store.game(g.id).finishedAt, null);
+});
+test('export puis import, avec un joueur de même nom', () => {
+  const { store, g, a } = play();
+  store.addDeal(g.id, m1);
+  store.addDeal(g.id, deathOf(a));
+  const to = createStore(zombicide, memoryStorage());
+  const local = to.addPlayer('anne').id;
+  to.importData(store.exportData());
+  const { members } = campaignState(to.games()[0]);
+  assert.deepEqual(members.filter((m) => m.playerId === local).map((m) => m.survivor), ['Michelle', 'Karl']);
+  assert.equal(members.find((m) => m.survivor === 'Michelle').xp, 3);
+});
+test('statistiques', () => {
+  const { store, g, a } = play();
+  store.addDeal(g.id, m1);
+  store.addDeal(g.id, { ...deathOf(a), won: false });
+  const { players, survivors } = zombicideStats(store.getState());
+  assert.deepEqual(players.find((p) => p.id === a), { id: a, name: 'Anne', campaigns: 1, missions: 2, won: 1, lost: 1 });
+  assert.deepEqual(survivors.find((s) => s.name === 'Michelle'), { name: 'Michelle', missions: 2, reds: 1, deaths: 1 });
+});
+test('correction : seulement les valeurs changées, et rien si rien ne change', () => {
+  const member = of(game([m1]), 'm1');
+  assert.equal(fixFor(member, { ...member }), null);
+  assert.deepEqual(fixFor(member, { ...member, xp: 4, gear: ['Machette', 'Hache'] }), { kind: 'fix', memberId: 'm1', xp: 4, gear: ['Machette', 'Hache'] });
 });
