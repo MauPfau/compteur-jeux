@@ -72,6 +72,13 @@ test('feuille d\'Harmonies : chiffres lisibles sur la couleur de chaque catégor
   }
 });
 
+test('Loup-Garou : écran de nuit lisible', () => {
+  const night = tokens(css, '.lg-night');
+  for (const [a, b] of [['text', 'bg'], ['text', 'surface'], ['muted', 'bg'], ['muted', 'surface'], ['on-game', 'game'], ['game-ink', 'surface'], ['game-ink', 'game-soft']]) {
+    assert.ok(contrast(night[a], night[b]) >= 4.5, `${a} sur ${b}`);
+  }
+});
+
 const open = (type, names, options) => {
   const store = createStore(type, memoryStorage());
   const ids = names.map((n) => store.addPlayer(n).id);

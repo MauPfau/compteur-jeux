@@ -62,6 +62,7 @@
 [data-game='7wondersduel'] { --game: #5c5e14; --game-ink: #5c5e14; --game-soft: #eff0d3; }
 [data-game='magic'] { --game: #4a3f9f; --game-ink: #4a3f9f; --game-soft: #e6e3f8; }
 [data-game='zombicide'] { --game: #46505a; --game-ink: #46505a; --game-soft: #e3e7ea; }
+[data-game='loupgarou'] { --game: #5e4636; --game-ink: #5e4636; --game-soft: #efe5dd; }
 
 /* Feuille d'Harmonies : une couleur par catégorie, comme sur la feuille du jeu */
 .harmonies-sheet {
@@ -110,6 +111,7 @@
   [data-game='7wondersduel'] { --game: #6b6e1c; --game-ink: #cdd07a; --game-soft: #2f3012; }
   [data-game='magic'] { --game: #5f52b8; --game-ink: #b9b0ff; --game-soft: #2a2550; }
   [data-game='zombicide'] { --game: #5a6672; --game-ink: #b9c6d2; --game-soft: #252c33; }
+  [data-game='loupgarou'] { --game: #7a5c48; --game-ink: #e0c0a8; --game-soft: #332821; }
 
   .harmonies-sheet {
     --cat-trees: #3f5a1c;
@@ -751,6 +753,65 @@ body:has(.sticky-action) .toast { bottom: calc(var(--nav-h) + var(--safe-b) + 80
 .zc-nav { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s2); }
 .zc-nav .problem { grid-column: 1 / -1; }
 .zc-nav .btn:only-of-type { grid-column: 1 / -1; }
+
+/* Loup-Garou : écran du meneur. La nuit reste sombre quel que soit le thème, pour ne pas éclairer son visage. */
+body:has(.lg-night), .lg-night {
+  color-scheme: dark;
+  --bg: #0b0d0c; --surface: #171b19; --surface-2: #232927; --text: #d9dedb; --muted: #9aa5a0; --line: #2a312e;
+  --game: #4d3a2e; --game-ink: #dcbca4; --game-soft: #2b221c; --on-game: #f1e9e3;
+  --pos: #6fd69d; --neg: #ff9d8f; --danger: #ff9d8f; --focus: #8cc1ff;
+  --shadow: 0 0 0 1px var(--line); --shadow-btn: none;
+}
+body:has(.lg-night) { min-height: 100dvh; }
+.lg { color: var(--text); padding-bottom: 0; }
+/* Les boutons restent en bas, même sur une étape courte */
+.lg-main { display: flex; flex-direction: column; min-height: 100dvh; }
+.lg-main > * { flex: none; }
+.lg-main > .sticky-action { margin-top: auto; }
+.lg-bar { padding-left: var(--s4); gap: var(--s2); }
+.lg-bar h1 { font-size: 1.05rem; padding-left: 0; }
+.lg-bar .btn { border-color: currentColor; background: transparent; color: inherit; }
+.lg-bar.topbar::after { display: none; }
+.lg-title { margin: 0 0 var(--s1); font-size: var(--t-xl); line-height: 1.15; overflow-wrap: anywhere; }
+.lg-who { margin: 0; }
+.lg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: var(--s2) 0; }
+.lg-pick {
+  min-height: 46px; padding: 2px var(--s2); border: 0; border-radius: var(--r-sm); background: var(--game-soft); color: var(--game-ink);
+  font: inherit; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.lg-pick[aria-pressed='true'] { background: var(--game); color: var(--on-game); box-shadow: inset 0 0 0 2px var(--game-ink); }
+.lg-pick.off { background: none; color: var(--muted); font-weight: 400; box-shadow: inset 0 0 0 1px var(--line); }
+.lg-undo { flex: none; }
+.lg-count {
+  position: sticky; top: calc(64px + var(--safe-t)); z-index: 3; margin: var(--s3) 0; padding: var(--s2) 14px;
+  border-radius: var(--r-md); background: var(--game-soft); color: var(--game-ink); text-align: center;
+}
+.lg-count small { display: block; }
+.lg-cover {
+  position: fixed; inset: 0; z-index: 40; border: 0; background: var(--cover); color: var(--cover-text);
+  font: inherit; font-size: var(--t-lg); touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.lg { --cover: #000000; --cover-text: #8a8a8a; }
+.lg-dialog { width: min(94vw, 440px); max-height: 92dvh; overflow: auto; }
+.lg-dialog h2 { margin-top: 0; overflow-wrap: anywhere; }
+.lg-dialog .btn { padding-block: var(--s1); overflow-wrap: anywhere; min-width: 0; }
+.lg-foot { position: sticky; bottom: -20px; margin: var(--s4) 0 -20px; padding: var(--s3) 0 20px; background: var(--surface); }
+.lg-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+.lg-table { list-style: none; margin: 0; padding: 0; }
+.lg-row {
+  display: block; width: 100%; min-height: var(--tap); padding: var(--s2) 0; border: 0; border-top: 1px solid var(--line);
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere;
+}
+.lg-row > :nth-child(2) { float: right; max-width: 60%; text-align: right; color: var(--game-ink); }
+.lg-row small { display: block; clear: right; }
+.lg-row.dead .item-title { text-decoration: line-through; }
+.lg-select, .lg-note {
+  width: 100%; min-height: var(--tap); padding: var(--s2) var(--s3); border-radius: var(--r-sm); border: 1px solid var(--muted);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 1.05rem;
+}
+.lg-story h3 { color: var(--game-ink); }
+.lg-story ul { list-style: none; margin: 0; padding: 0; font-size: var(--t-sm); }
+.lg-story li { padding: 5px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 
 /* Bouton d'import : le vrai champ fichier est caché, le libellé sert de bouton */
 .file-input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }

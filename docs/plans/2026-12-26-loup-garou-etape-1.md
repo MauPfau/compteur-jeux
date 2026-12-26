@@ -502,7 +502,7 @@ test('statistiques : parties terminées, rôle de départ', () => {
 - `longPress(el, onLong, ms = 700)` (`tools.js`) : doigt, souris, ou touche Entrée maintenue ; sert aussi à rouvrir l'écran masqué.
 - `createGate(delay = 400, clock = Date.now): { arm(): void, open(): boolean }` (`tools.js`) : `boardView` l'arme à chaque changement d'étape et ignore « Suivant », « Passer » et « Valider » tant qu'elle est fermée.
 
-- [ ] **Step 1 : Écrire les tests**
+- [x] **Step 1 : Écrire les tests**
 
 ```js
 test('double appui : le second est ignoré', () => {
@@ -547,19 +547,19 @@ test('Loup-Garou : écran de nuit lisible', () => {
 });
 ```
 
-- [ ] **Step 2 :** `npm test` → échec.
-- [ ] **Step 3 :** `index.js` : `players` : `min: 5`, `max: 43`, erreur « Choisis 5 à 43 joueurs. », aide « Touche les joueurs dans l'ordre de la table, dans le sens des aiguilles d'une montre. ». Emblème dessiné pour l'app : une tête de loup de face, d'une seule couleur. Couleur `--game: #5e4636; --game-ink: #5e4636; --game-soft: #efe5dd` ; en sombre `#7a5c48`, `#e0c0a8`, `#332821` (à ajuster si le test de contraste échoue). `.lg-night` redéfinit toutes les variables avec des couleurs sombres écrites en hexadécimal, et le fond de la page suit (`body:has(.lg-night)`). Ajouter `loupgarou` à la fin de `GAMES`.
-- [ ] **Step 4 :** `options.js` : quatre sections (Loups, Village, Ambigus, Solitaires) ; un `counter` par personnage de 0 à `max` ; Sœurs et Frères passent de 0 à 2 et de 0 à 3 d'un seul appui ; résumé toujours visible « 10 cartes sur 12 · 3 loups » ; bouton « Compléter avec des Simples Villageois » s'il en manque ; sous 8 joueurs : « Le jeu est prévu pour 8 joueurs ou plus. »
-- [ ] **Step 5 :** `tour.js`, selon le croquis de la conception (§5) : un joueur à la fois, un bouton par carte de `remaining` avec le nombre restant ; toucher enregistre `role` ; « Retour » annule la dernière action. Puis, en phase `setup`, une page pour les 3 cartes du Comédien (rôles hors du paquet, sans loups) et le groupe de l'Abominable Sectaire (toucher les joueurs du premier groupe).
-- [ ] **Step 6 :** `tools.js` et `board.js` :
+- [x] **Step 2 :** `npm test` → échec.
+- [x] **Step 3 :** `index.js` : `players` : `min: 5`, `max: 43`, erreur « Choisis 5 à 43 joueurs. », aide « Touche les joueurs dans l'ordre de la table, dans le sens des aiguilles d'une montre. ». Emblème dessiné pour l'app : une tête de loup de face, d'une seule couleur. Couleur `--game: #5e4636; --game-ink: #5e4636; --game-soft: #efe5dd` ; en sombre `#7a5c48`, `#e0c0a8`, `#332821` (à ajuster si le test de contraste échoue). `.lg-night` redéfinit toutes les variables avec des couleurs sombres écrites en hexadécimal, et le fond de la page suit (`body:has(.lg-night)`). Ajouter `loupgarou` à la fin de `GAMES`.
+- [x] **Step 4 :** `options.js` : quatre sections (Loups, Village, Ambigus, Solitaires) ; un `counter` par personnage de 0 à `max` ; Sœurs et Frères passent de 0 à 2 et de 0 à 3 d'un seul appui ; résumé toujours visible « 10 cartes sur 12 · 3 loups » ; bouton « Compléter avec des Simples Villageois » s'il en manque ; sous 8 joueurs : « Le jeu est prévu pour 8 joueurs ou plus. »
+- [x] **Step 5 :** `tour.js`, selon le croquis de la conception (§5) : un joueur à la fois, un bouton par carte de `remaining` avec le nombre restant ; toucher enregistre `role` ; « Retour » annule la dernière action. Puis, en phase `setup`, une page pour les 3 cartes du Comédien (rôles hors du paquet, sans loups) et le groupe de l'Abominable Sectaire (toucher les joueurs du premier groupe).
+- [x] **Step 6 :** `tools.js` et `board.js` :
   - page `no-nav`, écran allumé (`keepAwake`), en-tête « Nuit 2 · 9 vivants », « Masquer » et « Outils », et « Annuler » en bas à gauche ;
   - **Masquer** : écran noir, seul mot « Loup-Garou » ; appui long pour revenir. L'état « masqué » est gardé hors de la vue : un nouveau dessin ne démasque pas l'écran ;
   - **Outils** (`<dialog>`) : Joueurs, Journal, Autre mort, Capitaine, Modifier les réglages, Terminer, Quitter, Supprimer ;
   - **Joueurs** : la table dans l'ordre, rôle, camp, états ; toucher un joueur ouvre sa fiche : note libre et « Corriger » (rôle, camp, charmé, droit de vote, faire revenir), qui enregistre un `fix` avec les seules valeurs changées ; amoureux et potions se corrigent en haut de la liste ;
   - **Annuler** dit ce qui a été retiré (`describeAction`).
-- [ ] **Step 7 :** `rules.js` : déroulement, ordre d'appel, une fiche par personnage (`short`), Capitaine, victoires, points flous tranchés (conception §6), lien vers le livret officiel. `statsview.js` : cartes dépliables comme à Magic.
-- [ ] **Step 8 :** verify → OK. Navigateur, 360 × 640 et 412 × 915, clair et sombre : créer une partie à 12 et une à 20, tour de table complet, masquer puis revenir ; rien n'est coupé avec des noms de 30 caractères, aucune erreur en console. Magic : l'écran de partie marche comme avant.
-- [ ] **Step 9 :** Commit `feat: parties de Loup-Garou, tour de table et outils du meneur`.
+- [x] **Step 7 :** `rules.js` : déroulement, ordre d'appel, une fiche par personnage (`short`), Capitaine, victoires, points flous tranchés (conception §6), lien vers le livret officiel. `statsview.js` : cartes dépliables comme à Magic.
+- [x] **Step 8 :** verify → OK. Navigateur, 360 × 640 et 412 × 915, clair et sombre : créer une partie à 12 et une à 20, tour de table complet, masquer puis revenir ; rien n'est coupé avec des noms de 30 caractères, aucune erreur en console. Magic : l'écran de partie marche comme avant.
+- [x] **Step 9 :** Commit `feat: parties de Loup-Garou, tour de table et outils du meneur`.
 
 ### Task 6 : Écrans de nuit et du matin
 

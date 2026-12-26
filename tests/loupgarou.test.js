@@ -7,9 +7,12 @@ import { gameState, hasPower, neighbours, nextSeat, player, remaining } from '..
 import {
   blocked, callees, bearGrowls, foxAnswer, nextStep, nightSteps, proposeDawn, seerAnswer,
 } from '../js/games/loupgarou/night.js';
-import { canVoteTwice, followUps, reminders, servantFor, suggestEnd, suggestTie, suggestVote } from '../js/games/loupgarou/day.js';
+import { canVoteTwice, finishWith, followUps, reminders, reopen, replay, servantFor, suggestEnd, suggestTie, suggestVote } from '../js/games/loupgarou/day.js';
 import { describeAction, homeText, journal, liveText } from '../js/games/loupgarou/texts.js';
 import { loupgarouStats } from '../js/games/loupgarou/stats.js';
+import { loupgarou } from '../js/games/loupgarou/index.js';
+import { createGate } from '../js/games/loupgarou/tools.js';
+import { createStore, memoryStorage } from '../js/store.js';
 
 const IDS = [...'abcdefghijklmnopqrstuvwxyz'];
 const count = (roles) => roles.reduce((d, r) => ({ ...d, [r]: (d[r] ?? 0) + 1 }), {});
@@ -283,4 +286,37 @@ test('journal : un bloc par nuit et par jour, une phrase par action', () => {
     ['Tir de D : A (tir du Chasseur)', 'Note sur C : bluffe'],
   ]);
   assert.equal(describeAction(g.deals[4], g, name), 'Début de la nuit 1');
+});
+test('double appui : le second est ignoré', () => {
+  let t = 1000;
+  const gate = createGate(400, () => t);
+  assert.equal(gate.open(), true);
+  gate.arm();
+  t += 399;
+  assert.equal(gate.open(), false);
+  t += 1;
+  assert.equal(gate.open(), true);
+});
+test('création, export et import avec un joueur de même nom', () => {
+  const store = createStore(loupgarou, memoryStorage());
+  const ids = ['Anne', 'Benoît', 'Chloé', 'David', 'Emma'].map((n) => store.addPlayer(n).id);
+  assert.throws(() => store.createGame(ids, { deck: { loup: 1 } }), /Il faut 5 cartes pour 5 joueurs/);
+  const g = store.createGame(ids, { deck: { loup: 1, villageois: 4 } });
+  ids.forEach((playerId, i) => store.addDeal(g.id, { kind: 'role', playerId, role: i ? 'villageois' : 'loup' }));
+  store.addDeal(g.id, { kind: 'night' });
+  store.addDeal(g.id, on('loups', ids[1]));
+  const to = createStore(loupgarou, memoryStorage());
+  const local = to.addPlayer('benoît').id;
+  to.importData(store.exportData());
+  assert.deepEqual(proposeDawn(gameState(to.games()[0])).deaths, [dead(local)]);
+});
+test('terminer, rouvrir, rejouer', () => {
+  const store = createStore(loupgarou, memoryStorage());
+  const ids = ['A', 'B', 'C', 'D', 'E'].map((n) => store.addPlayer(n).id);
+  const g = store.createGame(ids, { deck: { loup: 1, villageois: 4 } });
+  finishWith(store, g.id, 'village', ids.slice(1));
+  reopen(store, g.id);
+  assert.deepEqual([store.game(g.id).finishedAt, store.game(g.id).deals], [null, []]);
+  const again = replay(store, store.game(g.id));
+  assert.deepEqual([again.playerIds, again.options, again.deals], [ids, g.options, []]);
 });
