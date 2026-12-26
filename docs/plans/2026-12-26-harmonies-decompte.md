@@ -104,14 +104,15 @@ risk: normal
 **Interfaces:**
 - Consumes: `store.updateSheets` (tâche 1) ; `rows`, `toPoints`, `valueOf`, `withValue`, `emptySheet`, `nextCategory`, `CARD_KEYS` (tâche 2)
 - Produces:
-  - `readCategory(key, typed, previous, validated)` dans `entry.js` ; `typed` est un texte, ou une liste de textes pour les cartes. Rend la valeur à ranger, ou lève une `Error` en français
+  - `readCategory(key, typed, validated)` dans `entry.js` ; `typed` est un texte, ou une liste de textes pour les cartes. Rend la valeur à ranger, ou lève une `Error` en français
   - `dealView(ctx, gameId, askedKey?)` : sans clé, enchaînement depuis la première catégorie incomplète ; avec une clé de catégorie, correction de celle-ci ; clé inconnue = sans clé
   - `resume(game)` : « Commencer le décompte », puis « Continuer : Bâtiments »
 
 - [x] **Step 1 : tests de `readCategory`**
-  - points : `'18'` → 18, `'0'` → 0, `''` → `null` même si `previous` vaut 5 ; `'1o'`, `'201'` → `/Arbres : un nombre entier de 0 à 200/`
+  - points : `'18'` → 18, `'0'` → 0, `''` → `null` ; `'1o'`, `'201'` → `/Arbres : un nombre entier de 0 à 200/`
   - cartes : `['16', '', '13']` → `[16, 13]` ; `['100']` → `/Animaux : de 0 à 99 points par carte/`
-  - cartes toutes vides : validé → `[]` ; non validé avec `previous` `null` → `null` ; non validé avec `previous` `[5]` → `[]`
+  - cartes toutes vides : validé → `[]` ; non validé → `null` (corrigé après la relecture : effacer n'est pas compter zéro)
+  - ajouté après la relecture : `mergeCategory(key, { shown, typed, current, validated })`, ce qui n'a pas été touché garde la valeur enregistrée entre-temps par une autre page
   - `resume` : partie neuve, puis partie où seuls les Arbres sont comptés → « Continuer : Montagnes »
 - [x] **Step 2 :** `node --test tests/harmonies.test.js` → échec attendu
 - [x] **Step 3 : réalisation de l'écran**

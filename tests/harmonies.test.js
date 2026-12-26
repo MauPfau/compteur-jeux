@@ -5,7 +5,7 @@ import { createStore, memoryStorage } from '../js/store.js';
 import { computeGame } from '../js/results.js';
 import { harmoniesStats } from '../js/games/harmonies/stats.js';
 import { harmonies } from '../js/games/harmonies/index.js';
-import { readCategory, resume } from '../js/games/harmonies/entry.js';
+import { mergeCategory, readCategory, resume } from '../js/games/harmonies/entry.js';
 import { SYMBOLS } from '../js/games/harmonies/symbols.js';
 import {
   DEFAULTS, describeOptions, emptySheet, isComplete, isCounted, nextCategory, progress, rows, scoreDeal, toPoints, validateDeal,
@@ -203,18 +203,38 @@ test('décompte en cours : avancement, sauvegarde et réimport', () => {
 });
 
 test('saisie des points : une case vide n\'est pas un zéro', () => {
-  assert.equal(readCategory('trees', '18', null, true), 18);
-  assert.equal(readCategory('trees', ' 0 ', null, true), 0);
-  assert.equal(readCategory('trees', '', 5, true), null);
-  for (const text of ['1o', '201', '-1']) assert.throws(() => readCategory('trees', text, null, true), /Arbres : un nombre entier de 0 à 200/);
+  assert.equal(readCategory('trees', '18', true), 18);
+  assert.equal(readCategory('trees', ' 0 ', true), 0);
+  assert.equal(readCategory('trees', '', true), null);
+  for (const text of ['1o', '201', '-1']) assert.throws(() => readCategory('trees', text, true), /Arbres : un nombre entier de 0 à 200/);
 });
 
 test('saisie des cartes : les cases vides sont ignorées, « aucune » demande une validation', () => {
-  assert.deepEqual(readCategory('animals', ['16', '', '13'], null, true), [16, 13]);
-  for (const text of ['100', '1o']) assert.throws(() => readCategory('animals', [text], null, true), /Animaux : de 0 à 99 points par carte/);
-  assert.deepEqual(readCategory('animals', [''], null, true), []);
-  assert.equal(readCategory('animals', [''], null, false), null);
-  assert.deepEqual(readCategory('animals', [''], [5], false), [], 'cartes effacées');
+  assert.deepEqual(readCategory('animals', ['16', '', '13'], true), [16, 13]);
+  for (const text of ['100', '1o']) assert.throws(() => readCategory('animals', [text], true), /Animaux : de 0 à 99 points par carte/);
+  assert.deepEqual(readCategory('animals', [''], true), []);
+  assert.equal(readCategory('animals', [''], false), null);
+});
+
+test('écran quitté : ce qui n\'a pas été touché garde la valeur enregistrée entre-temps par une autre page', () => {
+  for (const validated of [true, false]) {
+    assert.equal(mergeCategory('trees', { shown: '', typed: '', current: 10, validated }), 10);
+    assert.equal(mergeCategory('trees', { shown: '5', typed: '5', current: 8, validated }), 8);
+    assert.equal(mergeCategory('trees', { shown: '5', typed: '5', current: null, validated }), null, 'vidée par l\'autre page');
+    assert.deepEqual(mergeCategory('animals', { shown: [''], typed: ['', ''], current: [10], validated }), [10]);
+    assert.deepEqual(mergeCategory('animals', { shown: ['4'], typed: ['4', ''], current: [4, 9], validated }), [4, 9]);
+  }
+});
+
+test('écran quitté : ce qui a été changé est gardé, et des cartes effacées ne deviennent zéro que validées', () => {
+  assert.equal(mergeCategory('trees', { shown: '', typed: '7', current: 10, validated: false }), 7);
+  assert.equal(mergeCategory('trees', { shown: '5', typed: '', current: 5, validated: true }), null);
+  assert.deepEqual(mergeCategory('animals', { shown: ['5'], typed: [''], current: [5], validated: true }), []);
+  assert.equal(mergeCategory('animals', { shown: ['5'], typed: [''], current: [5], validated: false }), null);
+  assert.deepEqual(mergeCategory('animals', { shown: [''], typed: [''], current: [], validated: false }), [], 'aucune carte, déjà validé');
+  assert.deepEqual(mergeCategory('animals', { shown: [''], typed: [''], current: null, validated: true }), []);
+  assert.equal(mergeCategory('animals', { shown: [''], typed: [''], current: null, validated: false }), null);
+  assert.throws(() => mergeCategory('trees', { shown: '', typed: '1o', current: 3, validated: false }), /Arbres/);
 });
 
 test('bouton pour commencer ou continuer le décompte', () => {

@@ -1,7 +1,7 @@
 // Décompte d'Harmonies : une catégorie par écran, pour toute la table.
 import { h, header, fill, fmt, toast } from '../../ui.js';
 import { messagePage, problemBox } from '../../views/dealform.js';
-import { isBoxValid, readBox, readCategory } from './entry.js';
+import { isBoxValid, mergeCategory, readBox, readCategory } from './entry.js';
 import { CARD_KEYS, emptySheet, nextCategory, rows, sum, toPoints, valueOf, withValue } from './scoring.js';
 import { symbol } from './symbols.js';
 
@@ -21,6 +21,7 @@ export function dealView({ store, go, link }, gameId, askedKey) {
   const problemLine = problemBox();
   let key = correcting ? askedKey : nextCategory(start) ?? keys[0];
   let typed; // par joueur : le texte d'une case, ou une liste de textes pour les cartes
+  let shown; // la même chose, telle que l'écran l'a affichée en s'ouvrant
   let left = false; // écran quitté, déjà enregistré
 
   const isCards = () => CARD_KEYS.includes(key);
@@ -38,6 +39,7 @@ export function dealView({ store, go, link }, gameId, askedKey) {
       if (isCards()) return [id, value?.length ? value.map(String) : ['']];
       return [id, value === null ? '' : String(value)];
     }));
+    shown = new Map([...typed].map(([id, texts]) => [id, Array.isArray(texts) ? [...texts] : texts]));
     problemLine.textContent = '';
   }
 
@@ -45,17 +47,27 @@ export function dealView({ store, go, link }, gameId, askedKey) {
   function save(validated) {
     const game = store.game(gameId);
     if (!game) throw new Error('Partie introuvable.');
-    const changes = game.playerIds.map((id) => {
-      const previous = valueOf(sheetOf(game, id), key);
+    for (const id of game.playerIds) {
       try {
-        return { id, previous, value: readCategory(key, typed.get(id), previous, validated) };
+        readCategory(key, typed.get(id), validated);
       } catch (err) {
         throw new Error(`${err.message} (${store.playerName(id)}).`);
       }
+    }
+    const merged = (sheet, id) => {
+      const current = valueOf(sheet, key);
+      return { current, value: mergeCategory(key, { shown: shown.get(id), typed: typed.get(id), current, validated }) };
+    };
+    const changed = game.playerIds.some((id) => {
+      const { current, value } = merged(sheetOf(game, id), id);
+      return JSON.stringify(current) !== JSON.stringify(value);
     });
-    if (changes.every(({ previous, value }) => JSON.stringify(previous) === JSON.stringify(value))) return;
-    const values = new Map(changes.map(({ id, value }) => [id, value]));
-    store.updateSheets(gameId, (sheet, id) => withValue(sheet ? toPoints(sheet, game.options) : emptySheet(id), key, values.get(id)));
+    if (!changed) return;
+    // Recalculé sur les feuilles relues à l'instant : une autre page a pu les changer.
+    store.updateSheets(gameId, (stored, id) => {
+      const sheet = stored ? toPoints(stored, game.options) : emptySheet(id);
+      return withValue(sheet, key, merged(sheet, id).value);
+    });
   }
 
   /** Enregistre puis continue ; sinon explique le problème et reste sur l'écran. */
