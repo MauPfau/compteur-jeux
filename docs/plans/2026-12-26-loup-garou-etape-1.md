@@ -136,7 +136,7 @@ P = { id, role, first, alive, wolf, infected, charmed, voteless, fresh, elderHit
 
 **Contrôles** : `deckProblem` dans cet ordre : trop de cartes d'un rôle ; `soeur` autre que 0 ou 2 (« Les Deux Sœurs se jouent à 2 cartes. ») ; `frere` autre que 0 ou 3 (« Les Trois Frères se jouent à 3 cartes. ») ; total différent de joueurs + 2 si Voleur (« Il faut 6 cartes pour 6 joueurs : il y en a 5. »). `validateDeal` : sorte, étape, rôle, cause et camp connus ; joueurs de la partie ; textes pas trop longs ; `actor` de 3 cartes au plus, sans `WOLF_CARDS`.
 
-- [ ] **Step 1 : Écrire les tests**
+- [x] **Step 1 : Écrire les tests**
 
 ```js
 const IDS = [...'abcdefghijklmnopqrstuvwxyz'];
@@ -215,9 +215,9 @@ test('import : tous les joueurs cités suivent', () => {
 });
 ```
 
-- [ ] **Step 2 :** `npm test` → échec (modules absents).
-- [ ] **Step 3 :** Écrire `roles.js`, `actions.js`, puis `state.js` (un réducteur : une fonction par sorte d'action).
-- [ ] **Step 4 :** verify → OK. **Step 5 :** Commit `feat: personnages et état d'une partie de Loup-Garou`.
+- [x] **Step 2 :** `npm test` → échec (modules absents).
+- [x] **Step 3 :** Écrire `roles.js`, `actions.js`, puis `state.js` (un réducteur : une fonction par sorte d'action).
+- [x] **Step 4 :** verify → OK. **Step 5 :** Commit `feat: personnages et état d'une partie de Loup-Garou`.
 
 ### Task 3 : La nuit
 
