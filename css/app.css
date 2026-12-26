@@ -782,6 +782,18 @@ body:has(.lg-night) { min-height: 100dvh; }
 .lg-pick[aria-pressed='true'] { background: var(--game); color: var(--on-game); box-shadow: inset 0 0 0 2px var(--game-ink); }
 .lg-pick.off { background: none; color: var(--muted); font-weight: 400; box-shadow: inset 0 0 0 1px var(--line); }
 .lg-undo { flex: none; }
+.lg-names { margin: 0 0 var(--s1); color: var(--game-ink); font-weight: 700; overflow-wrap: anywhere; }
+.lg .hint { margin: var(--s1) 0; }
+.lg-answer { margin: var(--s2) 0; padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--surface-2); font-size: var(--t-lg); font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.lg-effect p { margin: 0 0 var(--s2); overflow-wrap: anywhere; }
+.lg-notes { margin: var(--s2) 0; padding-left: 20px; }
+.lg-day { margin-top: var(--s4); }
+.lg-line { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: var(--tap); padding: var(--s1) 0; border-top: 1px solid var(--line); }
+.lg-line > :first-child { min-width: 0; }
+.lg-line small { display: block; overflow-wrap: anywhere; }
+.lg-role { flex: 0 1 auto; text-align: right; }
+.lg-role .winner { max-width: none; }
+.lg .sticky-action .btn { padding-inline: var(--s3); }
 .lg-count {
   position: sticky; top: calc(64px + var(--safe-t)); z-index: 3; margin: var(--s3) 0; padding: var(--s2) 14px;
   border-radius: var(--r-md); background: var(--game-soft); color: var(--game-ink); text-align: center;
@@ -795,6 +807,7 @@ body:has(.lg-night) { min-height: 100dvh; }
 .lg-dialog { width: min(94vw, 440px); max-height: 92dvh; overflow: auto; }
 .lg-dialog h2 { margin-top: 0; overflow-wrap: anywhere; }
 .lg-dialog .btn { padding-block: var(--s1); overflow-wrap: anywhere; min-width: 0; }
+.lg-dialog .seg + .fold-label { margin-top: var(--s4); }
 .lg-foot { position: sticky; bottom: -20px; margin: var(--s4) 0 -20px; padding: var(--s3) 0 20px; background: var(--surface); }
 .lg-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
 .lg-table { list-style: none; margin: 0; padding: 0; }

@@ -569,7 +569,7 @@ test('Loup-Garou : écran de nuit lisible', () => {
 - `nightView(screen)`, `dawnView(screen)`
 - `draftProblem(state, stepId, draft): string | null` et `toAction(stepId, draft): StepAction` (`night.js`) ; `draft = { targets, choice, heal, poison, caught, text }`
 
-- [ ] **Step 1 : Écrire les tests**
+- [x] **Step 1 : Écrire les tests**
 
 ```js
 test('une étape ne se valide que complète', () => {
@@ -588,8 +588,8 @@ test('Joueur de Flûte : un seul joueur s\'il n\'en reste qu\'un à charmer', ()
 });
 ```
 
-- [ ] **Step 2 :** `npm test` → échec.
-- [ ] **Step 3 :** `nightView`, classe `lg-night`, selon le croquis de la conception : titre avec le nom des appelés, consigne, choix, « Ensuite : … », puis en bas « Annuler », « Passer » et « Suivant ».
+- [x] **Step 2 :** `npm test` → échec.
+- [x] **Step 3 :** `nightView`, classe `lg-night`, selon le croquis de la conception : titre avec le nom des appelés, consigne, choix, « Ensuite : … », puis en bas « Annuler », « Passer » et « Suivant ».
 
 | Étape | Ce que l'écran propose |
 |---|---|
@@ -604,9 +604,9 @@ test('Joueur de Flûte : un seul joueur s\'il n\'en reste qu\'un à charmer', ()
 | `infect` | « Tuer » ou « Infecter », avec le nom de la victime |
 | `sorciere` | « Sauver <nom> » par victime non protégée, « Empoisonner » qui ouvre `playerGrid` ; potions utilisées grisées |
 
-- [ ] **Step 4 :** `dawnView` : une ligne par mort proposée (nom, cause), retirable ; les sauvés avec leur raison ; « Ajouter une mort » (joueur, puis cause) ; retirer un amoureux ne retire pas l'autre ; « Valider le matin ». Aucune mort : « Personne n'est mort cette nuit. »
-- [ ] **Step 5 :** verify → OK. Navigateur, 360 × 640 : deux nuits complètes à 12 joueurs avec Cupidon, Voyante, Salvateur, Sorcière, Infect Père des Loups et Joueur de Flûte ; chaque étape tient sans défilement, reste utilisable à 20 ; double appui rapide sur « Suivant » : aucune étape sautée ; recharger au milieu de la nuit.
-- [ ] **Step 6 :** Commit `feat: nuit guidée et bilan du matin au Loup-Garou`.
+- [x] **Step 4 :** `dawnView` : une ligne par mort proposée (nom, cause), retirable ; les sauvés avec leur raison ; « Ajouter une mort » (joueur, puis cause) ; retirer un amoureux ne retire pas l'autre ; « Valider le matin ». Aucune mort : « Personne n'est mort cette nuit. »
+- [x] **Step 5 :** verify → OK. Navigateur, 360 × 640 : deux nuits complètes à 12 joueurs avec Cupidon, Voyante, Salvateur, Sorcière, Infect Père des Loups et Joueur de Flûte ; chaque étape tient sans défilement, reste utilisable à 20 ; double appui rapide sur « Suivant » : aucune étape sautée ; recharger au milieu de la nuit.
+- [x] **Step 6 :** Commit `feat: nuit guidée et bilan du matin au Loup-Garou`.
 
 ### Task 7 : Écrans du jour et de fin
 

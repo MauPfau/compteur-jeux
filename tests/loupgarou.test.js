@@ -5,7 +5,7 @@ import { ROLES } from '../js/games/loupgarou/roles.js';
 import { DEFAULTS, cleanDeal, cleanOptions, deckProblem, mapDeal, validateChange, validateDeal } from '../js/games/loupgarou/actions.js';
 import { gameState, hasPower, neighbours, nextSeat, player, remaining } from '../js/games/loupgarou/state.js';
 import {
-  blocked, callees, bearGrowls, foxAnswer, nextStep, nightSteps, proposeDawn, seerAnswer,
+  blocked, callees, bearGrowls, draftProblem, foxAnswer, nextStep, nightSteps, proposeDawn, seerAnswer, toAction,
 } from '../js/games/loupgarou/night.js';
 import { canVoteTwice, finishWith, followUps, reminders, reopen, replay, servantFor, suggestEnd, suggestTie, suggestVote } from '../js/games/loupgarou/day.js';
 import { describeAction, homeText, journal, liveText } from '../js/games/loupgarou/texts.js';
@@ -320,3 +320,18 @@ test('terminer, rouvrir, rejouer', () => {
   const again = replay(store, store.game(g.id));
   assert.deepEqual([again.playerIds, again.options, again.deals], [ids, g.options, []]);
 });
+test('une étape ne se valide que complète', () => {
+  const draft = (over) => ({ targets: [], choice: null, heal: null, poison: null, caught: false, text: '', ...over });
+  const s = at(table('loup', 'cupidon', 'voyante', 'villageois'), NIGHT);
+  assert.equal(draftProblem(s, 'cupidon', draft({ targets: ['a'] })), 'Choisis 2 joueurs.');
+  assert.equal(draftProblem(s, 'cupidon', draft({ targets: ['a', 'b'] })), null);
+  assert.equal(draftProblem(s, 'voyante', draft()), 'Choisis un joueur.');
+  assert.equal(draftProblem(s, 'amoureux', draft()), null);
+  assert.equal(draftProblem(s, 'sorciere', draft()), null, 'ne rien faire est permis');
+  assert.deepEqual(cleanDeal(toAction('loups', draft({ targets: ['d'], caught: true }))), step('loups', { targets: ['d'], caught: true }));
+});
+test('Joueur de Flûte : un seul joueur s\'il n\'en reste qu\'un à charmer', () => {
+  const g = play(table('loup', 'flute', 'villageois', 'villageois'), NIGHT, on('flute', 'a', 'c'), dawn(), NIGHT);
+  assert.equal(draftProblem(gameState(g), 'flute', { targets: ['d'] }), null);
+});
+

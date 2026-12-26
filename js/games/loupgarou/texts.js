@@ -1,6 +1,6 @@
 // Loup-Garou : textes d'une partie. liveText et homeText s'affichent hors de la partie : jamais un rôle ni un nom avant la fin.
 import { nameList } from '../../results.js';
-import { plural } from '../../ui.js';
+import { ofName, plural } from '../../ui.js';
 import { CAUSES } from './actions.js';
 import { ROLES, STEP, TEAMS } from './roles.js';
 import { foxAnswer, gameState, living, player, wolfVictim } from './state.js';
@@ -85,7 +85,7 @@ export function describe(deal, before, name) {
       return `${label} : ${who}${deal.servant ? ', sa carte va à la Servante' : ''}${more}`;
     }
     case 'death':
-      if (deal.by) return deaths.length ? `Tir de ${name(deal.by)} : ${deathsText(deaths, name)}` : `${name(deal.by)} ne tire pas`;
+      if (deal.by) return deaths.length ? `Tir ${ofName(name(deal.by))} : ${deathsText(deaths, name)}` : `${name(deal.by)} ne tire pas`;
       return `Mort : ${deathsText(deaths, name)}`;
     case 'captain': return deal.playerId ? `Capitaine : ${name(deal.playerId)}` : 'Plus de Capitaine';
     case 'voters': return `Votants du lendemain : ${deal.playerIds?.length ? nameList(deal.playerIds.map(name)) : 'personne'}`;

@@ -127,7 +127,7 @@ export function boardView(ctx, gameId) {
         h('div', { class: 'row' },
           h('button', { type: 'button', class: 'btn small lg-undo', disabled: !g.deals.length, onclick: undo }, 'Annuler'),
           extra && barButton(extra, 'small'),
-          next && barButton(next, 'primary grow')))));
+          next && barButton(next, next.quiet ? 'grow' : 'primary grow')))));
     if (changed && root.isConnected) window.scrollTo(0, 0);
   }
 
