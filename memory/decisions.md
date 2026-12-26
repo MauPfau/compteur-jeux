@@ -2,6 +2,11 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-26: (propriétaire) Zombicide : app companion qui garde la progression des survivants, pas un compteur de points. Campagne Fort Hendrix avec The Seven jouables, ou jeu de base seul avec la même progression (règle maison).
+2026-12-26: (propriétaire) Zombicide : un bilan à chaque fin de mission, où l'on valide ce qui est conservé, carte par carte.
+2026-12-26: (Claude, approuvé avec la conception) Zombicide : une campagne est une « partie » et chaque bilan, correction ou arrivée une « donne » ; les fiches sont recalculées, jamais stockées. Seule la dernière entrée se corrige ou se retire, car les suivantes en dépendent.
+2026-12-26: (Claude) Zombicide : paliers et compétences pris dans Washington Z.C. (même système), faute de feuille de campagne Fort Hendrix en ligne. Tout est dans js/games/zombicide/data.js. Les `id` des missions sont dans les sauvegardes : ne jamais les changer.
+2026-12-26: (Claude) Zombicide : mission ratée = l'expérience compte, la mission reste à refaire. L'app signale une fin de campagne probable mais ne termine jamais seule.
 2026-12-26: (propriétaire) Harmonies : garder les symboles dessinés pour l'app, après comparaison avec ceux de Game-icons.net (CC BY 3.0, auteurs à citer dans l'app et le README si on en prend un jour).
 2026-12-26: (propriétaire) les réglages d'une partie en cours se modifient (extension oubliée). Appliqué à tous les jeux qui en ont, positions et nombre de donnes du Tarot compris : ils ne sont plus fixés à la création.
 2026-12-26: (Claude) `store.updateOptions` n'enregistre que les réglages changés, garde les points d'une extension retirée et refuse un changement qui contredit une donne notée. À Harmonies, une extension ajoutée est « à compter » (null) ; à 7 Wonders et Duel, dont les feuilles n'ont pas de case vide, elle vaut 0 sur une feuille déjà remplie, et l'écran le dit.

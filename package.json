@@ -2,7 +2,7 @@
   "name": "compteur-tarot",
   "version": "1.0.0",
   "private": true,
-  "description": "Compteur de points pour les soirées jeux : Tarot, Uno, Skull King, Coinche, Harmonies, 7 Wonders, 7 Wonders Duel, Magic (web app installable)",
+  "description": "Compteur de points pour les soirées jeux : Tarot, Uno, Skull King, Coinche, Harmonies, 7 Wonders, 7 Wonders Duel, Magic, Zombicide (web app installable)",
   "type": "module",
   "scripts": {
     "test": "node --test tests/",
