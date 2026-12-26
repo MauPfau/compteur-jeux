@@ -4,8 +4,8 @@ import { h, header, fill } from '../../ui.js';
 import { counter, field, keepFocus, messagePage, openDeal, problemBox, saveDeal, seg } from '../../views/dealform.js';
 import { MISSIONS, SKILLS } from './data.js';
 import { STATES, campaignState, freeSurvivors, isPending, wonMissions } from './state.js';
-import { noPick, pickedName, playerSelect, select, survivorPicker, textInput, textList } from './fields.js';
-import { addText, finalDeal, firstOpen, knownTexts, newDraft, recap, reportProblem, rewardSlots } from './report.js';
+import { noPick, pickedName, playerSelect, recapList, select, survivorPicker, textInput, textList } from './fields.js';
+import { addText, finalDeal, firstOpen, knownTexts, newDraft, recap, reopenDraft, reportProblem, rewardSlots } from './report.js';
 
 const OTHER = '*';
 
@@ -19,7 +19,7 @@ export function dealView(ctx, gameId, dealId) {
   if (existing && !canRemove) return messagePage('Bilan ancien', 'Seul le dernier bilan peut être corrigé. Pour le reste, corrige la fiche du survivant.', back);
 
   const before = { ...game, deals: game.deals.filter((d) => d !== existing) };
-  const form = structuredClone(existing ?? newDraft(before));
+  const form = existing ? reopenDraft(before, existing) : newDraft(before);
   if (!form.reports.length) return messagePage('Équipe vide', 'Ajoute d\'abord un survivant à la campagne.', back);
 
   const { campaign } = game.options;
@@ -197,8 +197,7 @@ export function dealView(ctx, gameId, dealId) {
   const recapStep = () => [
     h('h2', {}, 'Tout est bon ?'),
     h('p', { class: 'hint' }, correcting ? 'Les fiches seront recalculées.' : 'Les fiches changent seulement quand tu valides.'),
-    recap(before, finalDeal(before, form)).map(({ name, lines }) => h('div', { class: 'card zc-recap' },
-      h('span', { class: 'item-title' }, name), h('ul', {}, lines.map((line) => h('li', {}, line))))),
+    recapList(recap(before, finalDeal(before, form)), 'card'),
   ];
 
   function content() {

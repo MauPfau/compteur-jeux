@@ -9,7 +9,7 @@ import {
 import { createStore, memoryStorage } from '../js/store.js';
 import { zombicide } from '../js/games/zombicide/index.js';
 import { finishWith, reopen } from '../js/games/zombicide/campaign.js';
-import { addText, finalDeal, firstOpen, newDraft, recap, reportProblem } from '../js/games/zombicide/report.js';
+import { addText, finalDeal, firstOpen, newDraft, pastRecap, recap, reopenDraft, reportProblem } from '../js/games/zombicide/report.js';
 import { zombicideStats } from '../js/games/zombicide/stats.js';
 
 const team = [{ id: 'm1', survivor: 'Michelle', playerId: 'a' }, { id: 'm2', survivor: 'Homelander', playerId: 'b' }];
@@ -241,4 +241,46 @@ test('avant d\'enregistrer : récompenses en trop retirées, remplaçants numér
   ]);
   const { reports } = finalDeal(game([]), dead);
   assert.deepEqual(reports.map((r) => [r.rewards.length, r.replacement.id]), [[0, 'm3'], [0, 'm4']]);
+});
+const unsure = [{ name: 'Machette', kept: null }];
+test('bilan rouvert : K.-O., mort ou absent retrouve son matériel à valider s\'il est debout en fait', () => {
+  for (const state of ['ko', 'dead', 'absent']) {
+    for (const done of [false, true]) {
+      const { store, g } = play();
+      store.addDeal(g.id, m1);
+      const before = structuredClone(store.game(g.id));
+      const saved = store.addDeal(g.id, mission('h2', [rep('m1', { state }), rep('m2')], { done }));
+      assert.deepEqual(saved.reports[0].gear, []);
+      const [first, second] = reopenDraft(before, saved).reports;
+      assert.deepEqual([first.state, first.gear], [state, unsure], `${state}, validé : ${done}`);
+      assert.equal(reportProblem({ ...first, state: 'up' }), 'Gardée ou perdue : Machette ?');
+      assert.deepEqual(second.gear, []);
+    }
+  }
+});
+test('bilan rouvert : les réponses déjà données sont gardées', () => {
+  const gear = [{ name: 'Machette', kept: false }, { name: 'Hache', kept: true }];
+  assert.deepEqual(reopenDraft(game([m1]), mission('h2', [rep('m1', { gear }), rep('m2')], { done: false })).reports[0].gear, gear);
+});
+test('« Garder le matériel » changé pendant un bilan : le brouillon suit, un bilan validé non', () => {
+  const withGear = (keepGear) => game([m1], { options: { ...DEFAULTS, team, keepGear } });
+  const reports = [rep('m1', { gear: null }), rep('m2', { state: null, gear: null })];
+  const on = reopenDraft(withGear(true), mission('h2', reports, { done: false }));
+  assert.deepEqual(on.reports.map((r) => r.gear), [unsure, []]);
+  assert.equal(firstOpen(on), 0);
+  const off = reopenDraft(withGear(false), mission('h2', [rep('m1', { gear: unsure }), rep('m2', { state: 'ko' })], { done: false }));
+  assert.deepEqual(off.reports.map((r) => r.gear), [null, null]);
+  assert.equal(reopenDraft(withGear(true), mission('h2', [rep('m1', { gear: null }), rep('m2')])).reports[0].gear, null);
+});
+test('résumé : une carte retirée de la liste est annoncée perdue', () => {
+  const lines = (gear) => recap(game([m1]), mission('h2', [rep('m1', { gear }), rep('m2')]))[0].lines;
+  assert.deepEqual(lines([]), ['Perd : Machette']);
+  assert.deepEqual(lines(null), ['Perd : Machette']);
+  assert.deepEqual(lines([{ name: 'Machette', kept: true }]), ['Garde : Machette']);
+});
+test('résumé d\'une ancienne mission : les fiches de ce moment-là', () => {
+  const again = { ...m1, mission: 'h3' };
+  const g = game([m1, { kind: 'fix', memberId: 'm1', xp: 9 }, again]);
+  assert.deepEqual(pastRecap(g, m1), recap(game([]), m1));
+  assert.equal(pastRecap(g, again)[0].lines[0], '+2 expérience (11)');
 });

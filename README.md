@@ -103,7 +103,7 @@ Au Skull King :
 - **Bilan interrompu** : ferme l'app quand tu veux, elle reprend au survivant suivant. Les fiches ne changent qu'à la validation.
 - **Fiche de chaque survivant** : expérience, paliers, compétences, actions bonus, matériel et hauts faits. Elle se corrige à la main.
 - **Mort et remplaçant** : le remplaçant repart de zéro et reprend les hauts faits du mort.
-- **Dernière entrée** : elle peut être corrigée (un bilan) ou retirée ; les fiches se recalculent.
+- **Dernière entrée** : elle peut être corrigée (un bilan) ou retirée ; les fiches se recalculent. Touche une mission de l'historique pour revoir son résumé.
 - **Statistiques** : missions et survivants perdus par joueur, missions, niveaux Rouge et morts par personnage.
 - **À vérifier** : les paliers et les compétences viennent d'une autre extension au même système, Washington Z.C. Le jeu de base ne prévoit aucune progression : c'est une règle maison.
 

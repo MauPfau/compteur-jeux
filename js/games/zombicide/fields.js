@@ -12,6 +12,10 @@ export function openDialog(root, label, content) {
   return dlg;
 }
 
+/** Résumé d'un bilan (`recap`), un bloc par survivant. */
+export const recapList = (entries, cls = '') => entries.map(({ name, lines }) => h('div', { class: `zc-recap ${cls}` },
+  h('span', { class: 'item-title' }, name), h('ul', {}, lines.map((line) => h('li', {}, line)))));
+
 /** @param {[string, string][]} options valeur et texte */
 export const select = ({ options, value, label, key, onChange }) => h('select', {
   class: 'zc-select', 'aria-label': label, 'data-key': key, onchange: (e) => onChange(e.target.value),

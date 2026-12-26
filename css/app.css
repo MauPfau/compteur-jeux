@@ -721,6 +721,11 @@ body:has(.sticky-action) .toast { bottom: calc(var(--nav-h) + var(--safe-b) + 80
 .zc-gap { margin-top: var(--s4); }
 .zc-stack { display: grid; gap: var(--s2); }
 .zc-entry { margin: 0; }
+.zc-title > span { display: block; }
+.zc-entry summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 44px; cursor: pointer; }
+.zc-entry summary::after { content: '▾'; color: var(--muted); }
+.zc-entry details[open] summary::after { transform: rotate(180deg); }
+.zc-entry .zc-recap { margin: 0; padding: var(--s2) 0; border-top: 1px solid var(--line); }
 .zc-hint p { margin-top: 0; }
 .zc-dialog { width: min(92vw, 420px); max-height: 92dvh; overflow: auto; }
 .zc-dialog h2 { margin-top: 0; overflow-wrap: anywhere; }

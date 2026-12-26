@@ -8,8 +8,9 @@ import {
   MAX_TEAM, campaignState, describeEntry, freeSurvivors, isPending, missionName, nextMemberId, nextMission, replaceable, rewardsDue,
   suggestEnd, wonMissions,
 } from './state.js';
-import { noPick, openDialog, pickedName, playerSelect, select, survivorPicker } from './fields.js';
+import { noPick, openDialog, pickedName, playerSelect, recapList, select, survivorPicker } from './fields.js';
 import { openMember } from './member.js';
+import { pastRecap } from './report.js';
 
 export function finishWith(store, gameId, won) {
   store.addDeal(gameId, { kind: 'end', won });
@@ -139,9 +140,12 @@ export function campaignView(ctx, gameId) {
   }
   function historyEntry(deal, i) {
     const last = !finished && i === game.deals.length - 1;
+    const title = h('span', { class: 'zc-title' },
+      h('span', { class: 'item-title' }, describeEntry(deal, game)), h('span', { class: 'muted small' }, fmtDate(deal.createdAt)));
     return h('li', { class: 'card zc-entry' },
-      h('div', { class: 'item-title' }, describeEntry(deal, game)),
-      h('div', { class: 'muted small' }, fmtDate(deal.createdAt)),
+      deal.kind === 'mission' && !isPending(deal)
+        ? h('details', {}, h('summary', {}, title), deal.penny === false && h('p', { class: 'zc-recap' }, 'Penny est morte.'), recapList(pastRecap(game, deal)))
+        : h('div', {}, title),
       last && h('div', { class: 'row end' },
         h('button', { type: 'button', class: 'btn small ghost danger-text', onclick: () => undo(deal) }, isPending(deal) ? 'Abandonner' : 'Retirer'),
         deal.kind === 'mission' && !isPending(deal) && h('a', { class: 'btn small', href: `${entry}/${deal.id}` }, 'Corriger')));
