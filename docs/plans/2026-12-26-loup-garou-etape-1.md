@@ -63,8 +63,8 @@ risk: normal
 - `type.options.validate(options, playerIds?)` : second argument passé par `createGame` et `updateOptions` seulement. **Pas** par `checkShape` : un refus y mettrait de côté toutes les données au démarrage. Aucun jeu existant ne lit ce second argument.
 - `keepAwake(root)` exporté par `js/views/awake.js`, inchangé.
 
-- [ ] **Step 0 :** Créer la branche `loup-garou` et y enregistrer la conception et ce plan : `docs: conception et plan du Loup-Garou`.
-- [ ] **Step 1 : Écrire le test** (après ceux de `seatType`)
+- [x] **Step 0 :** Créer la branche `loup-garou` et y enregistrer la conception et ce plan : `docs: conception et plan du Loup-Garou`.
+- [x] **Step 1 : Écrire le test** (après ceux de `seatType`)
 
 ```js
 test('les réglages peuvent dépendre du nombre de joueurs, sans bloquer le chargement', () => {
@@ -79,9 +79,9 @@ test('les réglages peuvent dépendre du nombre de joueurs, sans bloquer le char
 });
 ```
 
-- [ ] **Step 2 :** `npm test` → ce test échoue, les autres passent.
-- [ ] **Step 3 :** Passer `ids` dans `createGame`, `g.playerIds` dans `updateOptions` ; compléter le typedef ; déplacer `awake.js` et corriger l'import de Magic et `ASSETS`.
-- [ ] **Step 4 :** verify → OK. **Step 5 :** Commit `refactor: contrôle des réglages selon les joueurs, écran allumé partagé`.
+- [x] **Step 2 :** `npm test` → ce test échoue, les autres passent.
+- [x] **Step 3 :** Passer `ids` dans `createGame`, `g.playerIds` dans `updateOptions` ; compléter le typedef ; déplacer `awake.js` et corriger l'import de Magic et `ASSETS`.
+- [x] **Step 4 :** verify → OK. **Step 5 :** Commit `refactor: contrôle des réglages selon les joueurs, écran allumé partagé`.
 
 ### Task 2 : Personnages, actions et état
 

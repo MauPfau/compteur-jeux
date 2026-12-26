@@ -222,7 +222,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       if (ids.some((id) => !findPlayer(id))) throw new Error('Joueur inconnu.');
       const settings = gameOptions(options, ids);
       if (type.targetScore !== null && !isTarget(settings.options.target)) throw new Error(TARGET_ERROR);
-      const problem = type.options?.validate(settings.options);
+      const problem = type.options?.validate(settings.options, ids);
       if (problem) throw new Error(problem);
       const t = now();
       const game = { id: newId(), createdAt: t, updatedAt: t, finishedAt: null, playerIds: ids, ...settings, deals: [] };
@@ -242,7 +242,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       const { options } = gameOptions({ ...g.options, ...changes }, g.playerIds);
       if (!options) throw new Error('Ce jeu n\'a pas de réglages.');
       if (type.targetScore !== null && !isTarget(options.target)) throw new Error(TARGET_ERROR);
-      const problem = type.options?.validate(options) ?? type.options?.validateChange?.(options, g);
+      const problem = type.options?.validate(options, g.playerIds) ?? type.options?.validateChange?.(options, g);
       if (problem) throw new Error(problem);
       const deals = g.deals.map((d) => (type.options?.adapt ? { id: d.id, createdAt: d.createdAt, ...type.options.adapt(d, g.options) } : d));
       if (deals.some((d) => type.validateDeal(type.cleanDeal(d), g.playerIds, options).length)) {

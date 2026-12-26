@@ -5,7 +5,7 @@ import { describeAction, gameState, outReason } from './state.js';
 import { pressable } from './press.js';
 import { createTapper } from './tap.js';
 import { seats } from './seats.js';
-import { keepAwake } from './awake.js';
+import { keepAwake } from '../../views/awake.js';
 import { resultView } from './result.js';
 import { askWinner, finishWith, openDialog, openTools } from './tools.js';
 

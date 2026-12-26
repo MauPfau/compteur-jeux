@@ -41,12 +41,13 @@ import { zombicide } from './games/zombicide/index.js';
  * @property {(deal: object, playerId: string) => string|null} [cellNote] petit texte sous le score
  * @property {(playerIds: string[]) => {id: string, playerIds: string[]}[]} [sides]
  *   équipes, dans l'ordre du tableau ; `scoreDeal` rend alors un score par équipe (par défaut : un camp par joueur)
- * @property {{defaults: object, validate: (options: object) => string|null, describe: (options: object, game: object) => string|null,
+ * @property {{defaults: object, validate: (options: object, playerIds?: string[]) => string|null, describe: (options: object, game: object) => string|null,
  *   view: (options: object, onChange: (options: object, how?: {redraw?: boolean}) => void, players: {id: string, name: string}[], game?: object) => Node,
  *   validateChange?: (next: object, game: object) => string|null,
  *   clean?: (options: object, playerIds: string[], mapId?: (id: string) => string) => object,
  *   adapt?: (deal: object, previous: object) => object, changeHint?: string}} [options]
- *   réglages choisis à la création, modifiables pendant la partie. `view` reçoit les joueurs choisis, et la partie si elle existe déjà ;
+ *   réglages choisis à la création, modifiables pendant la partie. `validate` : `playerIds` n'est donné qu'à la création et à un
+ *   changement, jamais à la lecture des données enregistrées. `view` reçoit les joueurs choisis, et la partie si elle existe déjà ;
  *   `validateChange` : raison de refuser un changement dans cette partie ; `redraw: false` pendant une saisie de texte,
  *   sinon le clavier perd le curseur. `clean` : pour des réglages par joueur, ne garde que ceux de la partie
  *   (`playerIds`), après avoir remplacé leur identifiant par `mapId` (import) ; sert aussi à convertir un texte tapé.

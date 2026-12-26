@@ -363,6 +363,17 @@ test('réglages par joueur : ils suivent un joueur de même nom à l\'import', (
   assert.deepEqual(to.games()[0].options.decks, { [local]: 'Elfes' });
 });
 
+test('les réglages peuvent dépendre du nombre de joueurs, sans bloquer le chargement', () => {
+  const type = { ...seatType, options: { ...seatType.options,
+    validate: (options, ids) => (ids && ids.length !== 2 ? 'Il faut 2 joueurs.' : null) } };
+  const storage = memoryStorage();
+  const store = createStore(type, storage);
+  const ids = ['A', 'B', 'C'].map((n) => store.addPlayer(n).id);
+  assert.throws(() => store.createGame(ids), /Il faut 2 joueurs/);
+  store.createGame(ids.slice(0, 2));
+  assert.equal(createStore(type, storage).games().length, 1);
+});
+
 test('entrée modifiable seulement si c\'est la dernière, avec les contrôles d\'une nouvelle', () => {
   const seen = [];
   const type = {
