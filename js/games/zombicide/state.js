@@ -8,7 +8,7 @@ export const CAMPAIGN_DEFAULTS = {
   hendrix: { boxes: ['hendrix', 'seven'], keepGear: true },
   base: { boxes: ['base'], keepGear: false }, // le jeu de base ne garde rien d'une mission à l'autre
 };
-export const DEFAULTS = { campaign: 'hendrix', ...CAMPAIGN_DEFAULTS.hendrix, team: [] };
+export const DEFAULTS = { campaign: 'hendrix', ...CAMPAIGN_DEFAULTS.hendrix, team: [], typedSurvivor: '' };
 export const MAX_TEAM = 6;
 export const MAX_TEXT = 40;
 const MAX_EXTRA = 20;
@@ -41,17 +41,32 @@ const cleanMember = (m) => ({ id: m?.id, survivor: trim(m?.survivor), playerId: 
 const mapMember = (m, mapId) => (isRecord(m) ? { ...m, playerId: m.playerId == null ? null : mapId(m.playerId) } : m);
 
 /** Identifiant du prochain survivant : m1, m2… */
-export const nextMemberId = (members) => `m${1 + Math.max(0, ...members.map((m) => Number(m.id.slice(1))))}`;
+export function nextMemberId(members) {
+  const ids = new Set(members.map((m) => m.id));
+  let n = members.length + 1;
+  while (ids.has(`m${n}`)) n++;
+  return `m${n}`;
+}
+
+/** L'équipe avec un survivant de plus, tenu par le joueur qui en a le moins. */
+export function withSurvivor(team, survivor, playerIds) {
+  const count = (id) => team.filter((m) => m.playerId === id).length;
+  const playerId = [...playerIds].sort((a, b) => count(a) - count(b))[0] ?? null;
+  return [...team, { id: nextMemberId(team), survivor, playerId }];
+}
 
 // Réglages
 
-export function cleanOptions({ campaign, boxes, keepGear, team }, playerIds, mapId = (id) => id) {
+/** `typedSurvivor` : nom tapé sans toucher « Ajouter » ; il rejoint l'équipe et n'est pas enregistré tel quel. */
+export function cleanOptions({ campaign, boxes, keepGear, team: members, typedSurvivor }, playerIds, mapId = (id) => id) {
+  const team = list(members).map((m) => cleanMember(mapMember(m, mapId)))
+    .map((m) => ({ ...m, playerId: playerIds.includes(m.playerId) ? m.playerId : null }));
+  const typed = typeof typedSurvivor === 'string' ? typedSurvivor.trim() : '';
   return {
     campaign,
     boxes: Object.keys(BOXES).filter((box) => list(boxes).includes(box)),
     keepGear,
-    team: list(team).map((m) => cleanMember(mapMember(m, mapId)))
-      .map((m) => ({ ...m, playerId: playerIds.includes(m.playerId) ? m.playerId : null })),
+    team: typed ? withSurvivor(team, typed, playerIds) : team,
   };
 }
 
@@ -173,6 +188,10 @@ export function validateNew(deal, game) {
   if (deal.kind === 'mission') {
     const ids = deal.reports.map((r) => r.memberId);
     if (ids.length !== alive.length || !alive.every((m) => ids.includes(m.id))) return 'L\'équipe a changé : recommence ce bilan.';
+    // Rapport pas encore rempli : son matériel est encore celui de la fiche, sauf si elle a été corrigée ailleurs.
+    const stale = deal.reports.some((r) => r.state === null && r.gear
+      && JSON.stringify(r.gear.map((x) => x.name)) !== JSON.stringify(alive.find((m) => m.id === r.memberId).gear));
+    if (stale) return 'Une fiche a changé dans une autre page : reviens à la campagne et recommence ce bilan.';
     return newProblem(deal.reports.map((r) => r.replacement).filter(Boolean));
   }
   if (deal.kind === 'fix') {

@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { MISSIONS, SURVIVORS } from '../js/games/zombicide/data.js';
 import {
   CAMPAIGN_DEFAULTS, DEFAULTS, campaignState, cleanDeal, cleanOptions, countMissions, describeEntry, fixFor, freeSurvivors, homeText, isPending,
-  liveText, mapDeal, nextMission, rewardsDue, suggestEnd, validateChange, validateDeal, validateNew, validateOptions,
+  liveText, mapDeal, nextMemberId, nextMission, rewardsDue, suggestEnd, validateChange, validateDeal, validateNew, validateOptions,
 } from '../js/games/zombicide/state.js';
 import { createStore, memoryStorage } from '../js/store.js';
 import { zombicide } from '../js/games/zombicide/index.js';
 import { finishWith, reopen } from '../js/games/zombicide/campaign.js';
-import { addText, finalDeal, firstOpen, newDraft, pastRecap, recap, reopenDraft, reportProblem } from '../js/games/zombicide/report.js';
+import { addText, chosenRewards, finalDeal, firstOpen, newDraft, pastRecap, recap, reopenDraft, reportProblem } from '../js/games/zombicide/report.js';
 import { zombicideStats } from '../js/games/zombicide/stats.js';
 
 const team = [{ id: 'm1', survivor: 'Michelle', playerId: 'a' }, { id: 'm2', survivor: 'Homelander', playerId: 'b' }];
@@ -283,4 +283,50 @@ test('résumé d\'une ancienne mission : les fiches de ce moment-là', () => {
   const g = game([m1, { kind: 'fix', memberId: 'm1', xp: 9 }, again]);
   assert.deepEqual(pastRecap(g, m1), recap(game([]), m1));
   assert.equal(pastRecap(g, again)[0].lines[0], '+2 expérience (11)');
+});
+test('Penny morte : le bilan suivant la garde morte', () => {
+  assert.equal(newDraft(game([{ ...m1, penny: false }])).penny, false);
+});
+test('fiche corrigée dans une autre page avant le premier « Suivant » : bilan à recommencer', () => {
+  const { store, g } = play();
+  store.addDeal(g.id, m1);
+  const stale = newDraft(store.game(g.id));
+  store.addDeal(g.id, { kind: 'fix', memberId: 'm1', gear: ['Machette', 'Hache'] });
+  assert.throws(() => store.addDeal(g.id, stale), /autre page/);
+  store.addDeal(g.id, newDraft(store.game(g.id)));
+});
+test('récompense masquée après une baisse d\'expérience : pas enregistrée', () => {
+  const choices = [{ choice: '', text: '' }, { choice: 'bonus', text: '' }, { choice: '*', text: ' Tireur ' }, { choice: 'Destiny', text: '' }];
+  assert.deepEqual(chosenRewards(choices, 1), []);
+  assert.deepEqual(chosenRewards(choices, 4), [{ kind: 'bonus' }, { kind: 'skill', name: 'Tireur' }, { kind: 'skill', name: 'Destiny' }]);
+});
+test('import : une campagne incohérente est refusée, une vraie passe', () => {
+  const importing = (deals, finishedAt = null) => () => {
+    const { store, g } = play();
+    const data = JSON.parse(store.exportData());
+    Object.assign(data.games[0], { deals, finishedAt });
+    createStore(zombicide, memoryStorage()).importData(JSON.stringify(data));
+    return g;
+  };
+  const join = (id, survivor) => ({ kind: 'join', member: { id, survivor, playerId: null }, replaces: null });
+  assert.throws(importing([mission('h1', [rep('m1'), rep('m8', { state: null })], { done: false })]), /refusée/);
+  assert.throws(importing([m1, join('m1', 'Wayne')]), /refusée/);
+  assert.doesNotThrow(importing([m1, deathOf(null), join('m4', 'Wayne'), { kind: 'fix', memberId: 'm1', alive: true }, { kind: 'end', won: false }], 1));
+});
+test('numéro du prochain survivant : toujours valide', () => {
+  const ids = (...list) => list.map((id) => ({ id }));
+  assert.equal(nextMemberId([]), 'm1');
+  assert.equal(nextMemberId(ids('m1', 'm2')), 'm3');
+  assert.equal(nextMemberId(ids('m2', 'm3')), 'm4');
+  assert.equal(nextMemberId(ids('m1', 'm9999')), 'm3');
+});
+test('personnage tapé sans « Ajouter » : dans l\'équipe, pour le joueur le moins chargé', () => {
+  const { store, g, a, b } = play({ typedSurvivor: ' Zed ' });
+  const { options } = store.game(g.id);
+  assert.deepEqual(options.team.at(-1), { id: 'm3', survivor: 'Zed', playerId: a });
+  assert.ok(!('typedSurvivor' in options));
+  store.updateOptions(g.id, { typedSurvivor: 'Ash' });
+  assert.deepEqual(store.game(g.id).options.team.at(-1), { id: 'm4', survivor: 'Ash', playerId: b });
+  assert.throws(() => play({ typedSurvivor: 'michelle' }), /deux fois/);
+  assert.equal(play({ typedSurvivor: '  ' }).store.games()[0].options.team.length, 2);
 });

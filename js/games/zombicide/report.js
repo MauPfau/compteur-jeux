@@ -11,7 +11,7 @@ export function newDraft(game) {
     kind: 'mission',
     mission: nextMission(game) ?? MISSIONS[campaign][0].id,
     won: true,
-    penny: campaign === 'hendrix' ? true : null,
+    penny: campaignState(game).penny,
     done: false,
     reports: campaignState(game).members.filter((m) => m.alive).map((m) => ({
       memberId: m.id, state: null, orange: false, red: false, extra: 0, rewards: [],
@@ -59,6 +59,14 @@ export function addText(items, text, make = (x) => x) {
 /** Récompenses que ce survivant peut choisir, avec l'expérience de ce bilan. */
 export const rewardSlots = (member, r) => (r.state === 'up' || r.state === 'ko'
   ? rewardsDue({ ...member, xp: member.xp + Number(r.orange) + Number(r.red) + r.extra }) : 0);
+
+export const OTHER_SKILL = '*';
+/** Récompenses choisies dans les `slots` listes affichées : celles d'une liste masquée ne comptent pas. */
+export const chosenRewards = (choices, slots) => choices.slice(0, slots).flatMap(({ choice, text }) => {
+  if (choice === 'bonus') return [{ kind: 'bonus' }];
+  const name = choice === OTHER_SKILL ? text.trim() : choice;
+  return name ? [{ kind: 'skill', name }] : [];
+});
 
 /** Le bilan prêt à enregistrer : récompenses en trop retirées, remplaçants numérotés à la suite des survivants connus. */
 export function finalDeal(game, deal) {

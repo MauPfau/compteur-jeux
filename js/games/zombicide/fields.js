@@ -32,7 +32,8 @@ export const textInput = ({ value, label, key, placeholder, onInput, onEnter, li
   onkeydown: (e) => { if (e.key === 'Enter' && onEnter) { e.preventDefault(); onEnter(); } },
 });
 
-const OTHER = '*';
+/** Choix « Autre personnage… » : le nom est dans `text`. */
+export const OTHER = '*';
 export const noPick = () => ({ choice: '', text: '' });
 /** Nom choisi, ou '' : `pick` vient de `survivorPicker`. */
 export const pickedName = (pick) => (pick.choice === OTHER ? pick.text.trim() : pick.choice);

@@ -2,7 +2,7 @@
 import { h, plural, toast } from '../../ui.js';
 import { field, seg } from '../../views/dealform.js';
 import { BOXES, CAMPAIGNS, SURVIVORS } from './data.js';
-import { CAMPAIGN_DEFAULTS, MAX_TEAM, nextMemberId } from './state.js';
+import { CAMPAIGN_DEFAULTS, MAX_TEAM, withSurvivor } from './state.js';
 import { playerSelect, textInput } from './fields.js';
 
 const OTHER_KEY = 'other-survivor';
@@ -11,17 +11,13 @@ const same = (a, b) => a.trim().toLocaleLowerCase('fr') === b.trim().toLocaleLow
 export function optionsView(options, onChange, players, game) {
   const { campaign, boxes, keepGear, team } = options;
   const locked = !!game?.deals.length;
-  const update = (change) => onChange({ ...options, ...change });
+  let typed = options.typedSurvivor ?? ''; // nom tapé, pas encore ajouté : enregistré avec l'équipe même sans « Ajouter »
+  const update = (change, how) => onChange({ ...options, typedSurvivor: typed, ...change }, how);
 
-  /** Le joueur qui a le moins de survivants, pour répartir l'équipe sans rien demander. */
-  function nextPlayer() {
-    const count = (id) => team.filter((m) => m.playerId === id).length;
-    return [...players].sort((a, b) => count(a.id) - count(b.id))[0]?.id ?? null;
-  }
   function add(survivor) {
     if (team.some((m) => same(m.survivor, survivor))) return toast(`${survivor} est déjà dans l'équipe.`);
     if (team.length >= MAX_TEAM) return toast(`${MAX_TEAM} survivants au maximum.`);
-    return update({ team: [...team, { id: nextMemberId(team), survivor, playerId: nextPlayer() }] });
+    return update({ team: withSurvivor(team, survivor, players.map((p) => p.id)) });
   }
   const remove = (survivor) => update({ team: team.filter((m) => m.survivor !== survivor) });
 
@@ -31,12 +27,11 @@ export function optionsView(options, onChange, players, game) {
     update({ boxes: next, team: on || locked ? team : team.filter((m) => !SURVIVORS[box].includes(m.survivor)) });
   }
 
-  // Un nom tapé et pas encore ajouté survit à un nouveau dessin de l'écran.
-  const typed = () => document.querySelector(`[data-key='${OTHER_KEY}']`);
   function addOther() {
-    const name = typed()?.value.trim();
+    const name = typed.trim();
     if (!name) return;
-    typed().value = '';
+    typed = '';
+    update({});
     add(name);
   }
 
@@ -61,7 +56,10 @@ export function optionsView(options, onChange, players, game) {
         boxes.length > 1 && h('p', { class: 'fold-label' }, BOXES[box]),
         h('div', { class: 'chips', role: 'group', 'aria-label': BOXES[box] }, SURVIVORS[box].map(chip)))),
       h('div', { class: 'row' },
-        textInput({ value: typed()?.value ?? '', label: 'Autre personnage', key: OTHER_KEY, placeholder: 'Autre personnage', onEnter: addOther }),
+        textInput({
+          value: typed, label: 'Autre personnage', key: OTHER_KEY, placeholder: 'Autre personnage', onEnter: addOther,
+          onInput: (text) => { typed = text; update({}, { redraw: false }); },
+        }),
         h('button', { type: 'button', class: 'btn', onclick: addOther }, 'Ajouter'))),
     team.length > 0 && field('Qui joue qui ?', team.map((m) => h('div', { class: 'zc-pair' },
       h('span', { class: 'item-title' }, m.survivor),

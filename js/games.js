@@ -37,7 +37,7 @@ import { zombicide } from './games/zombicide/index.js';
  * @property {(game: object, totals: Record<string, number>, name: (id: string) => string) => null | {message: string, canAdd: boolean}} [ending]
  *   fin atteinte : texte à annoncer, et peut-on encore ajouter une manche ? (par défaut : le score visé)
  * @property {'last'} [removable] 'last' : seule la dernière manche peut être supprimée
- * @property {'last'} [editable] 'last' : seule la dernière donne peut être corrigée ; elle repasse alors par `validateNew`
+ * @property {'last'} [editable] 'last' : seule la dernière donne peut être corrigée ; elle repasse alors par `validateNew`, comme toutes les donnes à l'import
  * @property {(deal: object, playerId: string) => string|null} [cellNote] petit texte sous le score
  * @property {(playerIds: string[]) => {id: string, playerIds: string[]}[]} [sides]
  *   équipes, dans l'ordre du tableau ; `scoreDeal` rend alors un score par équipe (par défaut : un camp par joueur)

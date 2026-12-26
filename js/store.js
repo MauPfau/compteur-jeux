@@ -448,6 +448,12 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
           if (errors.length) throw new Error(`Sauvegarde refusée : ${type.dealWord} invalide (${errors[0]})`);
           return { id: d.id ?? newId(), createdAt: d.createdAt ?? now(), ...deal };
         });
+        if (type.editable === 'last') { // chaque donne dépend des précédentes : on les rejoue dans l'ordre
+          deals.forEach((d, i) => {
+            const refused = type.validateNew?.(d, { playerIds, options, finishedAt: null, deals: deals.slice(0, i) });
+            if (refused) throw new Error(`Sauvegarde refusée : ${type.dealWord} invalide (${refused})`);
+          });
+        }
         const pending = pendingDeal(type, { deals });
         if (pending && (g.finishedAt || pending !== deals.at(-1))) {
           throw new Error(`Sauvegarde refusée : une ${type.dealWord} en attente est mal placée.`);

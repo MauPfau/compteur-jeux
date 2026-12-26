@@ -2,6 +2,7 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-26: (Claude) import d'un jeu dont seule la dernière donne se corrige (`editable: 'last'`, Zombicide) : les donnes sont rejouées une à une par `validateNew`, et une suite incohérente est refusée. Toute nouvelle règle de `validateNew` s'applique donc aussi aux anciennes sauvegardes.
 2026-12-26: (propriétaire) Zombicide : app companion qui garde la progression des survivants, pas un compteur de points. Campagne Fort Hendrix avec The Seven jouables, ou jeu de base seul avec la même progression (règle maison).
 2026-12-26: (propriétaire) Zombicide : un bilan à chaque fin de mission, où l'on valide ce qui est conservé, carte par carte.
 2026-12-26: (Claude, approuvé avec la conception) Zombicide : une campagne est une « partie » et chaque bilan, correction ou arrivée une « donne » ; les fiches sont recalculées, jamais stockées. Seule la dernière entrée se corrige ou se retire, car les suivantes en dépendent.

@@ -4,10 +4,10 @@ import { h, header, fill } from '../../ui.js';
 import { counter, field, keepFocus, messagePage, openDeal, problemBox, saveDeal, seg } from '../../views/dealform.js';
 import { MISSIONS, SKILLS } from './data.js';
 import { STATES, campaignState, freeSurvivors, isPending, wonMissions } from './state.js';
-import { noPick, pickedName, playerSelect, recapList, select, survivorPicker, textInput, textList } from './fields.js';
-import { addText, finalDeal, firstOpen, knownTexts, newDraft, recap, reopenDraft, reportProblem, rewardSlots } from './report.js';
-
-const OTHER = '*';
+import { OTHER, noPick, pickedName, playerSelect, recapList, select, survivorPicker, textInput, textList } from './fields.js';
+import {
+  OTHER_SKILL, addText, chosenRewards, finalDeal, firstOpen, knownTexts, newDraft, recap, reopenDraft, reportProblem, rewardSlots,
+} from './report.js';
 
 export function dealView(ctx, gameId, dealId) {
   const { store } = ctx;
@@ -40,7 +40,7 @@ export function dealView(ctx, gameId, dealId) {
     drafts: {}, // textes tapés, pas encore ajoutés
     rewards: r.rewards.map((x) => {
       if (x.kind === 'bonus') return { choice: 'bonus', text: '' };
-      return SKILLS.includes(x.name) ? { choice: x.name, text: '' } : { choice: OTHER, text: x.name };
+      return SKILLS.includes(x.name) ? { choice: x.name, text: '' } : { choice: OTHER_SKILL, text: x.name };
     }),
     pick: !r.replacement ? noPick() : listed.has(r.replacement.survivor)
       ? { choice: r.replacement.survivor, text: '' } : { choice: OTHER, text: r.replacement.survivor },
@@ -61,11 +61,7 @@ export function dealView(ctx, gameId, dealId) {
       r.gear = addText(r.gear, drafts.gear, makeCard);
       drafts.gear = '';
     }
-    r.rewards = rewards.flatMap(({ choice, text }) => {
-      if (choice === 'bonus') return [{ kind: 'bonus' }];
-      const name = choice === OTHER ? text.trim() : choice;
-      return name ? [{ kind: 'skill', name }] : [];
-    });
+    r.rewards = chosenRewards(rewards, rewardSlots(members.find((m) => m.id === r.memberId), r));
     const survivor = pickedName(pick);
     r.replacement = survivor ? { survivor, playerId } : null;
   }
@@ -120,10 +116,10 @@ export function dealView(ctx, gameId, dealId) {
       const taken = [...member.skills, ...rewards.filter((_, j) => j !== k).map((x) => x.choice)];
       return h('div', { class: 'zc-card' },
         select({
-          options: [['', 'Plus tard'], ['bonus', 'Action bonus'], ...SKILLS.filter((s) => !taken.includes(s)).map((s) => [s, s]), [OTHER, 'Autre compétence…']],
+          options: [['', 'Plus tard'], ['bonus', 'Action bonus'], ...SKILLS.filter((s) => !taken.includes(s)).map((s) => [s, s]), [OTHER_SKILL, 'Autre compétence…']],
           value: reward.choice, label: `Récompense ${k + 1}`, key: `reward-${k}`, onChange: (choice) => { reward.choice = choice; draw(); },
         }),
-        reward.choice === OTHER && textInput({
+        reward.choice === OTHER_SKILL && textInput({
           value: reward.text, label: `Récompense ${k + 1} : nom`, key: `reward-text-${k}`, placeholder: 'Nom de la compétence',
           onInput: (text) => { reward.text = text; },
         }));
