@@ -7,6 +7,9 @@ import { gameState, hasPower, neighbours, nextSeat, player, remaining } from '..
 import {
   blocked, callees, bearGrowls, foxAnswer, nextStep, nightSteps, proposeDawn, seerAnswer,
 } from '../js/games/loupgarou/night.js';
+import { canVoteTwice, followUps, reminders, servantFor, suggestEnd, suggestTie, suggestVote } from '../js/games/loupgarou/day.js';
+import { describeAction, homeText, journal, liveText } from '../js/games/loupgarou/texts.js';
+import { loupgarouStats } from '../js/games/loupgarou/stats.js';
 
 const IDS = [...'abcdefghijklmnopqrstuvwxyz'];
 const count = (roles) => roles.reduce((d, r) => ({ ...d, [r]: (d[r] ?? 0) + 1 }), {});
@@ -175,3 +178,109 @@ test('fermer l\'app ou annuler : on retrouve la même étape', () => {
   assert.deepEqual([undone.phase, nextStep(undone), of(undone, 'c').alive, proposeDawn(undone).deaths], ['night', null, true, [dead('c')]]);
 });
 
+const vote = (over) => ({ kind: 'vote', ...over });
+test('vote : Idiot gracié, la charge de Capitaine disparaît', () => {
+  const g = play(table('loup', 'idiot', 'villageois'), { kind: 'captain', playerId: 'b' });
+  const v = suggestVote(gameState(g), 'b');
+  assert.deepEqual([v.result, v.deaths ?? []], ['spared', []]);
+  const s = at(g, v);
+  assert.deepEqual([of(s, 'b').alive, of(s, 'b').voteless, s.captain, s.captainLost, followUps(s)], [true, true, null, true, []]);
+});
+test('Chasseur et Capitaine : les suites, une par une', () => {
+  const g = play(table('loup', 'chasseur', 'villageois', 'villageois'), { kind: 'captain', playerId: 'b' }, out('b'));
+  assert.deepEqual(followUps(gameState(g)), [{ kind: 'hunter', playerId: 'b' }, { kind: 'captain' }]);
+  const shot = play(g, { kind: 'death', by: 'b', deaths: [dead('c', 'chasseur')] });
+  assert.deepEqual(followUps(gameState(shot)), [{ kind: 'captain' }]);
+  assert.deepEqual(followUps(at(shot, { kind: 'captain', playerId: 'd' })), []);
+  assert.deepEqual(followUps(at(g, { kind: 'death', by: 'b' }, { kind: 'captain' })), [], 'ne tire pas, plus de Capitaine');
+});
+test('Capitaine tué avec son amoureux, qui est Chasseur', () => {
+  const g = play(table('loup', 'cupidon', 'villageois', 'chasseur', 'villageois'), { kind: 'captain', playerId: 'c' }, NIGHT, on('cupidon', 'c', 'd'), dawn());
+  const v = suggestVote(gameState(g), 'c');
+  assert.deepEqual(v.deaths, [dead('c', 'vote'), dead('d', 'chagrin')]);
+  assert.deepEqual(followUps(at(g, v)), [{ kind: 'hunter', playerId: 'd' }, { kind: 'captain' }]);
+});
+test('égalité : Capitaine d\'abord, Bouc Émissaire ensuite', () => {
+  const g = table('loup', 'bouc', 'villageois', 'villageois');
+  assert.deepEqual(suggestTie(gameState(g)), { captain: null, scapegoat: 'b' });
+  assert.equal(suggestTie(at(g, { kind: 'captain', playerId: 'c' })).captain, 'c');
+  const tie = play(g, vote({ result: 'tie', deaths: [dead('b', 'egalite')] }));
+  assert.deepEqual(followUps(gameState(tie)), [{ kind: 'scapegoat', playerId: 'b' }]);
+  const s = at(tie, { kind: 'voters', playerIds: ['c'] }, NIGHT, dawn());
+  assert.deepEqual([followUps(s), s.voters.ids], [[], ['c']]);
+  assert.ok(!reminders(at(tie, { kind: 'voters', playerIds: ['c'] }, NIGHT, dawn(), NIGHT, dawn())).join().includes('votent'));
+});
+test('Servante : prend la carte, pouvoir neuf, anciens effets effacés', () => {
+  const g = play(table('loup', 'servante', 'sorciere', 'villageois', 'villageois'), { kind: 'captain', playerId: 'b' }, NIGHT, on('loups', 'd'), step('sorciere', { heal: 'd' }), dawn());
+  assert.equal(servantFor(gameState(g), 'c'), 'b');
+  const s = at(g, out('c', { servant: true }));
+  assert.deepEqual([of(s, 'b').role, of(s, 'b').first, s.potions, s.captain], ['sorciere', 'servante', { heal: true, poison: true }, null]);
+  assert.deepEqual(callees(at(g, out('c', { servant: true }), NIGHT), 'sorciere'), ['b']);
+});
+test('Servante : ni amoureuse, ni Chasseur qui tire', () => {
+  const g = play(table('loup', 'servante', 'chasseur', 'cupidon', 'villageois'), NIGHT, on('cupidon', 'b', 'e'), dawn());
+  assert.equal(servantFor(gameState(g), 'c'), null);
+  assert.deepEqual(followUps(at(table('loup', 'servante', 'chasseur'), out('c', { servant: true }))), []);
+});
+test('Servante et rôle de première nuit : appelée la nuit suivante, sauf Cupidon', () => {
+  const g = table('loup', 'servante', 'enfant', 'cupidon', 'villageois', 'villageois');
+  const after = (id) => nightSteps(at(g, NIGHT, dawn(), out(id, { servant: true }), NIGHT));
+  assert.ok(after('c').includes('enfant'));
+  assert.ok(!after('d').includes('cupidon'));
+});
+test('Juge Bègue : un second vote, une seule fois', () => {
+  const g = play(table('loup', 'juge', 'villageois', 'villageois'), out('c'));
+  assert.equal(canVoteTwice(gameState(g)), true);
+  assert.equal(canVoteTwice(at(g, out('d', { second: true }))), false);
+});
+test('victoires proposées', () => {
+  const end = (g, ...actions) => suggestEnd(at(g, ...actions));
+  const three = table('loup', 'villageois', 'villageois');
+  assert.equal(end(three), null);
+  assert.deepEqual(end(three, out('b'), out('a')), { team: 'village', winnerIds: ['b', 'c'] }, 'un mort gagne avec son camp');
+  assert.deepEqual(end(three, out('b'), out('c')), { team: 'loups', winnerIds: ['a'] });
+  assert.equal(end(three, out('a'), out('b'), out('c')).team, 'personne');
+  const couple = play(table('loup', 'cupidon', 'villageois', 'villageois'), NIGHT, on('cupidon', 'a', 'c'), dawn());
+  assert.deepEqual(end(couple, out('b'), out('d')), { team: 'amoureux', winnerIds: ['a', 'c'] });
+  const angel = table('loup', 'ange', 'villageois', 'villageois');
+  assert.deepEqual(end(angel, out('b')), { team: 'ange', winnerIds: ['b'] });
+  assert.equal(end(angel, NIGHT, dawn(dead('b'))).team, 'ange');
+  assert.equal(end(angel, NIGHT, dawn(), out('b')), null);
+  assert.deepEqual(end(table('loup', 'flute', 'villageois'), NIGHT, on('flute', 'a', 'c'), dawn()), { team: 'flute', winnerIds: ['b'] });
+  assert.deepEqual(end(table('loupblanc', 'loup', 'villageois'), out('b'), out('c')), { team: 'blanc', winnerIds: ['a'] });
+  assert.equal(end(table('loupblanc', 'loup', 'villageois'), out('c')), null);
+  assert.deepEqual(end(table('loup', 'sectaire', 'villageois', 'villageois'), { kind: 'setup', group: ['a', 'b'] }, out('c'), out('d')), { team: 'sectaire', winnerIds: ['b'] });
+  assert.equal(end(table('loup', 'chasseur', 'villageois'), out('b')), null, 'le tir d\'abord');
+});
+test('rien de secret hors de la partie', () => {
+  const g = play(table('loup', 'voyante', 'villageois', 'villageois'), NIGHT, on('voyante', 'a'), on('loups', 'c'), dawn(dead('c')));
+  const names = { a: 'Anne', b: 'Benoît', c: 'Chloé', d: 'David' };
+  for (let n = 0; n <= g.deals.length; n++) {
+    const text = JSON.stringify([liveText({ ...g, deals: g.deals.slice(0, n) }), homeText({ ...g, deals: g.deals.slice(0, n) }, (id) => names[id])]);
+    for (const secret of [...Object.values(names), ...Object.values(ROLES).map((r) => r.name)]) assert.ok(!text.includes(secret), `${secret} : ${text}`);
+  }
+  assert.deepEqual([liveText(g), homeText(g, String)], ['Jour 1 · 3 vivants', { title: 'Partie à 4', detail: 'Jour 1 · 3 vivants', status: 'Non terminée' }]);
+  assert.equal(liveText({ ...g, deals: [] }), 'Tour de table');
+  const over = { ...play(g, { kind: 'end', team: 'village', winnerIds: ['b'] }), finishedAt: 1 };
+  assert.equal(homeText(over, String).status, 'Le village');
+});
+test('statistiques : parties terminées, rôle de départ', () => {
+  const g = play(table('loup', 'voyante', 'villageois'), NIGHT, dawn(dead('c')), out('a'), { kind: 'end', team: 'village', winnerIds: ['b', 'c'] });
+  const players = ['a', 'b', 'c'].map((id) => ({ id, name: id }));
+  const stats = loupgarouStats({ players, games: [{ ...g, finishedAt: 1 }, { ...table('loup', 'loup', 'loup') }] });
+  const s = (id) => stats.find((x) => x.id === id);
+  assert.deepEqual([s('b').gamesPlayed, s('b').gamesFinished, s('b').gamesWon, s('b').sides.village, s('c').firstNight], [2, 1, 1, { played: 1, won: 1 }, 1]);
+  assert.deepEqual([s('a').roles, s('a').sides.loups], [[{ role: 'loup', played: 1, won: 0 }], { played: 1, won: 0 }]);
+});
+
+test('journal : un bloc par nuit et par jour, une phrase par action', () => {
+  const g = play(table('loup', 'voyante', 'villageois', 'chasseur'), NIGHT, on('voyante', 'a'), on('loups', 'd'), dawn(dead('d')),
+    { kind: 'death', by: 'd', deaths: [dead('a', 'chasseur')] }, { kind: 'note', playerId: 'c', text: 'bluffe' });
+  const name = (id) => id.toUpperCase();
+  assert.deepEqual(journal(g, name).map((b) => b.title), ['Tour de table', 'Nuit 1', 'Jour 1']);
+  assert.deepEqual(journal(g, name).slice(1).map((b) => b.lines), [
+    ['Voyante : A (Simple Loup-Garou)', 'Loups : D', 'Au matin : D (victime des loups)'],
+    ['Tir de D : A (tir du Chasseur)', 'Note sur C : bluffe'],
+  ]);
+  assert.equal(describeAction(g.deals[4], g, name), 'Début de la nuit 1');
+});

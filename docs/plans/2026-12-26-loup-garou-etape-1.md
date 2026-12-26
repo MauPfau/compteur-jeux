@@ -387,7 +387,7 @@ test('fermer l\'app ou annuler : on retrouve la même étape', () => {
 - `winnersOf` compte aussi les morts de l'équipe.
 - Statistiques : rôle = `first`, camp = équipe finale (sans compter le couple, dont les deux joueurs gardent leur camp ; `blanc`, `flute`, `ange`, `sectaire` = solitaire). Victoire = être dans `end.winnerIds`. `firstNight` : morts la première nuit. Rôles triés par parties, puis par nom.
 
-- [ ] **Step 1 : Écrire les tests**
+- [x] **Step 1 : Écrire les tests**
 
 ```js
 const vote = (over) => ({ kind: 'vote', ...over });
@@ -486,9 +486,9 @@ test('statistiques : parties terminées, rôle de départ', () => {
 });
 ```
 
-- [ ] **Step 2 :** `npm test` → échec.
-- [ ] **Step 3 :** Écrire `day.js`, `texts.js`, `stats.js`, et compléter `state.js`. `describeAction` : une phrase courte, par exemple « La Voyante regarde Anne (Loup-Garou) » ou « Chloé : victime des loups ».
-- [ ] **Step 4 :** verify → OK. **Step 5 :** Commit `feat: jour, victoires et statistiques du Loup-Garou`.
+- [x] **Step 2 :** `npm test` → échec.
+- [x] **Step 3 :** Écrire `day.js`, `texts.js`, `stats.js`, et compléter `state.js`. `describeAction` : une phrase courte, par exemple « La Voyante regarde Anne (Loup-Garou) » ou « Chloé : victime des loups ».
+- [x] **Step 4 :** verify → OK. **Step 5 :** Commit `feat: jour, victoires et statistiques du Loup-Garou`.
 
 ### Task 5 : Type de jeu, création, tour de table et outils
 
