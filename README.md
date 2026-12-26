@@ -8,7 +8,7 @@ Une web app pour compter les points pendant une soirée jeux. Au démarrage, ell
 | **Uno** | 2 à 10 | officiel, Mattel ; premier à 500 points, modifiable |
 | **Skull King** | 2 à 8 | officiel, Grandpa Beck's Games ; 10 manches |
 | **Coinche** | 4, en deux équipes | officiel, Fédération Française de Belote (FFB), avec annonces ; premier à 1 000 points, modifiable |
-| **Harmonies** | 2 à 4 | officiel, Libellud, avec ou sans les extensions Pulse et Crescendo ; une feuille de score par joueur |
+| **Harmonies** | 2 à 4 | officiel, Libellud, avec ou sans les extensions Pulse et Crescendo ; décompte par catégorie, comme sur la feuille du jeu |
 | **7 Wonders** | 3 à 7 | officiel, Repos Production, avec ou sans les extensions Leaders, Cities et Armada ; une feuille de score par joueur |
 | **7 Wonders Duel** | 2 | officiel, Repos Production, avec ou sans les extensions Panthéon et Agora ; aux points ou par suprématie |
 | **Magic** | 2 à 6 | app companion : points de vie suivis en direct, en Commander ou en Classique |
@@ -62,8 +62,10 @@ Au Skull King :
 
 À Harmonies :
 
-- **Une feuille par joueur**, remplie à la fin de la partie, dans l'ordre que tu veux. On saisit ce qu'on voit sur la table (arbres, montagnes, champs, bâtiments, eau, cartes Animal), l'app calcule les points.
-- **Réglages de la partie** : face du plateau (A, B, C ou D), Esprits de la nature, Sanctuaires et Murmures. Sans extension, il n'y a rien à changer. La feuille ne montre que les lignes utiles et rappelle la condition de chacune.
+- **Une catégorie à la fois**, pour toute la table : arbres, montagnes, champs, bâtiments, eau, puis animaux. On saisit des points déjà additionnés, sauf pour les animaux et les sanctuaires, notés un par un. Un rappel du barème s'affiche sur chaque écran.
+- **Décompte interrompu** : chaque écran est enregistré quand on passe au suivant, et l'app reprend à la première catégorie incomplète. Une case vide n'est pas un zéro : il faut taper 0.
+- **Feuille du jeu** : le résultat reprend la feuille de décompte, un bloc par joueur avec ses couleurs, ses sous-totaux et son total. Touche une case pour la corriger.
+- **Réglages de la partie** : Esprits de la nature, Sanctuaires et Murmures. Sans extension, il n'y a rien à changer.
 - **Égalité en tête** : l'app demande le nombre de cubes Animal posés pour départager.
 - **Statistiques** : parties gagnées, meilleur score, score moyen, points moyens par ligne.
 
@@ -143,7 +145,7 @@ Tout nouveau fichier dans `css/`, `js/` ou `icons/` doit être ajouté à la lis
 
 ### Ajouter un jeu
 
-1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`), Harmonies celui d'un jeu à réglages et à feuilles de score (`options`, `sheet`, `tieBreak`), le Tarot celui d'un jeu avec un onglet de plus sur l'écran de partie (`extraTab`), 7 Wonders Duel et Magic ceux de jeux avec leur propre écran de partie et leur propre calcul (`gameView`, `compute`).
+1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`), 7 Wonders celui d'un jeu à réglages et à feuilles de score (`options`, `sheet`, `tieBreak`), Harmonies celui d'un jeu qui remplit et affiche ces feuilles à sa façon (`sheet.resume`, `sheet.view`), le Tarot celui d'un jeu avec un onglet de plus sur l'écran de partie (`extraTab`), 7 Wonders Duel et Magic ceux de jeux avec leur propre écran de partie et leur propre calcul (`gameView`, `compute`).
 2. L'ajouter à la liste `GAMES` de `js/games.js`.
 3. Lui donner une couleur dans `css/app.css` (`[data-game='<id>']`, en clair et en sombre) et un emblème (`emblem`) : voir `docs/charte-rendu.md`.
 4. Ajouter ses fichiers à `ASSETS` dans `sw.js`.
@@ -153,4 +155,4 @@ Sa clé de stockage doit commencer par `compteur-` et ne plus jamais changer : c
 
 ## Règles des jeux
 
-Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Au Skull King, il suit le [livret de Grandpa Beck's Games](https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf) (barème classique). À la Coinche, il suit le [règlement de la Fédération Française de Belote](https://www.ffbelote.org/wp-content/uploads/2015/11/REGLES-DE-LA-BELOTE-COINCHEE.pdf). À Harmonies, il suit les livrets de Libellud : [jeu de base](https://cdn.svc.asmodee.net/production-libellud/uploads/2024/03/HAR_Rules_FR.pdf), [Crescendo](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/08/HC_RULES_FR_compressed.pdf) et [Pulse](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/07/HARMONIES_PULSE_RULES_ML.pdf). À 7 Wonders et à 7 Wonders Duel, il suit les livrets de Repos Production ([7 Wonders](https://www.rprod.com/en/games/7-wonders), [Duel](https://www.rprod.com/en/games/7-wonders-duel)). Pour Magic, l'aide-mémoire renvoie aux [règles officielles de Wizards of the Coast](https://magic.wizards.com/fr/rules). Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.
+Au Tarot, le calcul suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). À l'Uno, il suit la [notice de Mattel](https://service.mattel.com/instruction_sheets/GVP48-FR.pdf). Au Skull King, il suit le [livret de Grandpa Beck's Games](https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf) (barème classique). À la Coinche, il suit le [règlement de la Fédération Française de Belote](https://www.ffbelote.org/wp-content/uploads/2015/11/REGLES-DE-LA-BELOTE-COINCHEE.pdf). À Harmonies, le rappel du barème suit les livrets de Libellud : [jeu de base](https://cdn.svc.asmodee.net/production-libellud/uploads/2024/03/HAR_Rules_FR.pdf), [Crescendo](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/08/HC_RULES_FR_compressed.pdf) et [Pulse](https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/07/HARMONIES_PULSE_RULES_ML.pdf). À 7 Wonders et à 7 Wonders Duel, il suit les livrets de Repos Production ([7 Wonders](https://www.rprod.com/en/games/7-wonders), [Duel](https://www.rprod.com/en/games/7-wonders-duel)). Pour Magic, l'aide-mémoire renvoie aux [règles officielles de Wizards of the Coast](https://magic.wizards.com/fr/rules). Les résumés affichés dans l'app sont écrits pour elle et ne reproduisent pas ces documents.

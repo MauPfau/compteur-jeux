@@ -2,6 +2,10 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-26: (propriétaire) Harmonies : décompte une catégorie à la fois pour toute la table, avec des points déjà additionnés (sauf animaux, carte par carte), et résultat présenté comme la feuille du jeu. L'ancienne saisie, une feuille par joueur avec le détail des jetons, demandait trop de détails.
+2026-12-26: (Claude, approuvé avec la conception) Harmonies : case vide = pas encore compté, jamais zéro ; le choix de la face du plateau disparaît, car l'app ne calcule plus les points d'un paysage ; « Effacer cette feuille » aussi.
+2026-12-26: (Claude) Harmonies : les anciennes feuilles (éléments comptés, face) restent telles quelles dans le stockage et sont converties en points à la lecture par js/games/harmonies/legacy.js. Ne pas supprimer ce fichier.
+2026-12-26: (Claude) `store.updateSheets` relit les données avant de changer une seule catégorie : deux pages ouvertes ne s'effacent pas l'une l'autre.
 2026-12-25: (propriétaire) Tarot : positions Nord, Sud, Est, Ouest facultatives, à 4 joueurs, fixées à la création. Elles sont proposées dans le sens du jeu (Nord, Ouest, Sud, Est) et modifiables par échange ; seule la Feuille FFT change (ligne Position, colonnes dans l'ordre Nord, Sud, Est, Ouest).
 2026-12-25: (propriétaire) Tarot : nombre de donnes facultatif, fixé à la création ; l'app annonce la fin sans bloquer l'ajout d'une donne. Demandes venues de joueurs.
 2026-12-25: (propriétaire) Feuille de marque FFT dans un onglet à part : le tableau actuel garde la case du preneur et « gagnée de 11 ». Sans n° de table ni n° de position, qui servent en tournoi.
@@ -20,7 +24,7 @@ One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or del
 2026-12-24: (Claude) Magic : à 5 et 6 joueurs les zones sont tournées vers les côtés et n'affichent pas le deck (pas la place à 360 px).
 2026-12-24: (propriétaire) Design : direction « Soirée jeux » (une couleur et un emblème par jeu, meneur en grand), choisie sur maquette contre « Carnet de score ». Le tableau des donnes est gardé.
 2026-12-24: (Claude) Accueil : le jeu de la partie en cours la plus récente passe en premier et en large ; les autres gardent leur ordre.
-2026-12-24: (Claude) Harmonies : une feuille est une « donne » avec `playerId`, au plus une par joueur (contrôlé dans js/store.js). Une partie ne se termine que si toutes les feuilles sont remplies. Les réglages (face, modules) sont fixés à la création.
+2026-12-24: (Claude) Harmonies : une feuille est une « donne » avec `playerId`, au plus une par joueur (contrôlé dans js/store.js). Une partie ne se termine que si toutes les feuilles sont remplies. Les réglages (modules) sont fixés à la création.
 2026-12-24: (Claude) Départage d'Harmonies : les cubes sont rangés dans la feuille, ne comptent qu'entre premiers à égalité, et seulement quand ceux de tous les ex æquo sont connus.
 2026-12-24: (Claude) Une partie terminée ne change plus (ajout, correction, suppression d'une donne) sans être rouverte : contrôlé dans js/store.js pour tous les jeux.
 2026-12-24: (Claude) Jeux par équipe : `sides` du type de jeu donne les camps ; totaux, tableau, courbe et classement portent sur les camps, les stats restent par joueur. Belote et annonces sont rangées par équipe, donc corriger le preneur ne les déplace pas.

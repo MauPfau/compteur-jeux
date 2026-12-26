@@ -2,7 +2,7 @@
 // Stratégie « réseau d'abord » : en ligne, on prend toujours la dernière version publiée
 // (et on rafraîchit le cache) ; hors ligne, on sert la copie en cache.
 // La liste ASSETS est vérifiée par scripts/check.mjs : tout fichier de l'app doit y être.
-const CACHE = 'compteur-v10';
+const CACHE = 'compteur-v11';
 // L'adresse est partagée avec d'autres sites : on ne supprime que les anciens caches de cette app.
 const isOldCache = (key) => key.startsWith('compteur-') && key !== CACHE;
 const ASSETS = [
