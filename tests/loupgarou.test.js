@@ -388,9 +388,11 @@ test('sauvegarde : 20 joueurs et 8 nuits remplies tiennent en 40 Ko', () => {
 test('chemin de la nuit : fait, passé, en cours, à venir', () => {
   const g = play(table('loup', 'cupidon', 'voyante', 'flute', 'villageois'), NIGHT);
   const plan = (...actions) => nightPlan(at(g, ...actions)).map((s) => `${s.id} ${s.status}`);
-  assert.deepEqual(plan(), ['cupidon current', 'voyante todo', 'amoureux todo', 'loups todo', 'flute todo', 'charmes todo'], 'les réveils à venir sont déjà là');
-  assert.deepEqual(plan(on('cupidon', 'a', 'b'), step('voyante', { skipped: true })),
-    ['cupidon done', 'voyante skipped', 'amoureux current', 'loups todo', 'flute todo', 'charmes todo']);
+  assert.deepEqual(plan(), ['cupidon current', 'amoureux todo', 'voyante todo', 'loups todo', 'flute todo', 'charmes todo'], 'les réveils à venir sont déjà là');
+  assert.deepEqual(plan(on('cupidon', 'a', 'b'), step('amoureux', { skipped: true })),
+    ['cupidon done', 'amoureux skipped', 'voyante current', 'loups todo', 'flute todo', 'charmes todo']);
+  assert.deepEqual(plan(on('cupidon', 'a', 'b'), step('voyante')),
+    ['cupidon done', 'amoureux current', 'voyante done', 'loups todo', 'flute todo', 'charmes todo'], 'nuit commencée dans l\'ancien ordre');
   assert.deepEqual(plan(step('cupidon', { skipped: true })), ['cupidon skipped', 'voyante current', 'loups todo', 'flute todo', 'charmes todo']);
   assert.ok(nightPlan(at(g, on('cupidon', 'a', 'b'), step('voyante'), step('amoureux'), on('loups', 'e'), on('flute', 'a', 'b'), step('charmes')))
     .every((s) => s.status === 'done'));

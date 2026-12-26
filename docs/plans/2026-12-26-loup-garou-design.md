@@ -125,10 +125,11 @@ Annuler                       Suivant ›
 
 ### Ordre d'appel
 
-**Première nuit** : Voleur, Comédien, Cupidon, Voyante, Renard, Amoureux, Juge Bègue, Deux Sœurs, Trois Frères, Enfant Sauvage, Chien-Loup, Salvateur, Loups-Garous (la Petite Fille peut épier), Infect Père des Loups, Grand-Méchant-Loup, Sorcière, Joueur de Flûte, joueurs charmés.
+**Première nuit** : Voleur, Comédien, Cupidon, Amoureux, Voyante, Renard, Juge Bègue, Deux Sœurs, Trois Frères, Enfant Sauvage, Chien-Loup, Salvateur, Loups-Garous (la Petite Fille peut épier), Infect Père des Loups, Grand-Méchant-Loup, Sorcière, Joueur de Flûte, joueurs charmés.
 
 **Nuits suivantes** : Comédien, Voyante, Renard, Salvateur, Loups-Garous, Loup-Garou Blanc (une nuit sur deux, à partir de la deuxième), Infect Père des Loups, Grand-Méchant-Loup, Sorcière, Joueur de Flûte, joueurs charmés.
 
+- (propriétaire) Les amoureux se réveillent juste après Cupidon. Le livret du Pacte les appelle après le Renard.
 - (Claude) Le livret oublie le Chien-Loup dans sa liste : placé après l'Enfant Sauvage.
 - (Claude) Le livret appelle le Montreur d'Ours la première nuit sans rien lui demander : étape supprimée, puisque le meneur connaît déjà les rôles.
 - (Claude) Les Deux Sœurs et les Trois Frères peuvent se concerter une nuit sur deux : étape proposée, facile à passer.
