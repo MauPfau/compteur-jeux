@@ -32,7 +32,8 @@ export function optionsView({ deck }, onChange, players, game) {
   };
 
   return [
-    h('div', { class: 'lg-count', role: 'status' },
+    count === 0 && h('p', { class: 'hint' }, 'Choisis d\'abord les joueurs : l\'app dira combien de cartes il faut.'),
+    count > 0 && h('div', { class: 'lg-count', role: 'status' },
       h('strong', {}, `${plural(size, 'carte')} sur ${needed} · ${plural(wolfCount(deck), 'loup')}`),
       !!deck.voleur && h('small', {}, 'dont 2 au centre pour le Voleur')),
     count > 0 && count < COMFORT && h('p', { class: 'hint' }, `Le jeu est prévu pour ${COMFORT} joueurs ou plus.`),

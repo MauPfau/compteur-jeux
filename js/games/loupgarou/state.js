@@ -4,10 +4,11 @@ import { ROLES, WOLF_CARDS } from './roles.js';
 
 /**
  * @typedef {{id: string, role: string|null, first: string|null, alive: boolean, wolf: boolean, infected: boolean, charmed: boolean,
- *   voteless: boolean, fresh: boolean, elderHit: boolean, model: string|null,
+ *   voteless: boolean, fresh: boolean, elderHit: boolean, powerless: boolean, model: string|null,
  *   death: {night: number, when: 'night'|'day', cause: string, text?: string}|null, note: string}} Player
  *   `first` : rôle du tour de table ; `wolf` : joue avec les loups ; `fresh` : rôle pris en cours de partie, à appeler la nuit
- *   suivante ; `elderHit` : première vie de l'Ancien utilisée ; `model` : modèle de l'Enfant Sauvage
+ *   suivante ; `elderHit` : première vie de l'Ancien utilisée ; `model` : modèle de l'Enfant Sauvage ;
+ *   `powerless` : avait déjà perdu son pouvoir avec l'Ancien quand les loups l'ont infecté
  */
 
 export const player = (state, id) => state.players.find((p) => p.id === id);
@@ -36,7 +37,7 @@ export function hasPower(state, id, role) {
   if (!p?.alive) return false;
   if (p.role !== role && !(p.role === 'comedien' && state.actorPower === role)) return false;
   if (p.infected && LOST_WHEN_INFECTED.includes(role)) return false;
-  return !(state.powersLost && isVillager(p));
+  return !(state.powersLost && (isVillager(p) || p.powerless));
 }
 export const holders = (state, role) => state.players.filter((p) => hasPower(state, p.id, role)).map((p) => p.id);
 
@@ -93,6 +94,7 @@ const without = (list, id) => list.filter((x) => x !== id);
 /** `silent` : joueur dont la carte est prise par la Servante ; sa mort ne déclenche rien. */
 function applyDeaths(state, deaths = [], silent = null) {
   const dead = [];
+  const fallen = [];
   for (const { playerId, cause, text } of deaths) {
     const p = player(state, playerId);
     if (!p?.alive) continue;
@@ -103,6 +105,7 @@ function applyDeaths(state, deaths = [], silent = null) {
     }
     if (p.wolf || p.role === 'enfant' || p.role === 'chienloup') state.wolfDied = true;
     if (cause === 'egalite') state.scapegoat = playerId;
+    fallen.push(playerId);
     p.alive = false;
     p.death = { night: state.night, when: state.phase === 'night' ? 'night' : 'day', cause, ...(text && { text }) };
   }
@@ -113,7 +116,7 @@ function applyDeaths(state, deaths = [], silent = null) {
     state.rust = around.find((p) => p.alive && p.wolf)?.id ?? null;
   }
   for (const p of living(state)) {
-    if (p.role === 'enfant' && p.model && !player(state, p.model)?.alive) p.wolf = true;
+    if (p.role === 'enfant' && fallen.includes(p.model)) p.wolf = true; // à ce moment-là seulement : le meneur peut corriger ensuite
   }
 }
 
@@ -158,7 +161,9 @@ const STEP_EFFECTS = {
     if (choice !== 'oui') return;
     state.infectUsed = true;
     const victim = player(state, wolfVictim(state));
-    if (victim && !canSurvive(state, victim.id)) Object.assign(victim, { wolf: true, infected: true });
+    if (victim && !canSurvive(state, victim.id)) {
+      Object.assign(victim, { powerless: state.powersLost && isVillager(victim), wolf: true, infected: true });
+    }
   },
   sorciere(state, { heal, poison }) {
     if (heal) state.potions.heal = false;
@@ -254,7 +259,7 @@ export function gameState(game) {
     phase: 'roles', night: 0,
     players: game.playerIds.map((id) => ({
       id, role: null, first: null, alive: true, wolf: false, infected: false, charmed: false, voteless: false, fresh: false,
-      elderHit: false, model: null, death: null, note: '',
+      elderHit: false, powerless: false, model: null, death: null, note: '',
     })),
     center: [], actor: [], actorPower: null, group: [], ready: false,
     captain: null, captainLost: false, lovers: [], potions: { heal: true, poison: true },

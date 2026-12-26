@@ -25,7 +25,8 @@ function viewOf(state) {
 }
 
 /**
- * Chaque vue reçoit `screen` et rend `{ body, next, extra }` : le contenu, puis les boutons du bas.
+ * Chaque vue reçoit `screen` et rend `{ body, note, next, extra, back }` : le contenu, l'effet du choix en cours
+ * (collé aux boutons, donc toujours visible), puis les boutons du bas. `back` remplace « Défaire » tant qu'un choix est ouvert.
  * `screen.ui` garde ce qui est choisi à cette étape ; il repart vide à la suivante.
  */
 export function boardView(ctx, gameId) {
@@ -70,7 +71,7 @@ export function boardView(ctx, gameId) {
     const what = describeAction(last, game(), name);
     try {
       store.deleteDeal(gameId, last.id);
-      toast(`Annulé : ${what}`);
+      toast(`Action retirée : ${what}`);
     } catch (err) {
       toast(err.message, 'error');
     }
@@ -79,6 +80,7 @@ export function boardView(ctx, gameId) {
 
   function hide(on) {
     hiddenGame = on ? gameId : null;
+    if (on) document.querySelectorAll('.toast').forEach((el) => el.remove()); // un message peut citer un rôle
     draw();
   }
   const cover = () => longPress(h('button', {
@@ -115,7 +117,7 @@ export function boardView(ctx, gameId) {
       fill(main, cover());
       return;
     }
-    const { body, next, extra } = viewOf(state)(screen);
+    const { body, note, next, extra, back } = viewOf(state)(screen);
     keepFocus(main, () => fill(main,
       h('header', { class: 'topbar lg-bar' },
         h('h1', {}, phaseText(state)),
@@ -123,10 +125,11 @@ export function boardView(ctx, gameId) {
         h('button', { type: 'button', class: 'btn small', onclick: () => openTools(screen) }, 'Outils')),
       body,
       h('div', { class: 'sticky-action' },
+        note && h('div', { class: 'lg-effect', role: 'status' }, note),
         problemBox(''),
         h('div', { class: 'row' },
-          h('button', { type: 'button', class: 'btn small lg-undo', disabled: !g.deals.length, onclick: undo }, 'Annuler'),
-          extra && barButton(extra, 'small'),
+          back ? barButton(back, 'small') : h('button', { type: 'button', class: 'btn small lg-undo', disabled: !g.deals.length, onclick: undo }, 'Défaire'),
+          extra && barButton(extra, 'small lg-extra'),
           next && barButton(next, next.quiet ? 'grow' : 'primary grow')))));
     if (changed && root.isConnected) window.scrollTo(0, 0);
   }

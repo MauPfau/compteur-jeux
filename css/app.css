@@ -785,7 +785,11 @@ body:has(.lg-night) { min-height: 100dvh; }
 .lg-names { margin: 0 0 var(--s1); color: var(--game-ink); font-weight: 700; overflow-wrap: anywhere; }
 .lg .hint { margin: var(--s1) 0; }
 .lg-answer { margin: var(--s2) 0; padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--surface-2); font-size: var(--t-lg); font-weight: 700; text-align: center; overflow-wrap: anywhere; }
-.lg-effect p { margin: 0 0 var(--s2); overflow-wrap: anywhere; }
+.lg-effect { margin-bottom: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-md); background: var(--surface); box-shadow: 0 0 0 1px var(--line); overflow-wrap: anywhere; }
+.lg-effect p { margin: 0; }
+.lg-effect .lg-said { font-size: var(--t-lg); font-weight: 700; text-align: center; }
+.lg-end p { margin: 0 0 var(--s2); overflow-wrap: anywhere; }
+body:has(.lg-night) .toast:not(.error) { background: var(--surface-2); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
 .lg-notes { margin: var(--s2) 0; padding-left: 20px; }
 .lg-day { margin-top: var(--s4); }
 .lg-line { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: var(--tap); padding: var(--s1) 0; border-top: 1px solid var(--line); }

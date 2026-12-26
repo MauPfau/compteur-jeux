@@ -81,14 +81,14 @@ export const teamOf = (state, id) => (state.lovers.includes(id) && isMixedCouple
 /** Toute l'équipe, morts compris. */
 export const winnersOf = (state, team) => state.players.filter((p) => p.role && teamOf(state, p.id) === team).map((p) => p.id);
 
-function winningTeam(state) {
+function winningTeam(state, skipAngel) {
   const alive = living(state);
   const only = (test) => alive.every(test);
-  if (state.players.some(wonAsAngel)) return 'ange';
+  if (!skipAngel && state.players.some(wonAsAngel)) return 'ange';
   if (!alive.length) return 'personne';
   if (alive.length === 2 && isMixedCouple(state) && only((p) => state.lovers.includes(p.id))) return 'amoureux';
   const piper = alive.find((p) => campOf(state, p.id) === 'flute');
-  if (piper && alive.length > 1 && only((p) => p === piper || p.charmed)) return 'flute';
+  if (piper && only((p) => p === piper || p.charmed)) return 'flute';
   const cultist = alive.find((p) => campOf(state, p.id) === 'sectaire');
   if (cultist && state.group.length) {
     const side = (p) => state.group.includes(p.id);
@@ -99,10 +99,10 @@ function winningTeam(state) {
   return alive.some((p) => p.wolf) ? null : 'village';
 }
 
-/** Victoire possible, ou null. Rien pendant la nuit, ni tant qu'une mort a encore des suites. */
-export function suggestEnd(state) {
+/** Victoire possible, ou null. Rien pendant la nuit, ni tant qu'une mort a encore des suites. `skipAngel` : le meneur a écarté celle de l'Ange. */
+export function suggestEnd(state, skipAngel = false) {
   if (state.phase !== 'day' || followUps(state).length) return null;
-  const team = winningTeam(state);
+  const team = winningTeam(state, skipAngel);
   return team && { team, winnerIds: winnersOf(state, team) };
 }
 

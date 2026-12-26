@@ -66,6 +66,27 @@ test('mort de l\'Ancien par le vote : le village perd ses pouvoirs, pas les loup
   assert.deepEqual([s.powersLost, hasPower(s, 'c', 'voyante'), hasPower(s, 'a', 'infect'), hasPower(s, 'd', 'flute')], [true, false, true, true]);
   assert.equal(at(table('loup', 'ancien', 'voyante'), NIGHT, dawn(dead('b'))).powersLost, false);
 });
+test('Ancien et Sorcière : le poison fait perdre les pouvoirs, la guérison garde sa première vie', () => {
+  const g = play(table('loup', 'ancien', 'sorciere', 'voyante'), NIGHT);
+  const poison = play(g, on('loups', 'd'), step('sorciere', { poison: 'b' }));
+  const { deaths } = proposeDawn(gameState(poison));
+  assert.deepEqual(deaths.find((d) => d.playerId === 'b'), dead('b', 'sorciere'), 'le poison le tue du premier coup');
+  assert.equal(at(poison, dawn(...deaths)).powersLost, true);
+  const heal = play(g, on('loups', 'b'), step('sorciere', { heal: 'b' }));
+  assert.deepEqual(proposeDawn(gameState(heal)), { deaths: [], saved: [{ playerId: 'b', why: 'gueri' }] });
+  assert.equal(of(at(heal, dawn()), 'b').elderHit, false);
+});
+test('pouvoir perdu avec l\'Ancien : une infection ne le rend pas', () => {
+  const g = play(table('loup', 'infect', 'ancien', 'sorciere', 'villageois', 'villageois'), out('c'), NIGHT, on('loups', 'd'), step('infect', { choice: 'oui' }));
+  const s = gameState(g);
+  assert.deepEqual([of(s, 'd').wolf, hasPower(s, 'd', 'sorciere')], [true, false]);
+  const before = at(table('loup', 'infect', 'ancien', 'sorciere'), NIGHT, on('loups', 'd'), step('infect', { choice: 'oui' }), dawn(), out('c'));
+  assert.equal(hasPower(before, 'd', 'sorciere'), true, 'infection avant la mort de l\'Ancien : pouvoir gardé');
+});
+test('Enfant Sauvage : une correction du meneur tient', () => {
+  const g = play(table('loup', 'enfant', 'villageois', 'villageois'), NIGHT, on('enfant', 'c'), dawn(dead('c')), { kind: 'fix', playerId: 'b', wolf: false });
+  assert.equal(of(at(g, NIGHT, dawn(dead('d'))), 'b').wolf, false);
+});
 test('corriger, noter, faire revenir', () => {
   const s = at(table('loup', 'voyante', 'villageois'), out('b'), { kind: 'fix', playerId: 'b', alive: true, role: 'sorciere' },
     { kind: 'fix', playerId: 'a', wolf: false }, { kind: 'note', playerId: 'c', text: 'bluffe' });
@@ -250,6 +271,8 @@ test('victoires proposées', () => {
   assert.equal(end(angel, NIGHT, dawn(dead('b'))).team, 'ange');
   assert.equal(end(angel, NIGHT, dawn(), out('b')), null);
   assert.deepEqual(end(table('loup', 'flute', 'villageois'), NIGHT, on('flute', 'a', 'c'), dawn()), { team: 'flute', winnerIds: ['b'] });
+  assert.deepEqual(end(table('loup', 'flute', 'villageois'), NIGHT, dawn(dead('c')), out('a')), { team: 'flute', winnerIds: ['b'] }, 'seul survivant');
+  assert.equal(suggestEnd(at(angel, out('b'), out('a')), true).team, 'village', 'victoire de l\'Ange écartée par le meneur');
   assert.deepEqual(end(table('loupblanc', 'loup', 'villageois'), out('b'), out('c')), { team: 'blanc', winnerIds: ['a'] });
   assert.equal(end(table('loupblanc', 'loup', 'villageois'), out('c')), null);
   assert.deepEqual(end(table('loup', 'sectaire', 'villageois', 'villageois'), { kind: 'setup', group: ['a', 'b'] }, out('c'), out('d')), { team: 'sectaire', winnerIds: ['b'] });

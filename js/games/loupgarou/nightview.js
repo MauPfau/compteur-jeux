@@ -26,6 +26,14 @@ function curable(state) {
     .map((x) => x.playerId).filter((id) => !player(state, id).infected);
 }
 
+/** Réponse à montrer au joueur appelé, une fois son choix fait. */
+function reply(state, stepId, [target]) {
+  if (!target) return null;
+  if (stepId === 'voyante') return ROLES[seerAnswer(state, target)].name;
+  if (stepId === 'renard') return foxAnswer(state, target) ? 'Oui, au moins un loup' : 'Non, aucun loup';
+  return null;
+}
+
 /** Ce qu'une étape demande, sous la consigne. */
 function stepBody(screen, stepId, draft, set) {
   const { state, name, ui, redraw } = screen;
@@ -34,7 +42,6 @@ function stepBody(screen, stepId, draft, set) {
   const grid = max > 0 && playerGrid({
     state, name, picked: draft.targets, reasonOf: (id) => blocked(state, stepId, id), onPick: (id) => set({ targets: toggle(draft.targets, id, max) }),
   });
-  const [target] = draft.targets;
   switch (stepId) {
     case 'voleur': return choices([
       ...[...new Set(state.center)].map((role) => [role, ROLES[role].name]),
@@ -42,8 +49,6 @@ function stepBody(screen, stepId, draft, set) {
     ], draft.choice, pick);
     case 'comedien': return choices([...state.actor.map((role) => [role, ROLES[role].name]), [NONE, 'Aucune']], draft.choice, pick);
     case 'chienloup': return choices([['village', 'Avec le village'], ['loups', 'Avec les loups']], draft.choice, pick);
-    case 'voyante': return [target && answer(ROLES[seerAnswer(state, target)].name), grid];
-    case 'renard': return [target && answer(foxAnswer(state, target) ? 'Oui, au moins un loup' : 'Non, aucun loup'), grid];
     case 'juge': return h('input', {
       type: 'text', maxlength: MAX_TEXT, autocomplete: 'off', placeholder: 'Son signe', 'aria-label': 'Son signe', value: draft.text, 'data-key': 'sign',
       oninput: (e) => { draft.text = e.target.value; },
@@ -93,6 +98,7 @@ export function nightView(screen) {
   const step = STEP[stepId];
   const draft = ui.draft ??= emptyDraft();
   const set = (change) => { Object.assign(draft, change); redraw(); };
+  const said = reply(state, stepId, draft.targets);
   const after = nightSteps(state).find((id) => id !== stepId && !state.tonight[id]);
   return {
     body: [
@@ -102,6 +108,7 @@ export function nightView(screen) {
       stepBody(screen, stepId, draft, set),
       h('p', { class: 'hint lg-after' }, `Ensuite : ${after ? STEP[after].label : 'bilan du matin'}`),
     ],
+    note: said && h('p', { class: 'lg-said' }, said),
     extra: { label: 'Passer', onclick: () => act({ kind: 'step', step: stepId, skipped: true }) },
     next: {
       label: 'Suivant ›',
@@ -119,11 +126,14 @@ const ESCAPES = {
 export function dawnView(screen) {
   const { state, name, act, ui, redraw } = screen;
   const proposal = proposeDawn(state);
-  ui.deaths ??= proposal.deaths;
+  // Une correction faite depuis cet écran peut changer la proposition : on repart alors de la nouvelle
+  const key = JSON.stringify(proposal.deaths);
+  if (ui.proposed !== key) Object.assign(ui, { proposed: key, deaths: proposal.deaths });
   ui.cause ??= 'autre';
   const isDead = (id) => ui.deaths.some((d) => d.playerId === id);
   const add = (id) => {
-    if (!isDead(id)) ui.deaths = withLovers(state, [...ui.deaths, { playerId: id, cause: ui.cause }]);
+    // Seulement le chagrin de ce mort-là : une mort retirée à la main ne revient pas
+    if (!isDead(id)) ui.deaths = [...ui.deaths, ...withLovers(state, [{ playerId: id, cause: ui.cause }]).filter((d) => !isDead(d.playerId))];
     ui.adding = false;
     redraw();
   };
