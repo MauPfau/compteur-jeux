@@ -3,7 +3,7 @@ import { h, ofName } from '../../ui.js';
 import { nameList } from '../../results.js';
 import { CAUSES, MAX_TEXT } from './actions.js';
 import {
-  MAY_SKIP_TARGET, NONE, blocked, callees, draftProblem, foxAnswer, mustSteal, nextStep, nightSteps, nightVictims, proposeDawn, seerAnswer,
+  MAY_SKIP_TARGET, NONE, blocked, callees, draftProblem, foxAnswer, mustSteal, nextStep, nightPlan, nightVictims, proposeDawn, seerAnswer,
   targetCount, toAction, withLovers, wolfVictim,
 } from './night.js';
 import { ROLES, STEP } from './roles.js';
@@ -92,6 +92,21 @@ function stepBody(screen, stepId, draft, set) {
   }
 }
 
+/** Noms courts : toute la nuit doit tenir en deux ou trois lignes. */
+const TAGS = {
+  juge: 'Juge', soeurs: 'Sœurs', freres: 'Frères', enfant: 'Enfant', loupblanc: 'Loup Blanc', infect: 'Infect', grandloup: 'Grand Loup', flute: 'Flûte',
+};
+const SPOKEN = { done: 'fait', skipped: 'étape passée', current: 'en cours', todo: 'à venir' };
+
+/** Le chemin de la nuit : ce qui est fait, où on en est, ce qui reste. */
+function nightPath(state) {
+  const plan = nightPlan(state);
+  const morning = plan.some((s) => s.status === 'current') ? 'todo' : 'current';
+  return h('ol', { class: 'lg-path', 'aria-label': 'Étapes de la nuit' }, [...plan, { id: null, status: morning }].map(({ id, status }) => h('li', {
+    class: status, 'aria-current': status === 'current' ? 'step' : null,
+  }, h('span', {}, status === 'done' && h('span', { 'aria-hidden': 'true' }, '✓ '), id ? TAGS[id] ?? STEP[id].label : 'Matin'), h('span', { class: 'sr-only' }, `, ${SPOKEN[status]}`))));
+}
+
 export function nightView(screen) {
   const { state, name, act, ui, redraw } = screen;
   const stepId = nextStep(state);
@@ -99,14 +114,13 @@ export function nightView(screen) {
   const draft = ui.draft ??= emptyDraft();
   const set = (change) => { Object.assign(draft, change); redraw(); };
   const said = reply(state, stepId, draft.targets);
-  const after = nightSteps(state).find((id) => id !== stepId && !state.tonight[id]);
   return {
     body: [
+      nightPath(state),
       h('h2', { class: 'lg-title' }, step.title),
       h('p', { class: 'lg-names' }, nameList(callees(state, stepId).map(name))),
       h('p', { class: 'hint' }, step.ask),
       stepBody(screen, stepId, draft, set),
-      h('p', { class: 'hint lg-after' }, `Ensuite : ${after ? STEP[after].label : 'bilan du matin'}`),
     ],
     note: said && h('p', { class: 'lg-said' }, said),
     extra: { label: 'Passer', onclick: () => act({ kind: 'step', step: stepId, skipped: true }) },
@@ -139,6 +153,7 @@ export function dawnView(screen) {
   };
   return {
     body: [
+      nightPath(state),
       h('h2', { class: 'lg-title' }, 'Bilan du matin'),
       ui.deaths.length === 0 && answer('Personne n\'est mort cette nuit.'),
       h('ul', { class: 'lg-table' }, ui.deaths.map((d) => h('li', { class: 'lg-line' },

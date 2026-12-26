@@ -48,6 +48,24 @@ export const nightSteps = (state) => STEPS.map((step) => step.id).filter((id) =>
 /** Prochaine étape, ou null : il reste à valider le bilan du matin. */
 export const nextStep = (state) => nightSteps(state).find((id) => !state.tonight[id]) ?? null;
 
+/** Étapes qu'une autre va faire apparaître : le réveil des amoureux, celui des charmés. */
+const FOLLOWS = { amoureux: 'cupidon', charmes: 'flute' };
+/**
+ * Toute la nuit d'un coup d'œil, étapes à venir comprises ; `current` est la prochaine à faire, null au bilan du matin.
+ * @returns {{id: string, status: 'done'|'skipped'|'current'|'todo'}[]}
+ */
+export function nightPlan(state) {
+  const called = nightSteps(state);
+  const current = nextStep(state);
+  return STEPS.map((step) => step.id)
+    .filter((id) => called.includes(id) || (called.includes(FOLLOWS[id]) && !state.tonight[FOLLOWS[id]]))
+    .map((id) => {
+      const deal = state.tonight[id];
+      if (deal) return { id, status: deal.skipped ? 'skipped' : 'done' };
+      return { id, status: id === current ? 'current' : 'todo' };
+    });
+}
+
 /** Pourquoi ce joueur ne devrait pas être désigné, ou null. Le meneur peut passer outre. */
 export function blocked(state, stepId, playerId) {
   const p = player(state, playerId);

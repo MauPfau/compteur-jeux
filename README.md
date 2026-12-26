@@ -112,7 +112,7 @@ Au Loup-Garou (le téléphone reste dans les mains du meneur) :
 
 - **Cartes en jeu** choisies en créant la partie, parmi les 29 personnages. L'app compte les cartes et les loups, et complète avec des Simples Villageois. Elles ne changent plus une fois le tour de table commencé ; un rôle mal noté se corrige dans « Outils ».
 - **Tour de table** après la distribution : le meneur regarde la carte de chacun et la touche. Seules les cartes restantes sont proposées.
-- **Nuit guidée** : l'app donne l'ordre d'appel, saute les personnages absents et montre quoi demander. Écran sombre, une étape à la fois.
+- **Nuit guidée** : l'app donne l'ordre d'appel, saute les personnages absents et montre quoi demander. Écran sombre, une étape à la fois, avec le chemin de toute la nuit en haut : ce qui est fait, où on en est, ce qui reste.
 - **Bilan du matin** proposé d'après la nuit : protections, potions, infection, chagrin d'amour. Le meneur corrige avant de valider.
 - **Jour** : vote, égalité, Capitaine, tir du Chasseur, Servante Dévouée, Idiot du Village, et rappels utiles (l'ours grogne, qui n'a plus le droit de voter…).
 - **L'app propose, le meneur décide** : un choix déconseillé est grisé, mais un appui long le prend quand même.

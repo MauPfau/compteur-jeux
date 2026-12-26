@@ -9,6 +9,8 @@ const SECTIONS = [['loups', 'Loups'], ['village', 'Village'], ['ambigu', 'Ambigu
 const COMFORT = 8; // le livret prévoit au moins 8 joueurs
 /** Ces cartes se jouent toutes ensemble. */
 const TOGETHER = ['soeur', 'frere'];
+/** Ce qui distingue une carte de sa voisine au nom presque pareil. */
+const NOTES = { villageois: 'sans pouvoir', villageois2: 'sans pouvoir, mais sa carte prouve à tous qu\'il est innocent' };
 
 export function optionsView({ deck }, onChange, players, game) {
   if (game?.deals.length) {
@@ -24,7 +26,8 @@ export function optionsView({ deck }, onChange, players, game) {
     const { name, max } = ROLES[role];
     const value = deck[role] ?? 0;
     return h('div', { class: 'counter-row' },
-      h('span', {}, name, TOGETHER.includes(role) && h('small', { class: 'muted' }, ` par ${max}`)),
+      h('span', {}, name, TOGETHER.includes(role) && h('small', { class: 'muted' }, ` par ${max}`),
+        NOTES[role] && h('small', { class: 'muted lg-card-note' }, NOTES[role])),
       counter({
         value, max, label: name, key: `card-${role}`,
         onChange: (n) => set(role, TOGETHER.includes(role) ? (n > value ? max : 0) : n),

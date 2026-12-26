@@ -5,7 +5,7 @@ import { ROLES } from '../js/games/loupgarou/roles.js';
 import { DEFAULTS, cleanDeal, cleanOptions, deckProblem, mapDeal, validateChange, validateDeal } from '../js/games/loupgarou/actions.js';
 import { gameState, hasPower, neighbours, nextSeat, player, remaining } from '../js/games/loupgarou/state.js';
 import {
-  blocked, callees, bearGrowls, draftProblem, foxAnswer, nextStep, nightSteps, proposeDawn, seerAnswer, targetCount, toAction,
+  blocked, callees, bearGrowls, draftProblem, foxAnswer, nextStep, nightPlan, nightSteps, proposeDawn, seerAnswer, targetCount, toAction,
 } from '../js/games/loupgarou/night.js';
 import { canVoteTwice, finishWith, followUps, reminders, reopen, replay, servantFor, suggestEnd, suggestTie, suggestVote } from '../js/games/loupgarou/day.js';
 import { describeAction, homeText, journal, liveText } from '../js/games/loupgarou/texts.js';
@@ -383,4 +383,14 @@ test('sauvegarde : 20 joueurs et 8 nuits remplies tiennent en 40 Ko', () => {
   const size = storage.getItem(loupgarou.storageKey).length - before;
   assert.ok(store.game(game.id).deals.length > 80, 'les étapes sont bien remplies');
   assert.ok(size < 40 * 1024, `${size} caractères`);
+});
+test('chemin de la nuit : fait, passé, en cours, à venir', () => {
+  const g = play(table('loup', 'cupidon', 'voyante', 'flute', 'villageois'), NIGHT);
+  const plan = (...actions) => nightPlan(at(g, ...actions)).map((s) => `${s.id} ${s.status}`);
+  assert.deepEqual(plan(), ['cupidon current', 'voyante todo', 'amoureux todo', 'loups todo', 'flute todo', 'charmes todo'], 'les réveils à venir sont déjà là');
+  assert.deepEqual(plan(on('cupidon', 'a', 'b'), step('voyante', { skipped: true })),
+    ['cupidon done', 'voyante skipped', 'amoureux current', 'loups todo', 'flute todo', 'charmes todo']);
+  assert.deepEqual(plan(step('cupidon', { skipped: true })), ['cupidon skipped', 'voyante current', 'loups todo', 'flute todo', 'charmes todo']);
+  assert.ok(nightPlan(at(g, on('cupidon', 'a', 'b'), step('voyante'), step('amoureux'), on('loups', 'e'), on('flute', 'a', 'b'), step('charmes')))
+    .every((s) => s.status === 'done'));
 });

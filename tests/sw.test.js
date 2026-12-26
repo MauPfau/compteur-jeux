@@ -36,7 +36,7 @@ test('installation : chaque fichier vient du réseau, pas du cache HTTP du navig
 });
 
 test('activation : seuls les anciens caches de cette app sont supprimés', async () => {
-  const { fire, deleted } = loadWorker(['compteur-tarot-v1', 'compteur-v3', 'compteur-v4', 'compteur-v5', 'compteur-v6', 'compteur-v7', 'compteur-v8', 'compteur-v9', 'compteur-v10', 'compteur-v11', 'compteur-v12', 'compteur-v13', 'compteur-v14', 'autre-site-v1']);
+  const { fire, deleted } = loadWorker(['compteur-tarot-v1', 'compteur-v3', 'compteur-v4', 'compteur-v5', 'compteur-v6', 'compteur-v7', 'compteur-v8', 'compteur-v9', 'compteur-v10', 'compteur-v11', 'compteur-v12', 'compteur-v13', 'compteur-v14', 'compteur-v15', 'autre-site-v1']);
   await fire('activate');
-  assert.deepEqual(deleted, ['compteur-tarot-v1', 'compteur-v3', 'compteur-v4', 'compteur-v5', 'compteur-v6', 'compteur-v7', 'compteur-v8', 'compteur-v9', 'compteur-v10', 'compteur-v11', 'compteur-v12', 'compteur-v13']);
+  assert.deepEqual(deleted, ['compteur-tarot-v1', 'compteur-v3', 'compteur-v4', 'compteur-v5', 'compteur-v6', 'compteur-v7', 'compteur-v8', 'compteur-v9', 'compteur-v10', 'compteur-v11', 'compteur-v12', 'compteur-v13', 'compteur-v14']);
 });
