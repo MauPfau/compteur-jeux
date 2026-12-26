@@ -23,6 +23,7 @@ Chaque jeu est indépendant : ses joueurs, ses parties, ses statistiques et sa s
 
 Pour tous les jeux (7 Wonders Duel, Magic, Zombicide et Loup-Garou ont leur propre écran de partie, décrit plus bas) :
 
+- **Bouton « Jeux »** en haut de chaque onglet, pour revenir à la page de tous les jeux.
 - **Résultat affiché avant de valider**, et correction possible : touche une ligne du tableau pour la modifier ou la supprimer, les totaux se recalculent.
 - **Fin de partie** : classement final. Une partie terminée reste dans l'historique et peut être rouverte.
 - **Réglages modifiables pendant la partie** (extension oubliée, score visé…) : bouton « Modifier les réglages » de l'écran de partie, ou menu « Outils » à Magic. Ce qui est déjà noté est gardé ; un changement qui le contredit est refusé.

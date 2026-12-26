@@ -78,10 +78,14 @@ export function fmtTime(ts) {
 /** Couleurs des joueurs (courbe, légende) : variables CSS, différentes en clair et en sombre. */
 export const PLAYER_COLORS = [0, 1, 2, 3, 4].map((i) => `var(--p${i})`);
 
-/** En-tête de page avec bouton retour facultatif. */
-export function header(title, { back, backLabel = 'Retour', actions } = {}) {
+/** Bouton vers la page de tous les jeux. */
+const gamesLink = () => h('a', { class: 'games-link', href: '#/', 'aria-label': 'Jeux : choisir un autre jeu' },
+  h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, h('path', { d: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' })), 'Jeux');
+
+/** En-tête de page : flèche de retour si `back`, sinon (les onglets d'un jeu) le bouton vers tous les jeux. */
+export function header(title, { back, actions } = {}) {
   return h('header', { class: 'topbar' },
-    back ? h('a', { class: 'icon-btn', href: back, 'aria-label': backLabel }, '‹') : h('span', { class: 'icon-spacer' }),
+    back ? h('a', { class: 'icon-btn', href: back, 'aria-label': 'Retour' }, '‹') : gamesLink(),
     h('h1', {}, title),
     actions || h('span', { class: 'icon-spacer' }),
   );

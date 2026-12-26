@@ -193,6 +193,12 @@ a { color: var(--game-ink); }
   border-radius: 50%; border: 0; background: none; cursor: pointer;
 }
 .icon-btn:active { background: rgb(255 255 255 / 0.18); }
+.games-link {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 var(--s1); padding: 0 14px 0 var(--s3);
+  border-radius: var(--r-full); background: var(--on-game); color: var(--game); font-size: var(--t-sm); font-weight: 700; text-decoration: none;
+}
+.games-link svg { width: 18px; height: 18px; fill: currentColor; }
+.topbar .games-link:focus-visible { border-radius: var(--r-full); outline-offset: 2px; }
 
 /* Suite colorée de l'en-tête, et bloc posé à cheval dessus */
 .banner {

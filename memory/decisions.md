@@ -2,6 +2,7 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-26: (propriétaire) Un bouton clair pour revenir à la page de tous les jeux. (Claude) Bouton « Jeux » en haut de chaque onglet, à la place de la flèche « ‹ » ; pendant une partie, la flèche ramène d'abord à l'accueil du jeu.
 2026-12-26: (propriétaire) Loup-Garou, choix des cartes : le pouvoir d'un personnage s'affiche en touchant son nom, sans note permanente.
 2026-12-26: (propriétaire) Loup-Garou : les amoureux se réveillent juste après Cupidon, et non après la Voyante et le Renard comme dans le livret du Pacte. Plus naturel, et c'est l'habitude à la table.
 2026-12-26: (propriétaire) Loup-Garou : des pictos pour les personnages, et la liste des joueurs avec leur rôle affichée le jour.

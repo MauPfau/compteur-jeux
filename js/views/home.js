@@ -155,7 +155,7 @@ export function homeView({ type, store, go, link }) {
     updateBar();
 
     fill(root,
-      header(type.name, { back: '#/', backLabel: 'Choisir un autre jeu' }),
+      header(type.name),
       banner([games.length ? plural(games.length, gameWord) : `Aucune ${gameWord}`], currentCard),
       !sorting && h('a', { class: `btn ${current ? '' : 'primary'} block big`, href: link('/nouvelle') }, `+ Nouvelle ${gameWord}`),
       h('div', { class: 'section-head' },
