@@ -2,6 +2,7 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-26: (propriétaire) Harmonies : garder les symboles dessinés pour l'app, après comparaison avec ceux de Game-icons.net (CC BY 3.0, auteurs à citer dans l'app et le README si on en prend un jour).
 2026-12-26: (propriétaire) les réglages d'une partie en cours se modifient (extension oubliée). Appliqué à tous les jeux qui en ont, positions et nombre de donnes du Tarot compris : ils ne sont plus fixés à la création.
 2026-12-26: (Claude) `store.updateOptions` n'enregistre que les réglages changés, garde les points d'une extension retirée et refuse un changement qui contredit une donne notée. À Harmonies, une extension ajoutée est « à compter » (null) ; à 7 Wonders et Duel, dont les feuilles n'ont pas de case vide, elle vaut 0 sur une feuille déjà remplie, et l'écran le dit.
 2026-12-26: (propriétaire) Harmonies : décompte une catégorie à la fois pour toute la table, avec des points déjà additionnés (sauf animaux, carte par carte), et résultat présenté comme la feuille du jeu. L'ancienne saisie, une feuille par joueur avec le détail des jetons, demandait trop de détails.
