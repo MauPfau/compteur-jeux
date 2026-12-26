@@ -6,9 +6,10 @@ import { computeGame } from '../js/results.js';
 import { harmoniesStats } from '../js/games/harmonies/stats.js';
 import { harmonies } from '../js/games/harmonies/index.js';
 import { readCategory, resume } from '../js/games/harmonies/entry.js';
+import { SYMBOLS } from '../js/games/harmonies/symbols.js';
 import {
   DEFAULTS, describeOptions, emptySheet, isComplete, isCounted, nextCategory, progress, rows, scoreDeal, toPoints, validateDeal,
-  validateOptions, valueOf, withValue,
+  sheetColumns, validateOptions, valueOf, withValue,
 } from '../js/games/harmonies/scoring.js';
 
 const opt = (side = 'A', more = {}) => ({ ...DEFAULTS, side, ...more });
@@ -222,4 +223,33 @@ test('bouton pour commencer ou continuer le décompte', () => {
   assert.equal(resume(store.game(g.id)), 'Commencer le décompte');
   store.updateSheets(g.id, (sheet, id) => withValue(emptySheet(id), 'trees', 0));
   assert.equal(resume(store.game(g.id)), 'Continuer : Montagnes');
+});
+
+const values = (column) => column.boxes.map((b) => `${b.key} ${b.value}`);
+
+test('feuille du jeu : trois colonnes et leurs sous-totaux', () => {
+  const columns = sheetColumns(SHEETS[0], PHOTO);
+  assert.deepEqual(columns.map((c) => c.subtotal), [30, 62, 19]);
+  assert.deepEqual(values(columns[0]), ['trees 18', 'mountains 7', 'fields 0', 'buildings 0', 'water 5']);
+  assert.deepEqual(columns[1].boxes.map((b) => b.value), [16, 13, 16, 15, 2]);
+  assert.deepEqual(values(columns[2]), ['sanctuaries 15', 'whispers 4']);
+});
+
+test('feuille du jeu : sans extension, pas commencée, sans carte', () => {
+  const blank = sheetColumns(null, DEFAULTS);
+  assert.equal(blank.length, 2);
+  assert.deepEqual(values(blank[0]), ['trees null', 'mountains null', 'fields null', 'buildings null', 'water null']);
+  assert.deepEqual(values(blank[1]), ['animals null']);
+  assert.deepEqual(values(sheetColumns(withValue(emptySheet('a'), 'animals', []), DEFAULTS)[1]), ['animals 0']);
+});
+
+test('feuille du jeu : une ancienne partie s\'y lit en points', () => {
+  const { games } = openFixture();
+  const columns = sheetColumns(games[3].deals[0], games[3].options);
+  assert.deepEqual(values(columns[2]), ['sanctuaries 15', 'sanctuaries 12', 'spirit 10', 'whispers 9']);
+  assert.deepEqual(columns.map((c) => c.subtotal), [54, 25, 46]);
+});
+
+test('un symbole par catégorie', () => {
+  assert.deepEqual(Object.keys(SYMBOLS).sort(), [...KEYS].sort());
 });

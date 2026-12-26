@@ -3,6 +3,7 @@ import { h, header, fill, fmt, toast } from '../../ui.js';
 import { messagePage, problemBox } from '../../views/dealform.js';
 import { isBoxValid, readBox, readCategory } from './entry.js';
 import { CARD_KEYS, emptySheet, nextCategory, rows, sum, toPoints, valueOf, withValue } from './scoring.js';
+import { symbol } from './symbols.js';
 
 /**
  * @param {string} [askedKey] catégorie à corriger ; sinon, les catégories qui restent à compter se suivent
@@ -145,7 +146,7 @@ export function dealView({ store, go, link }, gameId, askedKey) {
 
   function draw() {
     fill(root,
-      header(labelOf(key), { back }),
+      header([symbol(key), labelOf(key)], { back }),
       h('p', { class: 'sheet-options' }, `${keys.indexOf(key) + 1} / ${keys.length}`),
       h('p', { class: 'hint' }, categories.find((c) => c.key === key).hint),
       isCards() ? start.playerIds.map(cardsRow) : h('div', { class: 'card' }, start.playerIds.map(pointsRow)),

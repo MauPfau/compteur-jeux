@@ -8,6 +8,7 @@ import { leaderText, tileOrder } from '../js/views/choice.js';
 import { uno } from '../js/games/uno/index.js';
 import { coinche } from '../js/games/coinche/index.js';
 import { harmonies } from '../js/games/harmonies/index.js';
+import { rows } from '../js/games/harmonies/scoring.js';
 
 const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
 const [lightCss, darkCss] = css.split('@media (prefers-color-scheme: dark)');
@@ -53,6 +54,20 @@ test('contraste d\'au moins 4,5 pour tous les textes, en clair et en sombre', ()
         const c = contrast(t[fg], t[bg]);
         assert.ok(c >= 4.5, `${mode}, ${id} : ${fg} sur ${bg} = ${c.toFixed(2)}`);
       }
+    }
+  }
+});
+
+test('feuille d\'Harmonies : chiffres lisibles sur la couleur de chaque catégorie', () => {
+  const keys = rows({ sanctuaries: true, spirits: true, whispers: true }).map(({ key }) => key);
+  const root = tokens(lightCss, ':root');
+  for (const [mode, source] of [['clair', lightCss], ['sombre', darkCss]]) {
+    const { text } = { ...root, ...tokens(source, ':root') };
+    const cats = tokens(source, '.harmonies-sheet');
+    for (const key of keys) {
+      assert.ok(cats[`cat-${key}`], `${mode} : --cat-${key}`);
+      const c = contrast(text, cats[`cat-${key}`]);
+      assert.ok(c >= 4.5, `${mode}, ${key} = ${c.toFixed(2)}`);
     }
   }
 });

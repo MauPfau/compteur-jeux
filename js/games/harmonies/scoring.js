@@ -105,6 +105,26 @@ export function scoreDeal(deal, playerIds, options) {
   return { scores: Object.fromEntries(playerIds.map((id) => [id, id === deal.playerId ? total : 0])), parts, total };
 }
 
+const COLUMNS = [['trees', 'mountains', 'fields', 'buildings', 'water'], ['animals'], ['sanctuaries', 'spirit', 'whispers']];
+
+/**
+ * Cases et sous-totaux de la feuille du jeu, colonne par colonne. Une case par carte ; une seule, vide ou à 0, s'il n'y en a pas.
+ * @param {object|null} deal feuille enregistrée, null si rien n'est commencé
+ * @returns {{boxes: {key: string, value: number|null}[], subtotal: number}[]}
+ */
+export function sheetColumns(deal, options) {
+  const sheet = deal ? toPoints(deal, options) : emptySheet(null);
+  const shown = rows(options).map(({ key }) => key);
+  return COLUMNS.map((keys) => keys.filter((key) => shown.includes(key))).filter((keys) => keys.length).map((keys) => {
+    const boxes = keys.flatMap((key) => {
+      const value = valueOf(sheet, key);
+      const list = Array.isArray(value) ? (value.length ? value : [0]) : [value];
+      return list.map((n) => ({ key, value: n }));
+    });
+    return { boxes, subtotal: sum(boxes.map((b) => b.value)) };
+  });
+}
+
 /** Toutes les catégories de la partie sont-elles comptées sur cette feuille ? */
 export const isComplete = (deal, options) => rows(options).every(({ key }) => valueOf(toPoints(deal, options), key) !== null);
 
