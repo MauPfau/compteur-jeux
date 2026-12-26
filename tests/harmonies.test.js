@@ -241,6 +241,10 @@ test('bouton pour commencer ou continuer le décompte', () => {
   const store = createStore(harmonies, memoryStorage());
   const g = store.createGame(['Anne', 'Benoît'].map((n) => store.addPlayer(n).id));
   assert.equal(resume(store.game(g.id)), 'Commencer le décompte');
+  store.updateSheets(g.id, (sheet, id) => emptySheet(id));
+  assert.equal(resume(store.game(g.id)), 'Commencer le décompte', 'des feuilles vides ne sont pas un début');
+  store.updateSheets(g.id, (sheet, id) => withValue(sheet, 'trees', id === g.playerIds[0] ? 0 : null));
+  assert.equal(resume(store.game(g.id)), 'Continuer : Arbres', 'un seul joueur compté');
   store.updateSheets(g.id, (sheet, id) => withValue(emptySheet(id), 'trees', 0));
   assert.equal(resume(store.game(g.id)), 'Continuer : Montagnes');
 });

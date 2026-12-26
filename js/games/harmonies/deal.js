@@ -8,7 +8,7 @@ import { symbol } from './symbols.js';
 /**
  * @param {string} [askedKey] catégorie à corriger ; sinon, les catégories qui restent à compter se suivent
  */
-export function dealView({ store, go, link }, gameId, askedKey) {
+export function dealView({ store, go, link, render }, gameId, askedKey) {
   const start = store.game(gameId);
   if (!start) throw new Error('Partie introuvable.');
   const back = link(`/partie/${gameId}`);
@@ -43,7 +43,7 @@ export function dealView({ store, go, link }, gameId, askedKey) {
     problemLine.textContent = '';
   }
 
-  /** Enregistre l'écran s'il a changé. Lève une erreur, sans rien enregistrer, si une case est refusée. */
+  /** Enregistre l'écran s'il a changé, et dit s'il l'a fait. Lève une erreur, sans rien enregistrer, si une case est refusée. */
   function save(validated) {
     const game = store.game(gameId);
     if (!game) throw new Error('Partie introuvable.');
@@ -62,12 +62,13 @@ export function dealView({ store, go, link }, gameId, askedKey) {
       const { current, value } = merged(sheetOf(game, id), id);
       return JSON.stringify(current) !== JSON.stringify(value);
     });
-    if (!changed) return;
+    if (!changed) return false;
     // Recalculé sur les feuilles relues à l'instant : une autre page a pu les changer.
     store.updateSheets(gameId, (stored, id) => {
       const sheet = stored ? toPoints(stored, game.options) : emptySheet(id);
       return withValue(sheet, key, merged(sheet, id).value);
     });
+    return true;
   }
 
   /** Enregistre puis continue ; sinon explique le problème et reste sur l'écran. */
@@ -91,18 +92,17 @@ export function dealView({ store, go, link }, gameId, askedKey) {
     globalThis.scrollTo(0, 0);
     root.querySelector('input').focus({ preventScroll: true });
   }
-  const leave = () => { left = true; };
-  const toSheet = () => attempt(true, () => { leave(); go(back); });
+  const toSheet = () => attempt(true, () => { left = true; go(back); });
 
-  // Bouton retour du téléphone : enregistrer avant que la partie ne se redessine (js/app.js écoute après nous).
+  // Flèche ou bouton retour du téléphone : js/app.js a déjà affiché la page suivante, qu'il faut redessiner avec les points enregistrés.
   globalThis.addEventListener('hashchange', () => {
     if (left) return;
     try {
-      save(false);
+      if (save(false)) render();
     } catch (err) {
       toast(`${err.message} Cet écran n'a pas été enregistré.`, 'error');
     }
-  }, { capture: true, once: true });
+  }, { once: true });
 
   function box(id, value, label, onInput, attrs = {}) {
     return h('input', {
@@ -163,7 +163,12 @@ export function dealView({ store, go, link }, gameId, askedKey) {
       h('p', { class: 'hint' }, categories.find((c) => c.key === key).hint),
       isCards() ? start.playerIds.map(cardsRow) : h('div', { class: 'card' }, start.playerIds.map(pointsRow)),
       h('div', { class: 'sticky-action' }, problemLine, buttons()));
-    root.querySelector('.icon-btn').addEventListener('click', (e) => { if (!attempt(false, leave)) e.preventDefault(); });
+    // La flèche ne retient que si une case est à corriger ; l'enregistrement se fait en quittant (hashchange).
+    root.querySelector('.icon-btn').addEventListener('click', (e) => {
+      if ([...root.querySelectorAll('input')].every((el) => isBoxValid(key, el.value))) return;
+      e.preventDefault();
+      attempt(false, () => {});
+    });
   }
 
   open(key);

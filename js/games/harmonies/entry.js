@@ -1,6 +1,6 @@
 // Lecture de la saisie d'une catégorie d'Harmonies, et bouton qui mène au décompte.
 import { parseWhole } from '../../ui.js';
-import { CARD_KEYS, isValid, limitText, nextCategory, progress, rows } from './scoring.js';
+import { CARD_KEYS, isValid, limitText, nextCategory, rows, toPoints, valueOf } from './scoring.js';
 
 /** Texte d'une case → nombre, null si elle est vide, NaN si elle est illisible. */
 export const readBox = (text) => (text.trim() ? parseWhole(text) : null);
@@ -42,7 +42,9 @@ export function mergeCategory(key, { shown, typed, current, validated }) {
 
 /** « Commencer le décompte », puis « Continuer : Bâtiments ». */
 export function resume(game) {
-  if (progress(game).done === 0) return 'Commencer le décompte';
+  const keys = rows(game.options).map(({ key }) => key);
+  const started = game.deals.some((deal) => keys.some((key) => valueOf(toPoints(deal, game.options), key) !== null));
+  if (!started) return 'Commencer le décompte';
   const next = nextCategory(game);
   return `Continuer : ${rows(game.options).find(({ key }) => key === next)?.label}`;
 }

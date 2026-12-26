@@ -4,7 +4,6 @@ Ideas and tasks not yet planned. Remove an item when it is done or dropped.
 
 - Tester une vraie soirée sur le téléphone, y compris en mode avion (app installée via Brave, à la nouvelle adresse depuis le 2026-12-24).
 - Magic, écarté pour l'instant : monarque et autres marqueurs, chronomètre, recherche de cartes (demande internet).
-- Harmonies, petits défauts laissés après la relecture du décompte : si la partie est supprimée ou terminée dans une autre page, la flèche « ‹ » reste sur l'écran de saisie (le retour d'Android marche) ; le bouton dit « Commencer le décompte » quand une seule partie des joueurs est remplie ; sur ordinateur, Ctrl+clic sur « ‹ » coupe l'enregistrement au retour.
 - Idée proposée le 2026-12-26, mise de côté : « Tout sauvegarder » sur la page d'accueil, un seul fichier pour tous les jeux, avec un rappel ; la sauvegarde de chaque jeu resterait.
 - Idée proposée, non demandée : un bouton « Installer l'application » dans l'app, visible tant qu'elle n'est pas installée.
 - Idées écartées pour l'instant par le propriétaire (2026-12-19) : indicateur du donneur, partage du résultat.
