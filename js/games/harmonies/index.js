@@ -3,6 +3,7 @@ import {
   DEFAULTS, cleanDeal, describeOptions, isComplete, mapDeal, progress, rows, scoreDeal, tieBreak, validateDeal, validateOptions,
 } from './scoring.js';
 import { dealView } from './deal.js';
+import { resume } from './entry.js';
 import { optionsView } from './options.js';
 import { statsView } from './statsview.js';
 import { rulesView } from './rules.js';
@@ -23,7 +24,7 @@ export const harmonies = {
   signedScores: false,
   highlightHint: '',
   options: { defaults: DEFAULTS, validate: validateOptions, describe: describeOptions, view: optionsView },
-  sheet: { rows, isComplete, progress },
+  sheet: { rows, isComplete, progress, resume },
   tieBreak,
   cleanDeal,
   validateDeal,

@@ -1,124 +1,159 @@
-// Saisie ou correction de la feuille de score d'un joueur d'Harmonies.
-import { h, header, fill, fmt, ofName, parseWhole, plural } from '../../ui.js';
-import { counter, keepFocus, saveDeal, problemBox } from '../../views/dealform.js';
-import { openSheet, removeSheet } from '../../views/sheet.js';
-import {
-  MAX_CARD, MAX_NEIGHBOURS, SPACES, cleanDeal, describeOptions, emptySheet, rows, sheetPoints, unitValues, validateDeal,
-} from './legacy.js';
+// Décompte d'Harmonies : une catégorie par écran, pour toute la table.
+import { h, header, fill, fmt, toast } from '../../ui.js';
+import { messagePage, problemBox } from '../../views/dealform.js';
+import { isBoxValid, readBox, readCategory } from './entry.js';
+import { CARD_KEYS, emptySheet, nextCategory, rows, sum, toPoints, valueOf, withValue } from './scoring.js';
 
-export function dealView(ctx, gameId, askedId) {
-  const { game, playerId, existing, back, locked } = openSheet(ctx, gameId, askedId);
-  if (locked) return locked;
-  const { options } = game;
-  const units = unitValues(options);
-  const sheet = cleanDeal({ ...emptySheet(playerId, options), ...existing });
-  let animalText = ''; // carte tapée, pas encore ajoutée
-  let spiritText = existing ? String(sheet.spirit) : '';
+/**
+ * @param {string} [askedKey] catégorie à corriger ; sinon, les catégories qui restent à compter se suivent
+ */
+export function dealView({ store, go, link }, gameId, askedKey) {
+  const start = store.game(gameId);
+  if (!start) throw new Error('Partie introuvable.');
+  const back = link(`/partie/${gameId}`);
+  if (start.finishedAt) return messagePage('Partie terminée', 'Cette partie est terminée : rouvre-la pour corriger une case.', back);
 
+  const categories = rows(start.options);
+  const keys = categories.map(({ key }) => key);
+  const correcting = keys.includes(askedKey);
   const root = h('section', { class: 'page no-nav' });
-  const partBoxes = new Map();
-  const totalBox = h('strong', {});
   const problemLine = problemBox();
-  const submit = h('button', { class: 'btn primary block big', type: 'button', onclick: () => saveDeal(ctx, game, existing, sheet) }, 'Enregistrer la feuille');
+  let key = correcting ? askedKey : nextCategory(start) ?? keys[0];
+  let typed; // par joueur : le texte d'une case, ou une liste de textes pour les cartes
+  let left = false; // écran quitté, déjà enregistré
 
-  function problem() {
-    if (animalText.trim()) {
-      const n = parseWhole(animalText);
-      return n <= MAX_CARD ? `Ajoute la carte de ${plural(n, 'point')}, ou efface-la.` : `Cartes Animal : de 0 à ${MAX_CARD} points par carte.`;
-    }
-    return validateDeal(sheet, game.playerIds, options)[0] ?? '';
-  }
-
-  /** Points, total et message, sans redessiner les champs en cours de saisie. */
-  function refresh() {
-    sheet.spirit = spiritText.trim() ? parseWhole(spiritText) : 0;
-    const { parts, total } = sheetPoints(sheet, options);
-    for (const [key, box] of partBoxes) box.textContent = Number.isNaN(parts[key]) ? '—' : fmt(parts[key]);
-    totalBox.textContent = Number.isNaN(total) ? '—' : fmt(total);
-    problemLine.textContent = problem();
-    submit.disabled = !!problemLine.textContent;
-  }
-
-  const set = (change) => { change(); draw(); };
-  const line = (label, points, options_) => h('div', { class: 'counter-row' },
-    h('span', {}, label, points !== null && h('span', { class: 'muted small' }, ` ${points} pt${points > 1 ? 's' : ''}`)),
-    counter({ label, ...options_ }));
-
-  const sizes = (key, title) => sheet[key].map((n, i) => line(`Taille ${i + 1}`, units[key][i], {
-    value: n, max: SPACES, label: `${title} de taille ${i + 1}`, key: `${key}${i}`, onChange: (v) => set(() => { sheet[key][i] = v; }),
-  }));
-  const single = (key, label, points, min = 0) => line(label, points, {
-    value: sheet[key], min, max: SPACES, key, onChange: (v) => set(() => { sheet[key] = v; }),
-  });
-
-  function addAnimal() {
-    const n = parseWhole(animalText);
-    if (n <= MAX_CARD) {
-      sheet.animals.push(n);
-      animalText = '';
-    }
-    draw();
-    root.querySelector('#animal').focus({ preventScroll: true });
-  }
-
-  const controls = {
-    trees: () => sizes('trees', 'Arbres'),
-    mountains: () => sizes('mountains', 'Montagnes'),
-    fields: () => single('fields', 'Champs', units.fields),
-    buildings: () => single('buildings', 'Bâtiments', units.buildings),
-    water: () => (options.side === 'B' ? single('water', 'Îles', units.island, 1) : single('water', 'Longueur', null)),
-    animals: () => [
-      sheet.animals.length > 0 && h('div', { class: 'chips' }, sheet.animals.map((n, i) => h('button', {
-        type: 'button', class: 'chip', 'aria-label': `Retirer la carte de ${plural(n, 'point')}`, onclick: () => { set(() => { sheet.animals.splice(i, 1); }); root.querySelector('#animal').focus({ preventScroll: true }); },
-      }, n, h('span', { 'aria-hidden': 'true', class: 'muted' }, '✕')))),
-      h('div', { class: 'row' },
-        h('input', {
-          id: 'animal', type: 'text', inputmode: 'numeric', autocomplete: 'off', enterkeyhint: 'done', placeholder: 'Points d\'une carte',
-          'aria-label': 'Points d\'une carte Animal', value: animalText,
-          oninput: (e) => { animalText = e.target.value; refresh(); },
-          onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); addAnimal(); } },
-        }),
-        h('button', { type: 'button', class: 'btn', onclick: addAnimal }, 'Ajouter')),
-    ],
-    spirit: () => h('input', {
-      id: 'spirit', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: '0', 'aria-label': 'Points de l\'Esprit', value: spiritText,
-      oninput: (e) => { spiritText = e.target.value; refresh(); },
-    }),
-    sanctuaries: () => [
-      sheet.sanctuaries.map((n, i) => h('div', { class: 'counter-row' },
-        h('span', {}, `Sanctuaire ${i + 1}`),
-        counter({
-          value: n, max: MAX_NEIGHBOURS, label: `Cases du sanctuaire ${i + 1}`, key: `sanctuary${i}`, onChange: (v) => set(() => { sheet.sanctuaries[i] = v; }),
-        }),
-        h('button', { type: 'button', class: 'btn small', 'aria-label': `Retirer le sanctuaire ${i + 1}`, onclick: () => { set(() => { sheet.sanctuaries.splice(i, 1); }); root.querySelector('[data-key="add-sanctuary"]').focus({ preventScroll: true }); } }, '✕'))),
-      h('button', { type: 'button', class: 'btn block', 'data-key': 'add-sanctuary', onclick: () => set(() => { sheet.sanctuaries.push(0); }) }, '+ Ajouter un sanctuaire'),
-    ],
-    whispers: () => [['alone', 'Cubes seuls'], ['shared', 'Cubes avec un Animal ou un Esprit']].map(([key, label]) => line(label, units.whispers[key], {
-      value: sheet.whispers[key], max: SPACES, key: `whisper-${key}`, onChange: (v) => set(() => { sheet.whispers[key] = v; }),
-    })),
+  const isCards = () => CARD_KEYS.includes(key);
+  const labelOf = (k) => categories.find((c) => c.key === k).label;
+  const sheetOf = (game, id) => {
+    const deal = game.deals.find((d) => d.playerId === id);
+    return deal ? toPoints(deal, game.options) : emptySheet(id);
   };
 
-  function card({ key, label, hint }) {
-    const box = h('strong', { class: 'sheet-points' });
-    partBoxes.set(key, box);
-    return h('section', { class: 'card', 'aria-label': label },
-      h('div', { class: 'card-head' }, h('h2', { class: 'item-title' }, label), box),
-      h('p', { class: 'hint' }, hint),
-      controls[key]());
+  function open(nextKey) {
+    key = nextKey;
+    const game = store.game(gameId);
+    typed = new Map(game.playerIds.map((id) => {
+      const value = valueOf(sheetOf(game, id), key);
+      if (isCards()) return [id, value?.length ? value.map(String) : ['']];
+      return [id, value === null ? '' : String(value)];
+    }));
+    problemLine.textContent = '';
   }
 
-  const draw = () => keepFocus(root, () => {
-    fill(root,
-      header(`Feuille ${ofName(ctx.store.playerName(playerId))}`, { back }),
-      h('p', { class: 'sheet-options' }, describeOptions(options)),
-      rows(options).map(card),
-      h('p', { class: 'sheet-total' }, h('span', {}, 'Total'), totalBox),
-      h('div', { class: 'sticky-action' }, problemLine, submit),
-      existing && h('button', { class: 'btn ghost block danger-text', type: 'button', style: 'margin-top:8px', onclick: () => removeSheet(ctx, game, existing) }, 'Effacer cette feuille'),
-    );
-    refresh();
-  });
+  /** Enregistre l'écran s'il a changé. Lève une erreur, sans rien enregistrer, si une case est refusée. */
+  function save(validated) {
+    const game = store.game(gameId);
+    if (!game) throw new Error('Partie introuvable.');
+    const changes = game.playerIds.map((id) => {
+      const previous = valueOf(sheetOf(game, id), key);
+      try {
+        return { id, previous, value: readCategory(key, typed.get(id), previous, validated) };
+      } catch (err) {
+        throw new Error(`${err.message} (${store.playerName(id)}).`);
+      }
+    });
+    if (changes.every(({ previous, value }) => JSON.stringify(previous) === JSON.stringify(value))) return;
+    const values = new Map(changes.map(({ id, value }) => [id, value]));
+    store.updateSheets(gameId, (sheet, id) => withValue(sheet ? toPoints(sheet, game.options) : emptySheet(id), key, values.get(id)));
+  }
 
+  /** Enregistre puis continue ; sinon explique le problème et reste sur l'écran. */
+  function attempt(validated, then) {
+    try {
+      save(validated);
+    } catch (err) {
+      problemLine.textContent = err.message;
+      const boxes = [...root.querySelectorAll('input')];
+      for (const box of boxes) box.setAttribute('aria-invalid', isBoxValid(key, box.value) ? 'false' : 'true');
+      boxes.find((box) => box.getAttribute('aria-invalid') === 'true')?.focus();
+      return false;
+    }
+    then();
+    return true;
+  }
+
+  function show(nextKey) {
+    open(nextKey);
+    draw();
+    globalThis.scrollTo(0, 0);
+    root.querySelector('input').focus({ preventScroll: true });
+  }
+  const leave = () => { left = true; };
+  const toSheet = () => attempt(true, () => { leave(); go(back); });
+
+  // Bouton retour du téléphone : enregistrer avant que la partie ne se redessine (js/app.js écoute après nous).
+  globalThis.addEventListener('hashchange', () => {
+    if (left) return;
+    try {
+      save(false);
+    } catch (err) {
+      toast(`${err.message} Cet écran n'a pas été enregistré.`, 'error');
+    }
+  }, { capture: true, once: true });
+
+  function box(id, value, label, onInput, attrs = {}) {
+    return h('input', {
+      type: 'text', inputmode: 'numeric', autocomplete: 'off', enterkeyhint: 'next', value, 'aria-label': `${store.playerName(id)}, ${label}`, ...attrs,
+      oninput: (e) => { onInput(e.target.value); e.target.removeAttribute('aria-invalid'); problemLine.textContent = ''; },
+      onkeydown: (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const boxes = [...root.querySelectorAll('input')];
+        (boxes[boxes.indexOf(e.target) + 1] ?? root.querySelector('.btn.primary')).focus();
+      },
+    });
+  }
+
+  const pointsRow = (id, i) => h('div', { class: 'counter-row' },
+    h('span', { class: 'item-title' }, store.playerName(id)),
+    box(id, typed.get(id), labelOf(key), (text) => typed.set(id, text), { autofocus: i === 0 }));
+
+  function cardsRow(id, i) {
+    const cards = typed.get(id);
+    const word = key === 'animals' ? 'carte' : 'sanctuaire';
+    const total = h('strong', { class: 'sheet-points' });
+    const refresh = () => {
+      const values = cards.map(readBox);
+      total.textContent = values.every((n) => n === null) ? '' : values.some(Number.isNaN) ? '—' : fmt(sum(values));
+    };
+    refresh();
+    return h('div', { class: 'card', role: 'group', 'aria-label': store.playerName(id) },
+      h('div', { class: 'card-head' }, h('span', { class: 'item-title' }, store.playerName(id)), total),
+      h('div', { class: 'card-boxes' },
+        cards.map((text, n) => box(id, text, `${word} ${n + 1}`, (next) => { cards[n] = next; refresh(); }, { autofocus: i === 0 && n === 0 })),
+        h('button', {
+          type: 'button', class: 'btn', 'aria-label': `Ajouter ${key === 'animals' ? 'une carte' : 'un sanctuaire'} pour ${store.playerName(id)}`,
+          onclick: () => {
+            cards.push('');
+            draw();
+            root.querySelectorAll('.card-boxes')[i].querySelector('input:last-of-type').focus();
+          },
+        }, '+')));
+  }
+
+  function buttons() {
+    if (correcting) return h('button', { class: 'btn primary block big', type: 'button', onclick: toSheet }, 'Enregistrer');
+    const game = store.game(gameId);
+    const next = nextCategory(game, key);
+    const previous = keys[keys.indexOf(key) - 1];
+    return h('div', { class: 'row' },
+      previous && h('button', { class: 'btn big', type: 'button', onclick: () => attempt(false, () => show(previous)) }, 'Précédent'),
+      next
+        ? h('button', { class: 'btn primary big grow', type: 'button', onclick: () => attempt(true, () => show(next)) }, `Suivant : ${labelOf(next)}`)
+        : h('button', { class: 'btn primary big grow', type: 'button', onclick: toSheet }, 'Voir la feuille'));
+  }
+
+  function draw() {
+    fill(root,
+      header(labelOf(key), { back }),
+      h('p', { class: 'sheet-options' }, `${keys.indexOf(key) + 1} / ${keys.length}`),
+      h('p', { class: 'hint' }, categories.find((c) => c.key === key).hint),
+      isCards() ? start.playerIds.map(cardsRow) : h('div', { class: 'card' }, start.playerIds.map(pointsRow)),
+      h('div', { class: 'sticky-action' }, problemLine, buttons()));
+    root.querySelector('.icon-btn').addEventListener('click', (e) => { if (!attempt(false, leave)) e.preventDefault(); });
+  }
+
+  open(key);
   draw();
   return root;
 }

@@ -476,6 +476,11 @@ table.sheets tbody tr:active th:first-child { background: var(--surface); }
 .sheet-total { display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 700; margin: var(--s4) var(--s1) var(--s2); }
 .counter-row input[type='text'] { max-width: 6em; text-align: center; }
 
+/* Une case par carte, autant par ligne que la largeur le permet */
+.card-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: var(--s2); }
+.card-boxes input { min-width: 0; padding: 0 2px; min-height: var(--tap); text-align: center; font-weight: 700; }
+.card-boxes .btn { padding: 0; font-size: 1.3rem; }
+
 /* Deux joueurs sur une même page : une ligne par catégorie, une colonne par joueur */
 .duo-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)); gap: 6px var(--s3); align-items: center; }
 .duo-grid small { display: block; }

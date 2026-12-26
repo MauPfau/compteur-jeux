@@ -5,6 +5,7 @@ import { createStore, memoryStorage } from '../js/store.js';
 import { computeGame } from '../js/results.js';
 import { harmoniesStats } from '../js/games/harmonies/stats.js';
 import { harmonies } from '../js/games/harmonies/index.js';
+import { readCategory, resume } from '../js/games/harmonies/entry.js';
 import {
   DEFAULTS, describeOptions, emptySheet, isComplete, isCounted, nextCategory, progress, rows, scoreDeal, toPoints, validateDeal,
   validateOptions, valueOf, withValue,
@@ -198,4 +199,27 @@ test('décompte en cours : avancement, sauvegarde et réimport', () => {
   to.importData(store.exportData());
   assert.deepEqual(to.games()[0].deals, store.game(g.id).deals);
   assert.throws(() => store.finishGame(g.id), /Il manque des feuilles/);
+});
+
+test('saisie des points : une case vide n\'est pas un zéro', () => {
+  assert.equal(readCategory('trees', '18', null, true), 18);
+  assert.equal(readCategory('trees', ' 0 ', null, true), 0);
+  assert.equal(readCategory('trees', '', 5, true), null);
+  for (const text of ['1o', '201', '-1']) assert.throws(() => readCategory('trees', text, null, true), /Arbres : un nombre entier de 0 à 200/);
+});
+
+test('saisie des cartes : les cases vides sont ignorées, « aucune » demande une validation', () => {
+  assert.deepEqual(readCategory('animals', ['16', '', '13'], null, true), [16, 13]);
+  for (const text of ['100', '1o']) assert.throws(() => readCategory('animals', [text], null, true), /Animaux : de 0 à 99 points par carte/);
+  assert.deepEqual(readCategory('animals', [''], null, true), []);
+  assert.equal(readCategory('animals', [''], null, false), null);
+  assert.deepEqual(readCategory('animals', [''], [5], false), [], 'cartes effacées');
+});
+
+test('bouton pour commencer ou continuer le décompte', () => {
+  const store = createStore(harmonies, memoryStorage());
+  const g = store.createGame(['Anne', 'Benoît'].map((n) => store.addPlayer(n).id));
+  assert.equal(resume(store.game(g.id)), 'Commencer le décompte');
+  store.updateSheets(g.id, (sheet, id) => withValue(emptySheet(id), 'trees', 0));
+  assert.equal(resume(store.game(g.id)), 'Continuer : Montagnes');
 });
