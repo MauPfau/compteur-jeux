@@ -3,13 +3,15 @@ import { h, fill, ofName } from '../../ui.js';
 import { removeGame } from '../../views/home.js';
 import { EXTRA_MS, clockText, gameState } from './state.js';
 
-/** Boîte de dialogue ajoutée dans la page : elle disparaît avec elle. Un appui en dehors la ferme. */
-export function openDialog(root, label, content) {
+const GUARD_MS = 1000; // le temps de voir la fenêtre « Temps écoulé », ouverte sous le doigt d'un joueur pressé
+
+/** Boîte de dialogue ajoutée dans la page : elle disparaît avec elle. Un appui en dehors la ferme, sauf avec `keep`. */
+export function openDialog(root, label, content, { keep = false } = {}) {
   const dlg = h('dialog', { class: 'dialog ech-dialog', 'aria-label': label }, content);
   dlg.addEventListener('close', () => dlg.remove());
   dlg.addEventListener('click', (e) => {
     const r = dlg.getBoundingClientRect();
-    if (e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dlg.close();
+    if (!keep && e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dlg.close();
   });
   root.append(dlg);
   dlg.showModal();
@@ -37,19 +39,24 @@ export function openFinish(root, game, name, onEnd) {
 
 /**
  * Le temps d'un joueur est écoulé : l'app ne voit pas l'échiquier, les joueurs décident.
+ * Les choix ne répondent qu'après un instant : un appui destiné à la pendule ne doit rien décider.
  * @param {{onEnd: (winnerId: string|null, how: string) => void, onExtra: () => void}} choices
  */
 export function openFlag(root, game, name, { onEnd, onExtra }) {
   const { flagId } = gameState(game);
   const winnerId = game.playerIds.find((id) => id !== flagId);
   const choose = (fn) => () => { dlg.close(); fn(); };
+  const choices = [
+    button(`${name(winnerId)} gagne au temps`, choose(() => onEnd(winnerId, 'time')), 'primary block'),
+    button(`Nulle : ${name(winnerId)} n'a plus de quoi mater`, choose(() => onEnd(null, 'time'))),
+    button(`Continuer, avec ${EXTRA_MS / 60000} minute de plus pour ${name(flagId)}`, choose(onExtra)),
+  ];
+  choices.forEach((b) => { b.disabled = true; });
+  setTimeout(() => choices.forEach((b) => { b.disabled = false; }), GUARD_MS);
   const dlg = openDialog(root, 'Temps écoulé', [
     h('h2', {}, `Temps écoulé pour ${name(flagId)}`),
-    h('div', { class: 'ech-stack' },
-      button(`${name(winnerId)} gagne au temps`, choose(() => onEnd(winnerId, 'time')), 'primary block'),
-      button(`Nulle : ${name(winnerId)} n'a plus de quoi mater`, choose(() => onEnd(null, 'time'))),
-      button(`Continuer, avec ${EXTRA_MS / 60000} minute de plus pour ${name(flagId)}`, choose(onExtra))),
-  ]);
+    h('div', { class: 'ech-stack' }, choices),
+  ], { keep: true });
 }
 
 const STEPS = [[-60000, '−1 min'], [-10000, '−10 s'], [10000, '+10 s'], [60000, '+1 min']];

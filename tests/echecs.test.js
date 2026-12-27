@@ -7,6 +7,7 @@ import {
 } from '../js/games/echecs/state.js';
 import { createStore, memoryStorage } from '../js/store.js';
 import { createClock } from '../js/games/echecs/clock.js';
+import { watchLeaving } from '../js/games/echecs/leave.js';
 import { touchable } from '../js/games/echecs/touch.js';
 import { echecs } from '../js/games/echecs/index.js';
 import { chessStats } from '../js/games/echecs/stats.js';
@@ -222,6 +223,36 @@ test('une autre page a joué pendant la réflexion : ce temps ne compte pour per
   assert.deepEqual(kinds(), ['move']);
 });
 
+test('deux pages lancées sur la même partie : le temps commun n\'est compté qu\'une fois', () => {
+  const lab = table();
+  const { clock, store, g, a, b, kinds } = lab;
+  clock.press(a); lab.t += 1000; clock.press(b); clock.pause(); clock.start();
+  const other = createClock(store, g.id, { now: () => lab.t });
+  other.start();
+  lab.t += 5000;
+  clock.pause(); other.pause();
+  assert.deepEqual(kinds(), ['move', 'think', 'think']);
+  assert.equal(clock.remaining(a), 175000);
+});
+test('écran caché, fermé ou remplacé : la pendule en est prévenue, une seule fois', () => {
+  const doc = Object.assign(new EventTarget(), { visibilityState: 'visible' });
+  const win = new EventTarget();
+  const root = { isConnected: true, parentNode: {} };
+  const calls = [];
+  let running = true;
+  let changed;
+  class Observer { constructor(fn) { changed = fn; } observe(node) { assert.equal(node, root.parentNode); } disconnect() { calls.push('fin'); } }
+  watchLeaving(root, { running: () => running, onHide: () => calls.push('pause'), onLeave: (was) => calls.push(was) }, { doc, win, Observer });
+  const visibility = (state) => { doc.visibilityState = state; doc.dispatchEvent(new Event('visibilitychange')); };
+  visibility('visible'); assert.deepEqual(calls, []);
+  visibility('hidden'); win.dispatchEvent(new Event('pagehide')); assert.deepEqual(calls, ['pause', 'pause']);
+  running = false; visibility('hidden'); assert.equal(calls.length, 2, 'déjà en pause');
+  changed(); assert.equal(calls.length, 2, 'toujours affiché');
+  running = true; root.isConnected = false; changed();
+  assert.deepEqual(calls.slice(2), ['fin', true]);
+  visibility('hidden'); assert.equal(calls.length, 4, 'plus rien après le départ');
+});
+
 test('toucher : compté dès que le doigt se pose, une seule fois avec le clic qui suit', () => {
   let n = 0;
   let time = 0;
@@ -247,7 +278,7 @@ test('statistiques : par couleur et par type de fin, parties terminées seulemen
   ];
   const [bob, anne, chloe] = chessStats({ players, games });
   assert.deepEqual(bob, {
-    id: 'b', name: 'Bob', gamesPlayed: 6,
+    id: 'b', name: 'Bob', gamesPlayed: 5,
     all: { won: 2, drawn: 1, lost: 1 }, white: { won: 2, drawn: 1, lost: 1 }, black: { won: 0, drawn: 0, lost: 0 },
     by: { mate: 1, resign: 1, time: 0 },
   });

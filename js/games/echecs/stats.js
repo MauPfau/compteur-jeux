@@ -3,12 +3,12 @@ import { gameState } from './state.js';
 
 const tally = () => ({ won: 0, drawn: 0, lost: 0 });
 
-/** Seules les parties terminées avec un résultat comptent, sauf pour `gamesPlayed`. */
+/** Parties terminées seulement. */
 export function chessStats({ players, games }) {
   const stats = new Map(players.map(({ id, name }) => [id, {
     id, name, gamesPlayed: 0, all: tally(), white: tally(), black: tally(), by: { mate: 0, resign: 0, time: 0 },
   }]));
-  for (const game of games) {
+  for (const game of games.filter((g) => g.finishedAt)) {
     const { whiteId, result } = gameState(game);
     for (const id of game.playerIds) {
       const s = stats.get(id);

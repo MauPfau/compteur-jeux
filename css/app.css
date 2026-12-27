@@ -723,6 +723,7 @@ body:has(.sticky-action) .toast { bottom: calc(var(--nav-h) + var(--safe-b) + 80
   background: var(--bg); user-select: none; -webkit-user-select: none;
 }
 .ech-half {
+  position: relative;
   grid-row: 1; container-type: size; min-width: 0; padding: var(--s3); border: 0; border-radius: var(--r-md);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1);
   background: var(--surface); color: var(--text); font: inherit; cursor: pointer; touch-action: none; transform: rotate(180deg);
@@ -737,17 +738,25 @@ body:has(.sticky-action) .toast { bottom: calc(var(--nav-h) + var(--safe-b) + 80
 .ech-half:focus-visible { outline-offset: -4px; }
 .ech-side { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-sm); }
 .ech-name {
-  max-width: 100%; font-size: var(--t-lg); font-weight: 700; line-height: 1.15;
+  flex: none; max-width: 100%; font-size: var(--t-lg); font-weight: 700; line-height: 1.15;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
 }
 .ech-clock { font-size: clamp(3rem, min(25cqw, 46cqh), 11rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .ech-moves { font-size: var(--t-sm); }
 .ech-hint { min-height: 1.5em; font-weight: 600; text-align: center; }
+/* Téléphone couché : la couleur et les coups passent dans les coins, pour laisser sa place au nom */
+@container (max-height: 200px) {
+  .ech-side, .ech-moves { position: absolute; top: var(--s3); }
+  .ech-side { left: var(--s3); }
+  .ech-moves { right: var(--s3); }
+  .ech-name { max-width: 60%; -webkit-line-clamp: 1; }
+}
 .ech-resume { background: var(--game); border-color: var(--game); color: var(--on-game); }
 .ech-disc { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); background: #ffffff; }
 .ech-disc.black { background: #000000; }
 .ech-colours { list-style: none; margin: 0 0 var(--s3); padding: 0; }
 .ech-colours li { display: flex; align-items: center; gap: var(--s2); min-height: 32px; overflow-wrap: anywhere; }
+.ech-wins { flex: none; white-space: nowrap; }
 .ech-legend { margin: var(--s2) 0 0; text-align: right; }
 .ech-colour { display: block; color: var(--muted); font-weight: 400; font-size: var(--t-sm); }
 .ech-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); align-items: end; }

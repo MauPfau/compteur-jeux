@@ -2,6 +2,7 @@
 import { fill, h, ofName, plural, toast } from '../../ui.js';
 import { keepAwake } from '../../views/awake.js';
 import { createClock } from './clock.js';
+import { watchLeaving } from './leave.js';
 import { EXTRA_MS, LOW_MS, clockText, gameState } from './state.js';
 import { resultView } from './result.js';
 import { openFinish, openFix, openFlag, openTools } from './tools.js';
@@ -125,26 +126,21 @@ export function boardView(ctx, gameId) {
       if (!clock.running() || !root.isConnected) return;
       attempt(() => { if (clock.tick()) flag(); else halves.forEach((side) => side.tick()); });
     }, REFRESH_MS);
-    const hidden = () => { if (document.visibilityState === 'hidden' && clock.running()) pause(); };
-    const closing = () => { if (clock.running()) pause(); };
-    document.addEventListener('visibilitychange', hidden);
-    window.addEventListener('pagehide', closing);
-    const leaving = new MutationObserver(() => {
-      if (root.isConnected) return;
-      leaving.disconnect();
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', hidden);
-      window.removeEventListener('pagehide', closing);
-      if (!clock.running()) return;
-      // Écran quitté en marche : la réflexion compte, et la page qui vient de s'afficher doit la montrer.
-      try {
-        clock.pause();
-      } catch (err) {
-        toast(err.message, 'error');
-      }
-      ctx.render();
+    watchLeaving(root, {
+      running: clock.running,
+      onHide: pause,
+      onLeave(wasRunning) {
+        clearInterval(timer);
+        if (!wasRunning) return;
+        // La réflexion en cours compte, et la page qui vient de s'afficher doit la montrer.
+        try {
+          clock.pause();
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+        ctx.render();
+      },
     });
-    leaving.observe(root.parentNode, { childList: true });
   }
 
   root.classList.toggle('flipped', flipped.has(gameId));

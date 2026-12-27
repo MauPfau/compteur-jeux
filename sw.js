@@ -40,6 +40,7 @@ const ASSETS = [
   './js/games/echecs/board.js',
   './js/games/echecs/clock.js',
   './js/games/echecs/index.js',
+  './js/games/echecs/leave.js',
   './js/games/echecs/options.js',
   './js/games/echecs/result.js',
   './js/games/echecs/rules.js',
