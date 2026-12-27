@@ -5,6 +5,9 @@ import {
   DEFAULTS, PRESETS, cadence, cleanDeal, cleanOptions, clockText, compute, describeOptions, gameState, homeText, liveText, mapDeal,
   outcome, timeOf, validateChange, validateDeal, validateNew, validateOptions,
 } from '../js/games/echecs/state.js';
+import { createStore, memoryStorage } from '../js/store.js';
+import { createClock } from '../js/games/echecs/clock.js';
+import { touchable } from '../js/games/echecs/touch.js';
 
 const name = (id) => id.toUpperCase();
 /** Partie en 3 min + 2 s ; b a les Blancs. */
@@ -108,4 +111,117 @@ test('import : les joueurs d\'une action suivent leur identifiant', () => {
   assert.deepEqual(mapDeal(move('a', 1), map), move('a2', 1));
   assert.deepEqual(mapDeal(result('a', 'mate'), map), result('a2', 'mate'));
   assert.deepEqual(mapDeal(result(null, 'other'), map), result(null, 'other'));
+});
+
+/** Type de jeu réduit aux données, un magasin en mémoire et une horloge à la main. */
+const dataType = {
+  id: 'echecs', name: 'Échecs', storageKey: 'compteur-echecs', dealWord: 'action', players: { min: 2, max: 2, error: '' }, targetScore: null,
+  options: { defaults: DEFAULTS, validate: validateOptions, validateChange, clean: cleanOptions }, cleanDeal, validateDeal, validateNew, mapDeal, compute,
+};
+function table(options = { minutes: 3, increment: 2 }) {
+  const lab = { t: 1000 };
+  lab.store = createStore(dataType, memoryStorage());
+  [lab.a, lab.b] = ['Anne', 'Bob'].map((n) => lab.store.addPlayer(n).id);
+  lab.g = lab.store.createGame([lab.a, lab.b], { whiteId: lab.b, ...options });
+  lab.clock = createClock(lab.store, lab.g.id, { now: () => lab.t });
+  lab.kinds = () => lab.store.game(lab.g.id).deals.map((d) => d.kind);
+  return lab;
+}
+
+test('pendule : les Noirs lancent, chacun arrête son temps', () => {
+  const lab = table();
+  const { clock, a, b, kinds } = lab;
+  assert.equal(clock.press(b), null);
+  assert.equal(clock.press(a), 'start');
+  assert.deepEqual(kinds(), [], 'lancer n\'écrit rien');
+  lab.t += 5000;
+  assert.equal(clock.press(a), null, 'ce n\'est pas son temps');
+  assert.equal(clock.press(b), 'move');
+  assert.equal(clock.press(b), null, 'second appui : ignoré');
+  lab.t += 1500;
+  assert.equal(clock.remaining(a), 178500);
+  assert.equal(clock.remaining(b), 177000);
+  clock.pause();
+  clock.pause();
+  assert.deepEqual(kinds(), ['move', 'think'], 'une seule réflexion');
+  lab.t += 60000;
+  assert.equal(clock.remaining(a), 178500, 'en pause, le temps ne descend plus');
+  assert.equal(clock.press(a), null, 'en pause, une moitié ne fait rien');
+  clock.start();
+  lab.t += 500;
+  assert.equal(clock.press(a), 'move');
+  assert.equal(clock.remaining(a), 180000);
+});
+test('annuler un appui : l\'adversaire retrouve son temps, même après une pause', () => {
+  const lab = table();
+  const { clock, a, b, kinds } = lab;
+  assert.equal(clock.undo(), null);
+  clock.press(a);
+  lab.t += 5000; clock.press(b);
+  lab.t += 1500; clock.pause(); clock.start();
+  lab.t += 1500;
+  assert.equal(clock.undo(), b);
+  assert.equal(clock.running(), false);
+  assert.deepEqual(kinds(), ['think']);
+  assert.equal(clock.remaining(b), 175000);
+  assert.equal(clock.remaining(a), 180000);
+  clock.start();
+  lab.t += 1000;
+  assert.equal(clock.press(b), 'move');
+  assert.equal(clock.remaining(b), 176000);
+});
+test('annuler garde les corrections de temps', () => {
+  const lab = table();
+  const { clock, a, b, store, g, kinds } = lab;
+  clock.press(a); lab.t += 1000; clock.press(b); clock.pause();
+  store.addDeal(g.id, { kind: 'adjust', playerId: a, n: 60000 });
+  clock.undo();
+  assert.deepEqual(kinds(), ['think', 'adjust']);
+  assert.equal(clock.remaining(a), 240000);
+});
+test('temps écoulé : vu par l\'affichage, ou par un appui arrivé trop tard', () => {
+  const lab = table();
+  const { clock, a, b, kinds } = lab;
+  clock.press(a);
+  lab.t += 179999; assert.equal(clock.tick(), false);
+  lab.t += 5000; assert.equal(clock.tick(), true);
+  assert.equal(clock.tick(), false, 'annoncé une seule fois');
+  assert.deepEqual([clock.remaining(b), clock.running()], [0, false]);
+  assert.equal(clock.start(), false, 'il faut d\'abord ajouter du temps');
+  const late = table();
+  late.clock.press(late.a);
+  late.t += 180001;
+  assert.equal(late.clock.press(late.b), 'flag');
+  assert.deepEqual([late.clock.remaining(late.b), late.clock.running(), late.kinds()], [0, false, ['think']]);
+  assert.deepEqual(kinds(), ['think']);
+});
+test('pas de dérive : les fractions de milliseconde ne se perdent pas', () => {
+  const lab = table({ minutes: 60, increment: 0 });
+  const { clock, a, b } = lab;
+  const from = lab.t;
+  clock.press(a);
+  for (let i = 0; i < 200; i++) { lab.t += 333.3; clock.press(i % 2 ? a : b); }
+  const spent = 2 * 3600000 - clock.remaining(a) - clock.remaining(b);
+  assert.ok(Math.abs(spent - (lab.t - from)) < 1, `${spent}`);
+});
+test('partie terminée ou supprimée par une autre page : la pendule s\'arrête et le dit', () => {
+  const lab = table();
+  lab.clock.press(lab.a);
+  lab.t += 1000;
+  lab.store.deleteGame(lab.g.id);
+  assert.throws(() => lab.clock.pause(), /introuvable/);
+  assert.equal(lab.clock.running(), false);
+});
+
+test('toucher : compté dès que le doigt se pose, une seule fois avec le clic qui suit', () => {
+  let n = 0;
+  let time = 0;
+  const button = new EventTarget();
+  touchable(button, () => { n++; }, { now: () => time });
+  const fire = (type, props) => button.dispatchEvent(Object.assign(new Event(type), { button: 0, detail: 1, ...props }));
+  fire('pointerdown'); assert.equal(n, 1);
+  time += 200; fire('click'); assert.equal(n, 1);
+  fire('pointerdown', { button: 2 }); assert.equal(n, 1);
+  fire('click', { detail: 0 }); assert.equal(n, 2, 'clavier');
+  time += 2000; fire('click'); assert.equal(n, 3, 'lecteur d\'écran');
 });
