@@ -275,15 +275,15 @@ input[type='text'], input[type='number'], input[inputmode] {
   align-self: flex-start; margin-bottom: auto; padding: 3px 11px; border-radius: var(--r-full);
   background: var(--on-game); color: var(--game); font-size: var(--t-xs); font-weight: 700;
 }
-/* Bouton « i » : 44 px à toucher, un rond plus petit à voir */
+/* Bouton « i » : 44 px à toucher, un petit rond discret à voir */
 .tiles li { position: relative; }
 .tile-info {
   position: absolute; top: 0; right: 0; z-index: 1; width: 48px; height: 48px; padding: 0; border: 0;
   display: grid; place-items: center; border-radius: var(--r-lg); background: none; color: var(--on-game); cursor: pointer;
 }
 .tile-info span {
-  display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid currentColor; border-radius: var(--r-full);
-  background: var(--game); font: italic 700 1rem/1 Georgia, 'Noto Serif', serif;
+  display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--r-full);
+  background: var(--game); font: italic 400 0.82rem/1 Georgia, 'Noto Serif', serif;
 }
 .tile-badge { max-width: calc(100% - 32px); }
 /* La première tuile est en large ; la dernière aussi s'il reste un trou */
