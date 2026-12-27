@@ -4,12 +4,15 @@ import { seg, field, openDeal, saveDeal, removeDeal, problemBox } from '../../vi
 import {
   CONTRACTS, THRESHOLDS, POIGNEES, POIGNEE_CARDS, TOTAL_POINTS, BASE, validateDeal, scoreDeal, contractOutcome, dealWarnings,
 } from './scoring.js';
+import { nextDealer } from './dealer.js';
 
-function initialState(existing, n) {
+function initialState(existing, game) {
+  const n = game.playerIds.length;
   if (existing) {
     const poignees = {};
     for (const p of existing.poignees || []) poignees[p.playerId] = p.size;
     return {
+      dealerId: existing.dealerId ?? null,
       takerId: existing.takerId,
       partnerId: n === 5 ? (existing.partnerId ?? null) : undefined,
       contract: existing.contract,
@@ -22,6 +25,7 @@ function initialState(existing, n) {
     };
   }
   return {
+    dealerId: nextDealer(game),
     takerId: null, partnerId: undefined, contract: null, bouts: null, pointsText: '',
     pointsFor: 'attack', petitAuBoutBy: null, poignees: {}, chelem: { announced: false, result: 'none' },
   };
@@ -36,6 +40,7 @@ export function parsePoints(text) {
 
 function toDeal(s) {
   return {
+    dealerId: s.dealerId,
     takerId: s.takerId,
     partnerId: s.partnerId,
     contract: s.contract,
@@ -58,7 +63,7 @@ export function dealView(ctx, gameId, dealId) {
   const ids = game.playerIds;
   const n = ids.length;
   const name = (id) => ctx.store.playerName(id);
-  const s = initialState(existing, n);
+  const s = initialState(existing, game);
 
   const root = h('section', { class: 'page no-nav' });
   const previewBox = h('div', { 'aria-live': 'polite' });
@@ -148,6 +153,9 @@ export function dealView(ctx, gameId, dealId) {
     const cards = POIGNEE_CARDS[n];
     fill(root,
       header(existing ? `Donne n° ${dealNumber}` : `Nouvelle donne (n° ${dealNumber})`, { back }),
+
+      field('Donneur (facultatif)', seg([[null, 'Non noté'], ...playerOpts], s.dealerId,
+        (id) => set({ dealerId: id }), { cols: n === 3 ? 2 : 3, label: 'Donneur' })),
 
       field('Preneur', seg(playerOpts, s.takerId, (id) => set({
         takerId: id,

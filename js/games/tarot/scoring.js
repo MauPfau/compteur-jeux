@@ -40,6 +40,7 @@ export function validateDeal(deal, playerIds) {
   if (n < 3 || n > 5) errors.push('Une partie se joue à 3, 4 ou 5 joueurs.');
   if (!playerIds.includes(deal.takerId)) errors.push('Choisis le preneur.');
   if (!CONTRACTS[deal.contract]) errors.push('Choisis le contrat.');
+  if (deal.dealerId != null && !playerIds.includes(deal.dealerId)) errors.push('Le donneur doit être un joueur de la partie.');
   if (n === 5 && deal.partnerId != null && !playerIds.includes(deal.partnerId)) {
     errors.push('Le partenaire doit être un joueur de la partie.');
   }

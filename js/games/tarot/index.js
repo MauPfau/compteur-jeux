@@ -23,6 +23,7 @@ function cleanDeal(input) {
     },
   };
   if (input.partnerId !== undefined) d.partnerId = input.partnerId;
+  if (input.dealerId != null) d.dealerId = input.dealerId;
   return d;
 }
 
@@ -31,14 +32,16 @@ const mapDeal = (d, mapId) => ({
   ...d,
   takerId: mapId(d.takerId),
   partnerId: d.partnerId === undefined ? undefined : mapId(d.partnerId),
+  dealerId: d.dealerId == null ? undefined : mapId(d.dealerId),
   petitAuBoutBy: mapId(d.petitAuBoutBy),
   poignees: (d.poignees || []).map((p) => ({ ...p, playerId: mapId(p.playerId) })),
 });
 
-const describeDeal = (deal, result) => ({
+const describeDeal = (deal, result, name) => ({
   title: CONTRACTS[deal.contract]?.label ?? '?',
   detail: result ? `${result.won ? 'gagnée' : 'chutée'} de ${Math.abs(result.diff)}` : 'invalide',
   highlight: deal.takerId,
+  note: deal.dealerId ? `Donneur : ${name(deal.dealerId)}` : null,
 });
 
 export const tarot = {

@@ -23,12 +23,18 @@ export function movePlayer(positions, id, position) {
   return { ...positions, ...(other && { [other]: positions[id] }), [id]: position };
 }
 
-/** Joueurs dans l'ordre de la feuille de marque, ou null si la partie n'a pas de positions. */
-export function sheetOrder(positions, playerIds) {
+/** Joueurs rangés selon ces places, ou null si la partie n'a pas de positions. */
+function orderBy(places, positions, playerIds) {
   if (!positions) return null;
-  const order = POSITIONS.map(([key]) => playerIds.find((id) => positions[id] === key));
+  const order = places.map((place) => playerIds.find((id) => positions[id] === place));
   return order.length === playerIds.length && order.every(Boolean) ? order : null;
 }
+
+/** Joueurs dans l'ordre de la feuille de marque, ou null si la partie n'a pas de positions. */
+export const sheetOrder = (positions, playerIds) => orderBy(POSITIONS.map(([key]) => key), positions, playerIds);
+
+/** Joueurs dans le sens du jeu ; sans positions, dans l'ordre choisi à la création de la partie. */
+export const turnOrder = (positions, playerIds) => orderBy(TURN, positions, playerIds) ?? playerIds;
 
 /** Des positions connues, chacune une seule fois. */
 export function validPositions(positions) {

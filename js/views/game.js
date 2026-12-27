@@ -101,11 +101,12 @@ export function gameView(ctx, gameId) {
             ? s.playerIds.map((id) => h('span', { class: 'side-member' }, name(id)))
             : sideName(s.id))))),
         h('tbody', {}, deals.map(({ deal, result }, i) => {
-          const { title, detail, highlight } = type.describeDeal(deal, result, name);
+          const { title, detail, highlight, note } = type.describeDeal(deal, result, name);
           return h('tr', rowAttrs(deal, i),
           h('td', { class: 'deal-num' },
             h('span', { class: 'contract' }, `${i + 1}. ${title}`),
-            detail),
+            detail,
+            note && h('span', { class: 'cell-note' }, note)),
           ids.map((id) => h('td', {
             class: `${tone(result?.scores[id] ?? 0)} ${id === highlight ? 'taker' : ''}`,
           },

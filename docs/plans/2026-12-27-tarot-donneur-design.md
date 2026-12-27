@@ -18,10 +18,10 @@ Pouvoir noter qui a distribué une donne, sans y être obligé. Cette demande re
 - **Sauvegarde** : le donneur suit l'export et l'import. Les anciennes donnes ne changent pas.
 
 ## Plan
-- [ ] `tests/tarot-dealer.test.js` d'abord : ordre du tour, donneur suivant, donne sans donneur inchangée, donneur inconnu refusé, points identiques, import dans un téléphone qui connaît déjà les joueurs, ligne du tableau.
-- [ ] `positions.js` : `turnOrder(positions, playerIds)` ; `dealer.js` : `nextDealer(game)` → identifiant ou null.
-- [ ] `dealerId` dans `cleanDeal` (absent si non noté), `mapDeal` et `validateDeal`.
-- [ ] `describeDeal` : champ facultatif `note`, affiché par `js/views/game.js`, qui ne cite aucun jeu.
-- [ ] Champ dans `deal.js`.
-- [ ] `sw.js` (fichier et cache v26), README, mémoire.
-- [ ] Essai dans le navigateur : 320 px, clair et sombre, noms longs, 3 à 5 joueurs, positions, correction d'une ancienne donne, un autre jeu.
+- [x] `tests/tarot-dealer.test.js` d'abord : ordre du tour, donneur suivant, donne sans donneur inchangée, donneur inconnu refusé, points identiques, import dans un téléphone qui connaît déjà les joueurs, ligne du tableau.
+- [x] `positions.js` : `turnOrder(positions, playerIds)` ; `dealer.js` : `nextDealer(game)` → identifiant ou null.
+- [x] `dealerId` dans `cleanDeal` (absent si non noté), `mapDeal` et `validateDeal`.
+- [x] `describeDeal` : champ facultatif `note`, affiché par `js/views/game.js`, qui ne cite aucun jeu.
+- [x] Champ dans `deal.js`.
+- [x] `sw.js` (fichier et cache v26), README, mémoire.
+- [x] Essai dans le navigateur : 320 px, clair et sombre, noms longs, 3 à 5 joueurs, positions, correction d'une ancienne donne, un autre jeu.

@@ -36,7 +36,8 @@ import { echecs } from './games/echecs/index.js';
  * @property {(deal: object, game: object) => string|null} [validateNew] problème propre à une donne ajoutée maintenant à cette partie
  * @property {(deal: object, playerIds: string[], options?: object) => {scores: Record<string, number>}} scoreDeal
  * @property {(deal: object, mapId: (id: string) => string) => object} mapDeal remplace les joueurs (import)
- * @property {(deal: object, result: object|null, name: (id: string) => string) => {title: string, detail: string, highlight: string|null}} describeDeal
+ * @property {(deal: object, result: object|null, name: (id: string) => string) => {title: string, detail: string, highlight: string|null, note?: string|null}} describeDeal
+ *   `note` : petite ligne de plus sous le détail
  * @property {(deal: object) => boolean} [isPending] la manche attend-elle ses résultats ?
  * @property {(game: object, totals: Record<string, number>, name: (id: string) => string) => null | {message: string, canAdd: boolean}} [ending]
  *   fin atteinte : texte à annoncer, et peut-on encore ajouter une manche ? (par défaut : le score visé)
