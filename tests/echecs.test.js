@@ -8,6 +8,7 @@ import {
 import { createStore, memoryStorage } from '../js/store.js';
 import { createClock } from '../js/games/echecs/clock.js';
 import { touchable } from '../js/games/echecs/touch.js';
+import { chessStats } from '../js/games/echecs/stats.js';
 
 const name = (id) => id.toUpperCase();
 /** Partie en 3 min + 2 s ; b a les Blancs. */
@@ -224,4 +225,24 @@ test('toucher : compté dès que le doigt se pose, une seule fois avec le clic q
   fire('pointerdown', { button: 2 }); assert.equal(n, 1);
   fire('click', { detail: 0 }); assert.equal(n, 2, 'clavier');
   time += 2000; fire('click'); assert.equal(n, 3, 'lecteur d\'écran');
+});
+
+test('statistiques : par couleur et par type de fin, parties terminées seulement', () => {
+  const players = [{ id: 'a', name: 'Anne' }, { id: 'b', name: 'Bob' }, { id: 'c', name: 'Chloé' }];
+  const games = [
+    game([result('b', 'mate')], { finishedAt: 1 }),
+    game([result('a', 'time')], { finishedAt: 1 }),
+    game([result('b', 'resign')], { finishedAt: 1 }),
+    game([result(null, 'stalemate')], { finishedAt: 1 }),
+    game([], { finishedAt: 1 }), // terminée sans résultat (fichier importé) : ne compte que comme jouée
+    game([result('b', 'mate')]), // rouverte
+  ];
+  const [bob, anne, chloe] = chessStats({ players, games });
+  assert.deepEqual(bob, {
+    id: 'b', name: 'Bob', gamesPlayed: 6,
+    all: { won: 2, drawn: 1, lost: 1 }, white: { won: 2, drawn: 1, lost: 1 }, black: { won: 0, drawn: 0, lost: 0 },
+    by: { mate: 1, resign: 1, time: 0 },
+  });
+  assert.deepEqual([anne.all, anne.black, anne.white], [{ won: 1, drawn: 1, lost: 2 }, { won: 1, drawn: 1, lost: 2 }, { won: 0, drawn: 0, lost: 0 }]);
+  assert.equal(chloe.gamesPlayed, 0);
 });

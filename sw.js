@@ -39,6 +39,7 @@ const ASSETS = [
   './js/games/coinche/statsview.js',
   './js/games/echecs/clock.js',
   './js/games/echecs/state.js',
+  './js/games/echecs/stats.js',
   './js/games/echecs/touch.js',
   './js/games/harmonies/deal.js',
   './js/games/harmonies/entry.js',
