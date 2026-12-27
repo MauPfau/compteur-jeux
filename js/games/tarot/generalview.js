@@ -5,12 +5,12 @@ import { generalStats, percent } from './generalstats.js';
 
 const pct = (n) => orDash(n, (v) => `${v}\u00a0%`); // espace insécable
 
-const table = (caption, heads, rows) => h('table', { class: 'contract-table' },
+export const table = (caption, heads, rows) => h('table', { class: 'contract-table' },
   h('caption', { class: 'sr-only' }, caption),
   h('thead', {}, h('tr', {}, heads.map((t) => h('th', { scope: 'col' }, t)))),
   h('tbody', {}, rows.map(([head, ...cells]) => h('tr', {}, h('th', { scope: 'row' }, head), cells.map((c) => h('td', {}, c))))));
 
-const card = (title, ...content) => h('section', { class: 'card' }, h('h2', { class: 'card-title' }, title), content);
+export const card = (title, ...content) => h('section', { class: 'card' }, h('h2', { class: 'card-title' }, title), content);
 
 export function generalView(store) {
   const s = generalStats(store.getState());

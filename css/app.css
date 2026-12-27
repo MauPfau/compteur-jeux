@@ -617,6 +617,7 @@ table.sheets tbody tr:active th:first-child { background: var(--surface); }
 .stat { background: var(--bg); border-radius: var(--r-sm); padding: 10px var(--s3); }
 .stat .v { font-size: var(--t-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
 .stat .k { font-size: var(--t-xs); color: var(--muted); }
+.stat-who { display: block; color: var(--text); overflow-wrap: anywhere; }
 .card-title { margin: 0 0 var(--s2); font-size: var(--t-md); }
 .records { list-style: none; margin: 0; padding: 0; }
 .records li { display: grid; gap: 2px; padding: var(--s2) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
@@ -680,6 +681,10 @@ body:has(.sticky-action) .toast { bottom: calc(var(--nav-h) + var(--safe-b) + 80
 .contract-table th, .contract-table td { padding: 6px var(--s2); border-bottom: 1px solid var(--line); text-align: right; }
 .contract-table th:first-child { text-align: left; }
 .contract-table thead th { color: var(--muted); font-size: 0.85rem; }
+/* Un nom long se coupe au lieu d'élargir le tableau */
+.facts-players th, .facts-players td { padding-inline: var(--s1); }
+.facts-players th:first-child { width: 100%; }
+.facts-players tbody th { font-size: var(--t-sm); overflow-wrap: anywhere; }
 
 /* Magic : plein écran, une zone par joueur, tournée vers lui */
 .deck-row + .deck-row { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }

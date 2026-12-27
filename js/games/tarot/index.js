@@ -5,6 +5,7 @@ import { statsView } from './statsview.js';
 import { rulesView } from './rules.js';
 import { DEFAULTS, cleanOptions, describeOptions, ending, optionsView, validateOptions } from './options.js';
 import { markSheetView } from './marksheetview.js';
+import { gameFactsView } from './gamefactsview.js';
 
 /** Ne garde que les champs connus d'une donne (et retire les valeurs inutiles). */
 function cleanDeal(input) {
@@ -68,6 +69,7 @@ export const tarot = {
   },
   ending,
   extraTab: { key: 'feuille', label: 'Feuille FFT', view: markSheetView },
+  chartExtra: gameFactsView,
   cleanDeal,
   validateDeal,
   scoreDeal,

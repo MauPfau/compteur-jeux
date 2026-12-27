@@ -61,6 +61,7 @@ import { echecs } from './games/echecs/index.js';
  *   rowAttrs: (deal: object, i: number) => object}) => Node}} [extraTab]
  *   onglet de plus sur l'écran de partie, entre Scores et Courbe. `deals` : les donnes calculées ; `rowAttrs` : attributs
  *   d'une ligne de tableau qui ouvre la donne
+ * @property {(data: {game: object, name: (id: string) => string}) => Node|null} [chartExtra] ce qui s'affiche sous la courbe de la partie
  * @property {{rows: (options: object) => {key: string, label: string}[],
  *   isComplete?: (deal: object, options: object) => boolean,
  *   progress?: (game: object) => {label: string, done: number, total: number},

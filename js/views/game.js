@@ -124,7 +124,7 @@ export function gameView(ctx, gameId) {
     : `Touche une ${word} pour la corriger${type.removable === 'last' ? '. Seule la dernière peut être supprimée.' : ' ou la supprimer.'} ${legend}`);
 
   function tabContent() {
-    if (tab === 'courbe') return scoreChart(type, ids.map((id) => ({ id, name: sideName(id) })), cumulative);
+    if (tab === 'courbe') return [scoreChart(type, ids.map((id) => ({ id, name: sideName(id) })), cumulative), type.chartExtra?.({ game, name: sideName })];
     if (tab === 'scores') return [table(), hint(type.highlightHint)];
     return [deals.length ? type.extraTab.view({ game, ids, deals, name: sideName, rowAttrs }) : noDeals(), hint()];
   }

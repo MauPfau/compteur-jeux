@@ -43,6 +43,7 @@ Au Tarot :
 - **Feuille FFT** : un onglet présente les scores comme la feuille de marque de la FFT, avec une colonne + et une colonne − par joueur, le total et le bilan.
 - **Positions à la table** (Nord, Sud, Est, Ouest), facultatives, à 4 joueurs : choisies en créant la partie, elles s'ajoutent à la Feuille FFT, dont les colonnes suivent alors cet ordre.
 - **Vert ou rouge pendant la saisie** : dès que les bouts et les points sont entrés, l'app colore le bloc et écrit « Contrat rempli de 11 » ou « Contrat chuté de 4 ».
+- **La partie en chiffres**, sous la courbe : contrats remplis, changements de meneur, plus gros gain, plus belle remontée, et pour chaque joueur ses prises remplies, ses donnes en tête et sa meilleure donne.
 - **Statistiques générales** : donnes jouées, part et réussite de chaque contrat, réussite selon le nombre de bouts, moyenne des points de l'attaque, records et primes.
 - **Statistiques par joueur** : parties jouées et gagnées, prises réussies par contrat, records, petits au bout, poignées, chelems.
 
@@ -190,7 +191,7 @@ Tout nouveau fichier dans `css/`, `js/` ou `icons/` doit être ajouté à la lis
 
 ### Ajouter un jeu
 
-1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`), 7 Wonders celui d'un jeu à réglages et à feuilles de score (`options`, `sheet`, `tieBreak`), Harmonies celui d'un jeu qui remplit et affiche ces feuilles à sa façon (`sheet.resume`, `sheet.view`), le Tarot celui d'un jeu avec un onglet de plus sur l'écran de partie (`extraTab`), 7 Wonders Duel et Magic ceux de jeux avec leur propre écran de partie et leur propre calcul (`gameView`, `compute`), Zombicide celui d'un jeu sans points, où la partie s'appelle une campagne (`gameWord`, `homeText`) et où seule la dernière entrée se corrige (`editable`), Loup-Garou celui d'un jeu dont l'écran suit les étapes d'un journal d'actions, les Échecs celui d'un jeu en temps réel (`clock.js`).
+1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`), 7 Wonders celui d'un jeu à réglages et à feuilles de score (`options`, `sheet`, `tieBreak`), Harmonies celui d'un jeu qui remplit et affiche ces feuilles à sa façon (`sheet.resume`, `sheet.view`), le Tarot celui d'un jeu avec un onglet de plus sur l'écran de partie (`extraTab`) et des chiffres sous la courbe (`chartExtra`), 7 Wonders Duel et Magic ceux de jeux avec leur propre écran de partie et leur propre calcul (`gameView`, `compute`), Zombicide celui d'un jeu sans points, où la partie s'appelle une campagne (`gameWord`, `homeText`) et où seule la dernière entrée se corrige (`editable`), Loup-Garou celui d'un jeu dont l'écran suit les étapes d'un journal d'actions, les Échecs celui d'un jeu en temps réel (`clock.js`).
 2. L'ajouter à la liste `GAMES` de `js/games.js`.
 3. Lui donner une couleur dans `css/app.css` (`[data-game='<id>']`, en clair et en sombre) et un emblème (`emblem`) : voir `docs/charte-rendu.md`.
 4. Écrire sa fiche (`about`), affichée par le « i » de sa tuile. Elle est obligatoire (`tests/about.test.js`), et à relire à chaque modification majeure du jeu.
