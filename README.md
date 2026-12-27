@@ -128,7 +128,7 @@ Au Loup-Garou (le téléphone reste dans les mains du meneur) :
 Aux Échecs :
 
 - **Téléphone à côté de l'échiquier** : une moitié d'écran par joueur, tournée vers lui. L'écran reste allumé pendant la partie, si le téléphone le permet.
-- **Cadences courantes** en un appui, de 3 min + 2 s à 30 min + 20 s, ou la tienne : 1 à 180 minutes par joueur, 0 à 60 secondes ajoutées par coup. Les deux joueurs peuvent avoir des temps différents.
+- **Cadences courantes** en un appui, du bullet (1 min) à 30 min + 20 s, ou la tienne : 1 à 180 minutes par joueur, 0 à 60 secondes ajoutées par coup. Les deux joueurs peuvent avoir des temps différents.
 - **Couleurs** : le premier joueur touché a les Blancs ; on peut inverser ou tirer au sort.
 - **En jeu** : les Noirs touchent leur moitié pour lancer le temps des Blancs, puis chacun touche la sienne après son coup. Sous 20 secondes, le temps passe en rouge et affiche les dixièmes.
 - **Pause** par le bouton, ou d'office quand tu quittes l'écran ou l'app. Rien n'est perdu.

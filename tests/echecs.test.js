@@ -44,7 +44,7 @@ test('affichage du temps : à la seconde, puis au dixième sous 20 secondes', ()
 });
 test('cadences proposées et texte', () => {
   assert.deepEqual(PRESETS.flatMap(([, list]) => list).map(([minutes, increment]) => cadence({ minutes, increment })),
-    ['3 min + 2 s', '5 min', '5 min + 3 s', '10 min', '10 min + 5 s', '15 min + 10 s', '30 min', '30 min + 20 s'].map(nb));
+    ['1 min', '1 min + 1 s', '2 min + 1 s', '3 min + 2 s', '5 min', '5 min + 3 s', '10 min', '10 min + 5 s', '15 min + 10 s', '30 min', '30 min + 20 s'].map(nb));
   assert.equal(cadence(DEFAULTS), nb('10 min'));
 });
 test('réglages : bornes', () => {

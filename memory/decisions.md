@@ -2,6 +2,7 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-27: (propriétaire) Échecs : cadences bullet proposées aussi (1 min, 1 min + 1 s, 2 min + 1 s ; valeurs choisies par Claude). Remplace le choix de la conception de les laisser de côté.
 2026-12-27: (propriétaire) Tarot : statistiques générales, tous joueurs confondus, en plus de celles par joueur ; vert ou rouge pendant la saisie selon que le contrat est rempli ou chuté.
 2026-12-27: (Claude) Tarot : la couleur apparaît dès que les bouts et les points sont connus, sans attendre le preneur ni le contrat (`contractOutcome`). Les donnes des parties en cours comptent dans les statistiques générales ; le record de score de partie ne porte que sur les parties terminées.
 2026-12-27: (Claude) Échecs : à zéro, les choix de la fenêtre « Temps écoulé » ne répondent qu'après une seconde et un appui à côté ne la ferme pas, pour qu'un appui destiné à la pendule ne décide rien.

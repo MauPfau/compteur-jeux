@@ -10,6 +10,7 @@ export const EXTRA_MS = 60000; // temps ajouté pour continuer une partie dont l
 
 /** Cadences proposées : [minutes par joueur, secondes ajoutées par coup]. */
 export const PRESETS = [
+  ['Bullet', [[1, 0], [1, 1], [2, 1]]],
   ['Blitz', [[3, 2], [5, 0], [5, 3]]],
   ['Rapide', [[10, 0], [10, 5], [15, 10]]],
   ['Lente', [[30, 0], [30, 20]]],
