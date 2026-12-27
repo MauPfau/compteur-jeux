@@ -13,6 +13,15 @@ export const echecs = {
   name: 'Échecs',
   emblem: '<path d="M12 2.5a3.8 3.8 0 0 1 2.3 6.8h1.9v2.2h-1.9c.2 2.9 1.1 4.9 2.9 6.5H6.8c1.8-1.6 2.7-3.6 2.9-6.5H7.8V9.3h1.9A3.8 3.8 0 0 1 12 2.5zM5.5 19h13v2.5h-13z"/>',
   storageKey: 'compteur-echecs',
+  about: {
+    companion: true,
+    text: 'Remplace la pendule, avec une moitié d\'écran par joueur.',
+    points: [
+      'Cadences courantes, ou la tienne',
+      'Avec ou sans secondes ajoutées par coup',
+      'Pause, correction des temps et revanche',
+    ],
+  },
   dealWord: 'action',
   players: {
     min: 2,

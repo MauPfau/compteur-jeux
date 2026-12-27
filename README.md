@@ -24,6 +24,7 @@ Chaque jeu est indépendant : ses joueurs, ses parties, ses statistiques et sa s
 
 Pour tous les jeux (7 Wonders Duel, Magic, Zombicide, Loup-Garou et les Échecs ont leur propre écran de partie, décrit plus bas) :
 
+- **Bouton « i »** sur chaque tuile de la page de tous les jeux : ce que fait l'app pour ce jeu, et à combien on joue.
 - **Bouton « Jeux »** en haut de chaque onglet, pour revenir à la page de tous les jeux.
 - **Résultat affiché avant de valider**, et correction possible : touche une ligne du tableau pour la modifier ou la supprimer, les totaux se recalculent.
 - **Fin de partie** : classement final. Une partie terminée reste dans l'historique et peut être rouverte.
@@ -192,8 +193,9 @@ Tout nouveau fichier dans `css/`, `js/` ou `icons/` doit être ajouté à la lis
 1. Créer le dossier `js/games/<id>/` avec un `index.js` qui exporte le type de jeu. Sa forme est décrite en tête de `js/games.js` ; l'Uno est l'exemple le plus court, la Coinche celui d'un jeu par équipes (`sides`), 7 Wonders celui d'un jeu à réglages et à feuilles de score (`options`, `sheet`, `tieBreak`), Harmonies celui d'un jeu qui remplit et affiche ces feuilles à sa façon (`sheet.resume`, `sheet.view`), le Tarot celui d'un jeu avec un onglet de plus sur l'écran de partie (`extraTab`), 7 Wonders Duel et Magic ceux de jeux avec leur propre écran de partie et leur propre calcul (`gameView`, `compute`), Zombicide celui d'un jeu sans points, où la partie s'appelle une campagne (`gameWord`, `homeText`) et où seule la dernière entrée se corrige (`editable`), Loup-Garou celui d'un jeu dont l'écran suit les étapes d'un journal d'actions, les Échecs celui d'un jeu en temps réel (`clock.js`).
 2. L'ajouter à la liste `GAMES` de `js/games.js`.
 3. Lui donner une couleur dans `css/app.css` (`[data-game='<id>']`, en clair et en sombre) et un emblème (`emblem`) : voir `docs/charte-rendu.md`.
-4. Ajouter ses fichiers à `ASSETS` dans `sw.js`.
-5. Écrire ses tests dans `tests/<id>.test.js`.
+4. Écrire sa fiche (`about`), affichée par le « i » de sa tuile. Elle est obligatoire (`tests/about.test.js`), et à relire à chaque modification majeure du jeu.
+5. Ajouter ses fichiers à `ASSETS` dans `sw.js`.
+6. Écrire ses tests dans `tests/<id>.test.js`.
 
 Sa clé de stockage doit commencer par `compteur-` et ne plus jamais changer : c'est là que sont les parties. Les écrans communs ne doivent citer aucun jeu.
 

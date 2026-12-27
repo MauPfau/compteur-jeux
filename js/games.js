@@ -20,6 +20,8 @@ import { echecs } from './games/echecs/index.js';
  * @property {string} name nom affiché
  * @property {string} emblem dessin du jeu : contenu d'un SVG de 24 × 24, d'une seule couleur (sa couleur est dans css/app.css, `[data-game]`)
  * @property {string} storageKey clé dans le stockage du navigateur ; sert aussi à reconnaître une sauvegarde
+ * @property {{companion?: true, text: string, points: string[]}} about fiche ouverte par le « i » de la tuile : ce que fait l'app
+ *   pour ce jeu (une phrase, 2 ou 3 points forts), pas ses règles ; `companion` : accompagne la partie au lieu de compter des points
  * @property {'donne'|'manche'|'feuille'} dealWord mot employé (toujours féminin)
  * @property {string} [gameWord] mot employé pour une partie, féminin et régulier (« campagne ») ; « partie » par défaut
  * @property {(game: object) => number} [countDeals] nombre de donnes annoncé avant une suppression, si toutes ne se comptent pas

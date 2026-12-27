@@ -15,6 +15,15 @@ export const zombicide = {
   name: 'Zombicide',
   emblem: '<path d="M2 21.5c1.2-2.6 3.4-4 5.6-4.3l-.5-5.4-1.9-2.6a1.2 1.2 0 0 1 2-1.4l1.7 2.3-.6-5.6a1.2 1.2 0 0 1 2.4-.3l.8 5.2.2-6a1.2 1.2 0 0 1 2.4 0l.1 6 1-4.9a1.2 1.2 0 0 1 2.4.5l-1 6.1 1.5-1.9a1.2 1.2 0 0 1 1.9 1.5l-3.2 5-.4 3c2.2.4 4.3 1.7 5.6 4.3z"/>',
   storageKey: 'compteur-zombicide',
+  about: {
+    companion: true,
+    text: 'Suit la progression des survivants d\'une session à l\'autre.',
+    points: [
+      'Campagne Fort Hendrix ou jeu de base',
+      'Bilan guidé à la fin de chaque mission',
+      'Fiche par survivant : expérience, compétences, matériel',
+    ],
+  },
   dealWord: 'mission',
   gameWord: 'campagne',
   players: {

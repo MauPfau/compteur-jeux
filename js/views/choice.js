@@ -1,6 +1,7 @@
 // Page d'entrée : à quoi on joue ?
 import { h, capital, emblemUrl, fmt, plural, signed } from '../ui.js';
 import { computeGame, missingSheets, nameList, sideNamer, sidesOf } from '../results.js';
+import { openAbout } from './about.js';
 import { progress } from './sheet.js';
 
 /** État d'un jeu, affiché sur sa tuile. */
@@ -42,7 +43,7 @@ export function tileOrder(games, storeOf) {
  * @param {(type: object) => object} storeOf magasin de données d'un jeu
  */
 export function choiceView({ games, storeOf }) {
-  return h('section', { class: 'page' },
+  const root = h('section', { class: 'page' },
     h('header', { class: 'hello' },
       h('p', {}, 'Compteur de points'),
       h('h1', {}, 'À quoi on joue ?')),
@@ -54,6 +55,12 @@ export function choiceView({ games, storeOf }) {
       },
       live && h('span', { class: 'tile-badge' }, i === 0 ? tileStatus(store, type.gameWord) : 'En cours'),
       h('span', { class: 'tile-name' }, type.name),
-      h('span', { class: 'tile-status' }, leaderText(type, store) ?? tileStatus(store, type.gameWord))));
+      h('span', { class: 'tile-status' }, leaderText(type, store) ?? tileStatus(store, type.gameWord))),
+      // À côté du lien, pas dedans : toucher le « i » n'ouvre pas le jeu.
+      h('button', {
+        type: 'button', class: 'tile-info', 'data-game': type.id, 'aria-haspopup': 'dialog',
+        'aria-label': `${type.name} : ce que fait l'app`, onclick: () => openAbout(root, type),
+      }, h('span', { 'aria-hidden': 'true' }, 'i')));
     })));
+  return root;
 }

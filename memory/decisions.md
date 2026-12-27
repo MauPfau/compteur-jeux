@@ -2,6 +2,8 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-27: (propriétaire) Tout nouveau jeu a sa fiche « i », et chaque modification majeure d'un jeu oblige à vérifier si sa fiche doit changer. Règle dans CLAUDE.md.
+2026-12-27: (propriétaire) Page de choix : un bouton « i » sur chaque tuile ouvre une fiche qui dit ce que fait l'app. Préféré au tooltip (pas de survol au doigt) et à l'appui long (caché, et déjà pris par le menu du navigateur sur un lien). Conception : docs/plans/2026-12-27-fiche-jeu-design.md.
 2026-12-27: (propriétaire) Échecs : cadences bullet proposées aussi (1 min, 1 min + 1 s, 2 min + 1 s ; valeurs choisies par Claude). Remplace le choix de la conception de les laisser de côté.
 2026-12-27: (propriétaire) Tarot : statistiques générales, tous joueurs confondus, en plus de celles par joueur ; vert ou rouge pendant la saisie selon que le contrat est rempli ou chuté.
 2026-12-27: (Claude) Tarot : la couleur apparaît dès que les bouts et les points sont connus, sans attendre le preneur ni le contrat (`contractOutcome`). Les donnes des parties en cours comptent dans les statistiques générales ; le record de score de partie ne porte que sur les parties terminées.

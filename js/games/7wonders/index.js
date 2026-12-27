@@ -12,6 +12,14 @@ export const sevenWonders = {
   name: '7 Wonders',
   emblem: '<path d="M9.5 3.5h5v4h-5z"/><path opacity=".75" d="M6.5 8.75h11v4.5h-11z"/><path opacity=".55" d="M3 14.5h18v5.5H3z"/>',
   storageKey: 'compteur-7wonders',
+  about: {
+    text: 'Remplit la feuille de score de chaque joueur à la fin de la partie.',
+    points: [
+      'Calcul de la science, du militaire et du trésor',
+      'Égalités départagées par les pièces',
+      'Extensions Leaders, Cities et Armada',
+    ],
+  },
   dealWord: 'feuille',
   players: {
     min: 3,

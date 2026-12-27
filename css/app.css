@@ -275,6 +275,17 @@ input[type='text'], input[type='number'], input[inputmode] {
   align-self: flex-start; margin-bottom: auto; padding: 3px 11px; border-radius: var(--r-full);
   background: var(--on-game); color: var(--game); font-size: var(--t-xs); font-weight: 700;
 }
+/* Bouton « i » : 44 px à toucher, un rond plus petit à voir */
+.tiles li { position: relative; }
+.tile-info {
+  position: absolute; top: 0; right: 0; z-index: 1; width: 48px; height: 48px; padding: 0; border: 0;
+  display: grid; place-items: center; border-radius: var(--r-lg); background: none; color: var(--on-game); cursor: pointer;
+}
+.tile-info span {
+  display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid currentColor; border-radius: var(--r-full);
+  background: var(--game); font: italic 700 1rem/1 Georgia, 'Noto Serif', serif;
+}
+.tile-badge { max-width: calc(100% - 32px); }
 /* La première tuile est en large ; la dernière aussi s'il reste un trou */
 .tiles li:first-child, .tiles li:last-child:nth-child(even) { grid-column: 1 / -1; }
 .tiles li:first-child .tile { min-height: 160px; }
@@ -649,6 +660,14 @@ body:has(.sticky-action) .toast { bottom: calc(var(--nav-h) + var(--safe-b) + 80
 }
 .dialog p { margin: 0 0 var(--s4); }
 .dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+
+/* Fiche d'un jeu, ouverte par le « i » de sa tuile */
+.about { width: min(92vw, 420px); max-height: 92dvh; overflow: auto; }
+.about h2 { margin: 0; overflow-wrap: anywhere; color: var(--game-ink); }
+.about .about-kind { margin: 2px 0 var(--s4); color: var(--muted); font-size: var(--t-sm); }
+.about ul { margin: 0 0 var(--s5); padding-left: 1.2em; }
+.about li { margin: var(--s1) 0; }
+.about li::marker { color: var(--game-ink); }
 
 /* Poignées : nom puis choix, sur deux lignes si l'écran est étroit */
 .poignee-row { display: grid; grid-template-columns: minmax(0, 7em) 1fr; gap: var(--s1) var(--s2); align-items: center; margin: var(--s2) 0; }

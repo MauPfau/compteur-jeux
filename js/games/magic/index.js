@@ -13,6 +13,15 @@ export const magic = {
   name: 'Magic',
   emblem: '<path fill-rule="evenodd" d="M7 2.5h10a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM12 6c.6 3.9 1.6 5.2 4.6 6-3 .8-4 2.1-4.6 6-.6-3.9-1.6-5.2-4.6-6 3-.8 4-2.1 4.6-6z"/>',
   storageKey: 'compteur-magic',
+  about: {
+    companion: true,
+    text: 'Suit les points de vie en direct, le téléphone posé au milieu de la table.',
+    points: [
+      'Commander ou Classique',
+      'Poison, blessures de commandant et taxe',
+      'Dés, pile ou face, journal des changements',
+    ],
+  },
   dealWord: 'action',
   players: {
     min: 2,

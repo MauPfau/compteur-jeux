@@ -45,6 +45,14 @@ export const tarot = {
   name: 'Tarot',
   emblem: '<path d="M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.3 3.6 1.5-7.1L1.8 9.2 9 8.4z"/>',
   storageKey: 'compteur-tarot',
+  about: {
+    text: 'Compte les points de chaque donne avec le barème de la Fédération Française de Tarot.',
+    points: [
+      'Contrats, bouts, petit au bout, poignées et chelem',
+      'Feuille de marque officielle et courbe des scores',
+      'Statistiques par joueur et par contrat',
+    ],
+  },
   dealWord: 'donne',
   players: {
     min: 3,

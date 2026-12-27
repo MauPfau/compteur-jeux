@@ -13,6 +13,15 @@ export const loupgarou = {
   name: 'Loup-Garou',
   emblem: '<path fill-rule="evenodd" d="M3.8 2l4.6 3.9a10 10 0 0 1 7.2 0L20.2 2l.9 8.6c.3 3-1.4 5.2-4 6.6L12 22l-5.1-4.8c-2.6-1.4-4.3-3.6-4-6.6zM7 10.2l3.9 2.1-3 1zm10 0l-3.9 2.1 3 1zM10.3 16.8h3.4L12 18.9z"/>',
   storageKey: 'compteur-loupgarou',
+  about: {
+    companion: true,
+    text: 'Aide le meneur à conduire la partie ; le téléphone reste dans ses mains.',
+    points: [
+      'Rôles de chacun et nuit guidée étape par étape',
+      'Votes, morts et victoire',
+      'Jeu de base et extension Personnages',
+    ],
+  },
   dealWord: 'action',
   players: {
     min: 5,

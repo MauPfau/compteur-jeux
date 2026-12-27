@@ -16,6 +16,14 @@ export const uno = {
   name: 'Uno',
   emblem: '<rect x="3" y="5.5" width="9.5" height="14" rx="2" transform="rotate(-16 7.7 12.5)" opacity=".55"/><rect x="10.5" y="4.5" width="9.5" height="14" rx="2" transform="rotate(12 15.2 11.5)"/>',
   storageKey: 'compteur-uno',
+  about: {
+    text: 'Additionne les points de chaque manche, jusqu\'au score visé.',
+    points: [
+      'Boutons +20 et +50 pour les cartes spéciales',
+      'Score visé modifiable, 500 par défaut',
+      'Courbe des scores et statistiques',
+    ],
+  },
   dealWord: 'manche',
   players: {
     min: 2,

@@ -7,6 +7,7 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - backlog.md: ideas and tasks not yet planned
 
 ## Current state
+- 2026-12-27 : fiche de chaque jeu (bouton « i » des tuiles), prête sur la branche fiche-jeu (cache v23), pas encore publiée : demander l'accord du propriétaire.
 - 2026-12-27 : Tarot, onglet « Général » des statistiques et couleur du contrat pendant la saisie, publiés avec l'accord du propriétaire (cache v21). Reste à essayer sur son téléphone.
 - 2026-12-27 : Échecs (app companion : pendule pour deux joueurs) publiés avec l'accord du propriétaire (cache v20). Reste à essayer sur son téléphone. Conception : docs/plans/2026-12-27-echecs-design.md ; plan : docs/plans/2026-12-27-echecs.md.
 - 2026-12-26 : Loup-Garou, étape 1 (jeu de base et Personnages, app companion du meneur) publiée avec l'accord du propriétaire. Le propriétaire confirme que c'est bon sur son téléphone (2026-12-26), chemin de la nuit compris ; pictos et liste des joueurs le jour publiés ensuite. Conception : docs/plans/2026-12-26-loup-garou-design.md ; plan : docs/plans/2026-12-26-loup-garou-etape-1.md. Étapes 2 et 3 dans backlog.md.

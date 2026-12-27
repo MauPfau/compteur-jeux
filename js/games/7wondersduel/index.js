@@ -14,6 +14,14 @@ export const duel = {
   name: '7 Wonders Duel',
   emblem: '<path d="M1.5 19.5L8 6l6.5 13.5z"/><path opacity=".55" d="M12.6 11.6L15.5 6 22 19.5h-5.6z"/>',
   storageKey: 'compteur-7wondersduel',
+  about: {
+    text: 'Compte les points des deux joueurs à la fin de la partie, ou note une suprématie.',
+    points: [
+      'Pièces converties en points, égalités départagées',
+      'Extensions Panthéon et Agora',
+      'Statistiques par type de victoire',
+    ],
+  },
   dealWord: 'feuille',
   players: {
     min: 2,
