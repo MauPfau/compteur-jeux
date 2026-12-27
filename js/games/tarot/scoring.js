@@ -113,6 +113,18 @@ export function attackPointsOf(deal) {
 }
 
 /**
+ * Contrat rempli ou non, dès que les bouts et les points sont connus : { won, diff }, ou null si la saisie est incomplète.
+ * Règlement FFT : le demi-point va au camp gagnant (40,5 pour 41 = chute de 1,
+ * 41,5 pour 41 = gagné de 1) ; atteindre exactement le seuil suffit (« juste fait »).
+ */
+export function contractOutcome(deal) {
+  const { bouts, points } = deal;
+  if (THRESHOLDS[bouts] === undefined || !(points >= 0 && points <= TOTAL_POINTS) || !Number.isInteger(points * 2)) return null;
+  const rawDiff = attackPointsOf(deal) - THRESHOLDS[bouts];
+  return { won: rawDiff >= 0, diff: roundDiff(rawDiff) };
+}
+
+/**
  * Le camp de l'attaque : le preneur, plus son partenaire à 5 joueurs
  * (sauf s'il s'est appelé lui-même : partnerId null ou égal au preneur).
  */
@@ -144,11 +156,7 @@ export function scoreDeal(deal, playerIds) {
   const mult = CONTRACTS[deal.contract].mult;
   const attackPoints = attackPointsOf(deal);
   const threshold = THRESHOLDS[deal.bouts];
-  // Règlement FFT : le demi-point va au camp gagnant (40,5 pour 41 = chute de 1,
-  // 41,5 pour 41 = gagné de 1) ; atteindre exactement le seuil suffit (« juste fait »).
-  const rawDiff = attackPoints - threshold;
-  const won = rawDiff >= 0;
-  const diff = roundDiff(rawDiff);
+  const { won, diff } = contractOutcome(deal);
   const sign = won ? 1 : -1;
 
   const contractPart = sign * (BASE + Math.abs(diff)) * mult;

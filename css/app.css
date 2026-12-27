@@ -18,6 +18,8 @@
   /* États */
   --pos: #146942;
   --neg: #b42318;
+  --pos-soft: #e2f5e9;
+  --neg-soft: #fde8e4;
   --danger: #b42318;
   --focus: #0b63c5;
   /* Joueurs (courbe) */
@@ -92,6 +94,8 @@
     --on-game: #ffffff;
     --pos: #6fd69d;
     --neg: #ff9d8f;
+    --pos-soft: #16301f;
+    --neg-soft: #3b1f1b;
     --danger: #ff9d8f;
     --focus: #8cc1ff;
     --shadow: 0 0 0 1px var(--line);
@@ -452,6 +456,18 @@ table.marks .balance span { display: inline-block; margin-left: -0.6em; }
 }
 .preview.won { box-shadow: var(--shadow), inset 0 0 0 2px var(--pos); }
 .preview.lost { box-shadow: var(--shadow), inset 0 0 0 2px var(--neg); }
+
+/* Bloc teinté selon le résultat (`tinted`) : le résultat est toujours écrit, la couleur ne le dit jamais seule */
+.tinted.won { --tone: var(--pos); background: var(--pos-soft); }
+.tinted.lost { --tone: var(--neg); background: var(--neg-soft); }
+.tinted:is(.won, .lost) { box-shadow: var(--shadow), inset 0 0 0 2px var(--tone); }
+.tinted:is(.won, .lost) .seg button[aria-pressed='false'] { background: var(--surface); }
+.tinted:is(.won, .lost) :is(.hint, .detail) { color: var(--text); }
+.tinted:is(.won, .lost) .verdict { color: var(--tone); }
+.tinted:is(.won, .lost) ul { padding: 10px var(--s3); border-radius: var(--r-sm); background: var(--surface); }
+.outcome { margin: 10px 0 0; padding: 10px var(--s3); border-radius: var(--r-sm); background: var(--tone); color: var(--bg); font-weight: 700; text-align: center; }
+.outcome:empty { display: none; }
+
 .preview .verdict { font-size: var(--t-lg); font-weight: 700; margin: 0 0 6px; }
 .preview .detail { color: var(--muted); font-size: var(--t-sm); margin: 0 0 10px; }
 .preview ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr auto; gap: var(--s1) var(--s3); }
@@ -590,6 +606,12 @@ table.sheets tbody tr:active th:first-child { background: var(--surface); }
 .stat { background: var(--bg); border-radius: var(--r-sm); padding: 10px var(--s3); }
 .stat .v { font-size: var(--t-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
 .stat .k { font-size: var(--t-xs); color: var(--muted); }
+.card-title { margin: 0 0 var(--s2); font-size: var(--t-md); }
+.records { list-style: none; margin: 0; padding: 0; }
+.records li { display: grid; gap: 2px; padding: var(--s2) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.records li:first-child { border-top: 0; }
+.records strong { font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
+.records .k { color: var(--muted); font-size: var(--t-sm); }
 details.card summary { cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; gap: var(--s2); min-height: 44px; align-items: center; }
 
 /* Règles */
@@ -927,7 +949,7 @@ body:has(.lg-night) .toast:not(.error) { background: var(--surface-2); color: va
   /* Encre sombre sur blanc, même depuis le thème sombre */
   :root, [data-game] {
     --bg: #ffffff; --surface: #ffffff; --surface-2: #ffffff; --text: #000000; --muted: #444444; --line: #bbbbbb;
-    --game-ink: #000000; --game-soft: #ffffff; --pos: #146942; --neg: #b42318;
+    --game-ink: #000000; --game-soft: #ffffff; --pos: #146942; --neg: #b42318; --pos-soft: #ffffff; --neg-soft: #ffffff;
   }
   .harmonies-sheet {
     --cat-trees: #ffffff; --cat-mountains: #ffffff; --cat-fields: #ffffff; --cat-buildings: #ffffff; --cat-water: #ffffff;

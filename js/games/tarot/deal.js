@@ -2,7 +2,7 @@
 import { h, header, fill, signed, fmt, tone } from '../../ui.js';
 import { seg, field, openDeal, saveDeal, removeDeal, problemBox } from '../../views/dealform.js';
 import {
-  CONTRACTS, THRESHOLDS, POIGNEES, POIGNEE_CARDS, TOTAL_POINTS, BASE, validateDeal, scoreDeal, dealWarnings,
+  CONTRACTS, THRESHOLDS, POIGNEES, POIGNEE_CARDS, TOTAL_POINTS, BASE, validateDeal, scoreDeal, contractOutcome, dealWarnings,
 } from './scoring.js';
 
 function initialState(existing, n) {
@@ -48,6 +48,10 @@ function toDeal(s) {
   };
 }
 
+/** « Contrat rempli de 11 », « Contrat rempli, tout juste », « Contrat chuté de 4 ». */
+export const outcomeText = ({ won, diff }) => (
+  diff === 0 ? 'Contrat rempli, tout juste' : `Contrat ${won ? 'rempli' : 'chuté'} de ${Math.abs(diff)}`);
+
 export function dealView(ctx, gameId, dealId) {
   const { game, existing, number: dealNumber, back, locked } = openDeal(ctx, gameId, dealId);
   if (locked) return locked;
@@ -60,6 +64,7 @@ export function dealView(ctx, gameId, dealId) {
   const previewBox = h('div', { 'aria-live': 'polite' });
   const problem = problemBox();
   const needBox = h('span', { class: 'hint' });
+  const outcomeBox = h('p', { class: 'outcome' });
   let primesOpen = !!(s.petitAuBoutBy || Object.values(s.poignees).some(Boolean) || s.chelem.announced || s.chelem.result !== 'none');
 
   const set = (patch) => { Object.assign(s, patch); draw(); };
@@ -72,8 +77,18 @@ export function dealView(ctx, gameId, dealId) {
       : `La défense doit faire ${fmt(TOTAL_POINTS - need)} points au plus pour que l'attaque gagne.`;
   }
 
+  /** Vert ou rouge dès que les bouts et les points sont saisis, sans attendre le reste. */
+  function updateOutcome(deal) {
+    const outcome = contractOutcome(deal);
+    const box = root.querySelector('.points-field');
+    box?.classList.toggle('won', !!outcome?.won);
+    box?.classList.toggle('lost', !!outcome && !outcome.won);
+    outcomeBox.textContent = outcome ? outcomeText(outcome) : '';
+  }
+
   function drawPreview() {
     const deal = toDeal(s);
+    updateOutcome(deal);
     const errors = validateDeal(deal, ids);
     const missing = [];
     if (!s.takerId) missing.push('le preneur');
@@ -91,7 +106,7 @@ export function dealView(ctx, gameId, dealId) {
       if (r.poignees) parts.push(`poignée ${signed(r.poignees)}`);
       if (r.chelem) parts.push(`chelem ${signed(r.chelem)}`);
       const warnings = dealWarnings(deal);
-      content = h('div', { class: `preview ${r.won ? 'won' : 'lost'}` },
+      content = h('div', { class: `preview tinted ${r.won ? 'won' : 'lost'}` },
         warnings.map((w) => h('p', { class: 'neg' }, w)),
         h('p', { class: 'verdict' },
           `${CONTRACTS[s.contract].label} ${r.won ? 'gagnée' : 'chutée'} de ${Math.abs(r.diff)}`),
@@ -152,7 +167,7 @@ export function dealView(ctx, gameId, dealId) {
         [0, 1, 2, 3].map((b) => [b, String(b), `${THRESHOLDS[b]} pts`]),
         s.bouts, (b) => set({ bouts: b }), { label: 'Nombre de bouts' })),
 
-      h('div', { class: 'field' },
+      h('div', { class: 'field points-field tinted' },
         h('label', { class: 'label', for: 'points' }, 'Points comptés'),
         seg([['attack', 'par l\'attaque'], ['defense', 'par la défense']], s.pointsFor,
           (side) => set({ pointsFor: side }), { label: 'Camp qui a compté' }),
@@ -160,7 +175,7 @@ export function dealView(ctx, gameId, dealId) {
           h('button', { type: 'button', class: 'btn stepper', 'aria-label': 'Un point de moins', onclick: () => step(-1) }, '−'),
           pointsInput,
           h('button', { type: 'button', class: 'btn stepper', 'aria-label': 'Un point de plus', onclick: () => step(1) }, '+')),
-        needBox),
+        needBox, outcomeBox),
 
       h('details', {
         class: 'card', open: primesOpen,

@@ -34,6 +34,7 @@ const PAIRS = [
   ['on-game', 'game'], ['game-ink', 'bg'], ['game-ink', 'surface'], ['game-ink', 'game-soft'],
   ['text', 'bg'], ['text', 'surface'], ['text', 'game-soft'], ['muted', 'bg'], ['muted', 'surface'], ['muted', 'surface-2'], ['muted', 'game-soft'],
   ['pos', 'surface'], ['neg', 'surface'], ['neg', 'bg'], ['pos', 'game-soft'], ['neg', 'game-soft'], ['bg', 'danger'],
+  ['bg', 'pos'], ['bg', 'neg'], ['pos', 'pos-soft'], ['neg', 'neg-soft'], ['text', 'pos-soft'], ['text', 'neg-soft'],
 ];
 
 test('chaque jeu a sa couleur et son emblème', () => {

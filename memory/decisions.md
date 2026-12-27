@@ -2,6 +2,8 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-27: (propriétaire) Tarot : statistiques générales, tous joueurs confondus, en plus de celles par joueur ; vert ou rouge pendant la saisie selon que le contrat est rempli ou chuté.
+2026-12-27: (Claude) Tarot : la couleur apparaît dès que les bouts et les points sont connus, sans attendre le preneur ni le contrat (`contractOutcome`). Les donnes des parties en cours comptent dans les statistiques générales ; le record de score de partie ne porte que sur les parties terminées.
 2026-12-27: (Claude) Échecs : à zéro, les choix de la fenêtre « Temps écoulé » ne répondent qu'après une seconde et un appui à côté ne la ferme pas, pour qu'un appui destiné à la pendule ne décide rien.
 2026-12-27: Échecs, app companion (demande du propriétaire) : une pendule, sans noter les coups ; cadences standards ajustables. Conception : docs/plans/2026-12-27-echecs-design.md.
 2026-12-27: (Claude) Échecs : chaque appui, pause, correction et résultat est une action rangée comme une donne ; les temps sont recalculés. Rien n'est écrit pendant que le temps descend. Annuler un appui le transforme en réflexion : le joueur garde le temps qu'il avait déjà utilisé, l'adversaire retrouve le sien.

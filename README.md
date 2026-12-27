@@ -41,7 +41,9 @@ Au Tarot :
 - **Barème FFT complet** : (25 + écart) × coefficient, petit au bout, poignées, chelem, demi-point au camp gagnant, répartition à 3, 4 et 5 joueurs. La somme des scores d'une donne vaut toujours zéro.
 - **Feuille FFT** : un onglet présente les scores comme la feuille de marque de la FFT, avec une colonne + et une colonne − par joueur, le total et le bilan.
 - **Positions à la table** (Nord, Sud, Est, Ouest), facultatives, à 4 joueurs : choisies en créant la partie, elles s'ajoutent à la Feuille FFT, dont les colonnes suivent alors cet ordre.
-- **Statistiques** : parties jouées et gagnées, prises réussies par contrat, records, petits au bout, poignées, chelems.
+- **Vert ou rouge pendant la saisie** : dès que les bouts et les points sont entrés, l'app colore le bloc et écrit « Contrat rempli de 11 » ou « Contrat chuté de 4 ».
+- **Statistiques générales** : donnes jouées, part et réussite de chaque contrat, réussite selon le nombre de bouts, moyenne des points de l'attaque, records et primes.
+- **Statistiques par joueur** : parties jouées et gagnées, prises réussies par contrat, records, petits au bout, poignées, chelems.
 
 À l'Uno :
 
