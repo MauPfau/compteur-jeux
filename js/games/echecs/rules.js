@@ -1,7 +1,7 @@
 // Aide-mémoire des échecs, écrit pour l'app (les règles officielles sont liées, pas recopiées).
 import { h, header } from '../../ui.js';
 
-export const FIDE_RULES_URL = 'https://rcc.fide.com/fide-laws-of-chess_fulltexthtml/';
+export const FIDE_RULES_URL = 'https://handbook.fide.com/chapter/E012023';
 
 const list = (...items) => h('ul', {}, items.map((text) => h('li', {}, text)));
 
