@@ -2,6 +2,7 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-27: (propriétaire) Tarot : donneur facultatif pour chaque donne, avec le joueur suivant proposé si la donne précédente en a un. Remplace le choix du 2026-12-19 de ne pas en avoir. Sans effet sur les points, la Feuille FFT, la courbe et les statistiques. (Claude) Une donne sans donneur n'a pas de champ `dealerId` : les anciennes donnes gardent leur forme.
 2026-12-27: (propriétaire) Tarot : quatre chiffres et un tableau par joueur sous la courbe d'une partie, liés à la courbe, sans répéter l'onglet Stats. (Claude) Une remontée part d'un total juste après une perte, jamais du départ à 0.
 2026-12-27: (propriétaire) Tout nouveau jeu a sa fiche « i », et chaque modification majeure d'un jeu oblige à vérifier si sa fiche doit changer. Règle dans CLAUDE.md.
 2026-12-27: (propriétaire) Page de choix : un bouton « i » sur chaque tuile ouvre une fiche qui dit ce que fait l'app. Préféré au tooltip (pas de survol au doigt) et à l'appui long (caché, et déjà pris par le menu du navigateur sur un lien). Conception : docs/plans/2026-12-27-fiche-jeu-design.md.
