@@ -234,6 +234,18 @@ test('deux pages lancées sur la même partie : le temps commun n\'est compté q
   assert.deepEqual(kinds(), ['move', 'think', 'think']);
   assert.equal(clock.remaining(a), 175000);
 });
+test('appui annulé par une autre page : la réflexion en cours n\'est comptée à personne', () => {
+  const lab = table();
+  const { clock, store, g, a, b, kinds } = lab;
+  clock.press(a); lab.t += 1000; clock.press(b);
+  lab.t += 5000;
+  createClock(store, g.id, { now: () => lab.t }).undo();
+  const before = [a, b].map((id) => createClock(store, g.id, { now: () => lab.t }).remaining(id));
+  clock.pause();
+  assert.deepEqual(kinds(), ['think']);
+  assert.deepEqual([a, b].map((id) => clock.remaining(id)), before);
+});
+
 test('écran caché, fermé ou remplacé : la pendule en est prévenue, une seule fois', () => {
   const doc = Object.assign(new EventTarget(), { visibilityState: 'visible' });
   const win = new EventTarget();
