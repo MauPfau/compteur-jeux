@@ -63,6 +63,7 @@
 [data-game='magic'] { --game: #4a3f9f; --game-ink: #4a3f9f; --game-soft: #e6e3f8; }
 [data-game='zombicide'] { --game: #46505a; --game-ink: #46505a; --game-soft: #e3e7ea; }
 [data-game='loupgarou'] { --game: #5e4636; --game-ink: #5e4636; --game-soft: #efe5dd; }
+[data-game='echecs'] { --game: #33313b; --game-ink: #33313b; --game-soft: #e6e4ec; }
 
 /* Feuille d'Harmonies : une couleur par catégorie, comme sur la feuille du jeu */
 .harmonies-sheet {
@@ -112,6 +113,7 @@
   [data-game='magic'] { --game: #5f52b8; --game-ink: #b9b0ff; --game-soft: #2a2550; }
   [data-game='zombicide'] { --game: #5a6672; --game-ink: #b9c6d2; --game-soft: #252c33; }
   [data-game='loupgarou'] { --game: #7a5c48; --game-ink: #e0c0a8; --game-soft: #332821; }
+  [data-game='echecs'] { --game: #57536b; --game-ink: #cbc6e0; --game-soft: #2a2834; }
 
   .harmonies-sheet {
     --cat-trees: #3f5a1c;
@@ -712,6 +714,62 @@ body:has(.sticky-action) .toast { bottom: calc(var(--nav-h) + var(--safe-b) + 80
 .mtg-detail > .btn, .mtg-choices .btn { padding-block: var(--s1); overflow-wrap: anywhere; }
 .mtg-choices .btn { min-width: 0; }
 .mtg-actions { position: sticky; bottom: -20px; margin: var(--s4) 0 -20px; padding: var(--s3) 0 20px; background: var(--surface); }
+
+/* Échecs : la pendule, une moitié d'écran par joueur */
+.ech {
+  position: fixed; inset: 0; z-index: 10; overflow: hidden;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--s1);
+  padding: calc(var(--s1) + var(--safe-t)) var(--s1) calc(var(--s1) + var(--safe-b));
+  background: var(--bg); user-select: none; -webkit-user-select: none;
+}
+.ech-half {
+  grid-row: 1; container-type: size; min-width: 0; padding: var(--s3); border: 0; border-radius: var(--r-md);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1);
+  background: var(--surface); color: var(--text); font: inherit; cursor: pointer; touch-action: none; transform: rotate(180deg);
+}
+.ech-half.white, .ech.flipped .ech-half.black { grid-row: 3; transform: none; }
+.ech.flipped .ech-half.white { grid-row: 1; transform: rotate(180deg); }
+.ech-bar { grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); padding: 0 var(--s1); }
+.ech-half.on { background: var(--game); color: var(--on-game); }
+.ech-half.low .ech-clock { color: var(--neg); }
+.ech-half.low.on { background: var(--danger); color: var(--bg); }
+.ech-half.low.on .ech-clock { color: inherit; }
+.ech-half:focus-visible { outline-offset: -4px; }
+.ech-side { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-sm); }
+.ech-name {
+  max-width: 100%; font-size: var(--t-lg); font-weight: 700; line-height: 1.15;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+}
+.ech-clock { font-size: clamp(3rem, min(25cqw, 46cqh), 11rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ech-moves { font-size: var(--t-sm); }
+.ech-hint { min-height: 1.5em; font-weight: 600; text-align: center; }
+.ech-resume { background: var(--game); border-color: var(--game); color: var(--on-game); }
+.ech-disc { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); background: #ffffff; }
+.ech-disc.black { background: #000000; }
+.ech-colours { list-style: none; margin: 0 0 var(--s3); padding: 0; }
+.ech-colours li { display: flex; align-items: center; gap: var(--s2); min-height: 32px; overflow-wrap: anywhere; }
+.ech-legend { margin: var(--s2) 0 0; text-align: right; }
+.ech-colour { display: block; color: var(--muted); font-weight: 400; font-size: var(--t-sm); }
+.ech-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); align-items: end; }
+.ech-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+.ech-pair .btn, .ech-three .btn { min-width: 0; padding: 0 var(--s2); }
+.ech-presets .seg button { padding: 4px 2px; font-size: 0.95rem; }
+.ech-family { margin: var(--s2) 0 var(--s1); color: var(--muted); font-size: var(--t-sm); font-weight: 600; }
+.ech-time { margin-top: var(--s4); }
+.ech-time p { margin: 0 0 var(--s1); }
+.ech-time .label { display: block; margin-bottom: var(--s1); font-size: var(--t-sm); font-weight: 600; }
+.ech-dialog { width: min(92vw, 420px); max-height: 92dvh; overflow: auto; }
+.ech-dialog h2 { margin-top: 0; overflow-wrap: anywhere; }
+.ech-dialog h3 { margin: var(--s4) 0 var(--s2); overflow-wrap: anywhere; }
+.ech-dialog .hint { margin: var(--s4) 0 0; }
+.ech-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+.ech-stack .btn { min-width: 0; padding-block: var(--s1); overflow-wrap: anywhere; line-height: 1.25; text-align: center; }
+.ech-fix { padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.ech-fix-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); }
+.ech-fix-time { font-size: var(--t-xl); font-weight: 800; font-variant-numeric: tabular-nums; }
+.ech-fix-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ech-fix-steps .btn { padding: 0 2px; }
+.ech-actions { position: sticky; bottom: -20px; margin: var(--s4) 0 -20px; padding: var(--s3) 0 20px; background: var(--surface); }
 
 /* Zombicide : équipe, fiches et bilan de mission */
 .zc-select {

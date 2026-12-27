@@ -7,13 +7,16 @@ import { gameState } from './state.js';
  */
 export function createClock(store, gameId, { now = () => performance.now() } = {}) {
   let since = null; // début de la réflexion en cours, ou null si la pendule est à l'arrêt
+  let thinker = null; // celui dont le temps descend
 
   const state = () => gameState(store.game(gameId));
   const elapsed = () => (since === null ? 0 : now() - since);
 
   const start = () => {
-    if (since !== null || state().flagId) return false;
+    const { flagId, turnId } = state();
+    if (since !== null || flagId) return false;
     since = now();
+    thinker = turnId;
     return true;
   };
 
@@ -24,6 +27,7 @@ export function createClock(store, gameId, { now = () => performance.now() } = {
     store.sync();
     if (!store.game(gameId)) throw new Error('Partie introuvable.');
     const { turnId, remaining } = state();
+    if (turnId !== thinker) return; // une autre page a joué entre-temps : ce temps n'est celui de personne
     store.addDeal(gameId, { kind: 'think', playerId: turnId, spent: Math.min(spent, Math.max(0, remaining[turnId])) });
   }
 
@@ -44,6 +48,7 @@ export function createClock(store, gameId, { now = () => performance.now() } = {
       }
       store.addDeal(gameId, { kind: 'move', playerId, spent });
       since += spent; // et non `now()` : les arrondis ne s'accumulent pas
+      thinker = state().turnId;
       return 'move';
     },
 

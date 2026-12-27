@@ -8,9 +8,12 @@ import {
 import { createStore, memoryStorage } from '../js/store.js';
 import { createClock } from '../js/games/echecs/clock.js';
 import { touchable } from '../js/games/echecs/touch.js';
+import { echecs } from '../js/games/echecs/index.js';
 import { chessStats } from '../js/games/echecs/stats.js';
 
 const name = (id) => id.toUpperCase();
+/** Texte attendu : espace insécable entre un nombre et son unité. */
+const nb = (text) => text.replace(/(\d) (min|s)/g, '$1\u00a0$2');
 /** Partie en 3 min + 2 s ; b a les Blancs. */
 const game = (deals = [], extra) => ({
   playerIds: ['a', 'b'], options: { ...DEFAULTS, whiteId: 'b', minutes: 3, increment: 2 }, finishedAt: null, deals, ...extra,
@@ -40,8 +43,8 @@ test('affichage du temps : à la seconde, puis au dixième sous 20 secondes', ()
 });
 test('cadences proposées et texte', () => {
   assert.deepEqual(PRESETS.flatMap(([, list]) => list).map(([minutes, increment]) => cadence({ minutes, increment })),
-    ['3 min + 2 s', '5 min', '5 min + 3 s', '10 min', '10 min + 5 s', '15 min + 10 s', '30 min', '30 min + 20 s']);
-  assert.equal(cadence(DEFAULTS), '10 min');
+    ['3 min + 2 s', '5 min', '5 min + 3 s', '10 min', '10 min + 5 s', '15 min + 10 s', '30 min', '30 min + 20 s'].map(nb));
+  assert.equal(cadence(DEFAULTS), nb('10 min'));
 });
 test('réglages : bornes', () => {
   const problem = (o) => validateOptions({ ...DEFAULTS, ...o });
@@ -100,12 +103,12 @@ test('résultat : seulement une fois la partie terminée', () => {
 test('textes de l\'accueil', () => {
   const g = game([move('b', 5000), move('a', 1000)]);
   assert.equal(liveText(g, name), 'B 2:57 · A 3:01');
-  assert.deepEqual(homeText(g, name), { title: 'B – A', detail: '3 min + 2 s · 1 coup', status: 'Non terminée' });
+  assert.deepEqual(homeText(g, name), { title: 'B – A', detail: nb('3 min + 2 s · 1 coup'), status: 'Non terminée' });
   assert.equal(homeText(game([result('a', 'resign')], { finishedAt: 1 }), name).status, 'Victoire d\'A');
   assert.equal(homeText(game([result(null, 'other')], { finishedAt: 1 }), name).status, 'Nulle');
   assert.equal(homeText(game([], { finishedAt: 1 }), name).status, 'Terminée');
   const apart = { ...DEFAULTS, whiteId: 'b', separate: true, times: { a: { minutes: 10, increment: 0 }, b: { minutes: 3, increment: 2 } } };
-  assert.equal(describeOptions(apart, game()), '3 min + 2 s contre 10 min');
+  assert.equal(describeOptions(apart, game()), nb('3 min + 2 s contre 10 min'));
 });
 test('import : les joueurs d\'une action suivent leur identifiant', () => {
   const map = (id) => (id == null ? id : `${id}2`);
@@ -114,14 +117,10 @@ test('import : les joueurs d\'une action suivent leur identifiant', () => {
   assert.deepEqual(mapDeal(result(null, 'other'), map), result(null, 'other'));
 });
 
-/** Type de jeu réduit aux données, un magasin en mémoire et une horloge à la main. */
-const dataType = {
-  id: 'echecs', name: 'Échecs', storageKey: 'compteur-echecs', dealWord: 'action', players: { min: 2, max: 2, error: '' }, targetScore: null,
-  options: { defaults: DEFAULTS, validate: validateOptions, validateChange, clean: cleanOptions }, cleanDeal, validateDeal, validateNew, mapDeal, compute,
-};
+/** Une partie dans un magasin en mémoire, avec une horloge à la main. */
 function table(options = { minutes: 3, increment: 2 }) {
   const lab = { t: 1000 };
-  lab.store = createStore(dataType, memoryStorage());
+  lab.store = createStore(echecs, memoryStorage());
   [lab.a, lab.b] = ['Anne', 'Bob'].map((n) => lab.store.addPlayer(n).id);
   lab.g = lab.store.createGame([lab.a, lab.b], { whiteId: lab.b, ...options });
   lab.clock = createClock(lab.store, lab.g.id, { now: () => lab.t });
@@ -213,6 +212,15 @@ test('partie terminée ou supprimée par une autre page : la pendule s\'arrête 
   assert.throws(() => lab.clock.pause(), /introuvable/);
   assert.equal(lab.clock.running(), false);
 });
+test('une autre page a joué pendant la réflexion : ce temps ne compte pour personne', () => {
+  const lab = table();
+  const { clock, store, g, a, b, kinds } = lab;
+  clock.press(a);
+  lab.t += 5000;
+  store.addDeal(g.id, move(b, 1000));
+  clock.pause();
+  assert.deepEqual(kinds(), ['move']);
+});
 
 test('toucher : compté dès que le doigt se pose, une seule fois avec le clic qui suit', () => {
   let n = 0;
@@ -245,4 +253,43 @@ test('statistiques : par couleur et par type de fin, parties terminées seulemen
   });
   assert.deepEqual([anne.all, anne.black, anne.white], [{ won: 1, drawn: 1, lost: 2 }, { won: 1, drawn: 1, lost: 2 }, { won: 0, drawn: 0, lost: 0 }]);
   assert.equal(chloe.gamesPlayed, 0);
+});
+
+test('de la création à la revanche, puis sauvegarde réimportée à l\'identique', () => {
+  const lab = table();
+  const { store, g, a, b, clock } = lab;
+  clock.press(a); lab.t += 3000; clock.press(b); lab.t += 2000; clock.pause();
+  store.addDeal(g.id, { kind: 'result', winnerId: b, how: 'mate' });
+  store.finishGame(g.id);
+  const next = store.createGame(g.playerIds, { ...store.game(g.id).options, whiteId: a });
+  assert.deepEqual([next.options.whiteId, next.options.minutes, next.options.increment], [a, 3, 2]);
+  const copy = createStore(echecs, memoryStorage());
+  copy.importData(store.exportData());
+  assert.deepEqual(copy.games(), store.games());
+});
+test('import : joueurs déjà connus sous un autre identifiant', () => {
+  const lab = table({ separate: true, minutes: 3, increment: 2, times: {} });
+  const { store, g, a, b, clock } = lab;
+  clock.press(a); lab.t += 3000; clock.press(b); clock.pause();
+  store.addDeal(g.id, { kind: 'result', winnerId: a, how: 'time' });
+  store.finishGame(g.id);
+  const copy = createStore(echecs, memoryStorage());
+  const [bob, anne] = ['bob', 'anne'].map((n) => copy.addPlayer(n).id);
+  copy.importData(store.exportData());
+  const s = gameState(copy.game(g.id));
+  assert.deepEqual([s.whiteId, s.blackId, s.moves, s.result.winnerId], [bob, anne, { [anne]: 0, [bob]: 1 }, anne]);
+  assert.deepEqual(Object.keys(copy.game(g.id).options.times).sort(), [bob, anne].sort());
+});
+test('sauvegarde abîmée : refusée, sans rien changer', () => {
+  const { store } = table();
+  const data = JSON.parse(store.exportData());
+  const refused = (change) => {
+    const copy = createStore(echecs, memoryStorage());
+    assert.throws(() => copy.importData(JSON.stringify({ ...data, games: [{ ...data.games[0], ...change }] })), /^Error: Sauvegarde refusée/);
+    assert.equal(copy.games().length, 0);
+  };
+  refused({ deals: [{ kind: 'move', playerId: 'z', spent: 1 }] });
+  refused({ deals: [{ kind: 'result', winnerId: null, how: 'mate' }] });
+  refused({ options: { ...data.games[0].options, minutes: 0 } });
+  refused({ options: { ...data.games[0].options, separate: true, times: { x: 5 } } });
 });

@@ -2,6 +2,10 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-27: Échecs, app companion (demande du propriétaire) : une pendule, sans noter les coups ; cadences standards ajustables. Conception : docs/plans/2026-12-27-echecs-design.md.
+2026-12-27: (Claude) Échecs : chaque appui, pause, correction et résultat est une action rangée comme une donne ; les temps sont recalculés. Rien n'est écrit pendant que le temps descend. Annuler un appui le transforme en réflexion : le joueur garde le temps qu'il avait déjà utilisé, l'adversaire retrouve le sien.
+2026-12-27: (Claude) Échecs : l'écran quitté ou caché met la pendule en pause. À la revanche, les couleurs s'inversent et l'écran se retourne, pour que chacun garde sa place.
+2026-12-27: (Claude) Échecs : couleur gris violacé presque noir, pour que le rouge reste réservé au temps bas (moins de 20 secondes).
 2026-12-26: (propriétaire) Un bouton clair pour revenir à la page de tous les jeux. (Claude) Bouton « Jeux » en haut de chaque onglet, à la place de la flèche « ‹ » ; pendant une partie, la flèche ramène d'abord à l'accueil du jeu.
 2026-12-26: (propriétaire) Loup-Garou, choix des cartes : le pouvoir d'un personnage s'affiche en touchant son nom, sans note permanente.
 2026-12-26: (propriétaire) Loup-Garou : les amoureux se réveillent juste après Cupidon, et non après la Voyante et le Renard comme dans le livret du Pacte. Plus naturel, et c'est l'habitude à la table.

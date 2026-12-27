@@ -10,6 +10,7 @@ import { duel } from './games/7wondersduel/index.js';
 import { magic } from './games/magic/index.js';
 import { zombicide } from './games/zombicide/index.js';
 import { loupgarou } from './games/loupgarou/index.js';
+import { echecs } from './games/echecs/index.js';
 
 /**
  * Un type de jeu décrit tout ce qui lui est propre. Les écrans et les données communs ne
@@ -81,4 +82,4 @@ import { loupgarou } from './games/loupgarou/index.js';
  */
 
 /** @type {GameType[]} */
-export const GAMES = [tarot, uno, skullking, coinche, harmonies, sevenWonders, duel, magic, zombicide, loupgarou];
+export const GAMES = [tarot, uno, skullking, coinche, harmonies, sevenWonders, duel, magic, zombicide, loupgarou, echecs];

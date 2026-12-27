@@ -30,7 +30,8 @@ export function timeOf({ minutes, increment, separate, times }, id) {
   return own ? { minutes: own.minutes, increment: own.increment } : { minutes, increment };
 }
 
-export const cadence = ({ minutes, increment }) => `${minutes} min${increment ? ` + ${increment} s` : ''}`;
+/** « 3 min + 2 s » ; espaces insécables, pour ne jamais séparer un nombre de son unité. */
+export const cadence = ({ minutes, increment }) => `${minutes}\u00a0min${increment ? ` + ${increment}\u00a0s` : ''}`;
 
 export function cleanOptions(options, playerIds, mapId = (id) => id) {
   const { minutes, increment } = options;
