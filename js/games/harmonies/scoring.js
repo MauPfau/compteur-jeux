@@ -15,19 +15,20 @@ const POINT_KEYS = ['trees', 'mountains', 'fields', 'buildings', 'water', 'spiri
  * seules les feuilles de l'ancienne forme s'en servent pour leurs points (legacy.js).
  */
 export const DEFAULTS = { side: null, spirits: false, sanctuaries: false, whispers: false };
-export const SIDES = ['A', 'B', 'C', 'D'];
+/** Faces du plateau. A et B : noms du livret. Crescendo n'en donne pas à C et D : ce qui les distingue. */
+export const SIDES = { A: 'La rivière', B: 'Les îles', C: 'Centre vide', D: 'Cases arides' };
 const MODULES = { spirits: 'Esprits', sanctuaries: 'Sanctuaires', whispers: 'Murmures' };
 
 /** Message si les réglages d'une partie ne conviennent pas, sinon null. */
 export function validateOptions(options) {
-  if (options.side !== null && !SIDES.includes(options.side)) return 'Choisis la face du plateau : A, B, C ou D.';
+  if (options.side !== null && !Object.keys(SIDES).includes(options.side)) return 'Choisis la face du plateau : A, B, C ou D.';
   if (Object.keys(MODULES).some((key) => typeof options[key] !== 'boolean')) return 'Réglage inconnu.';
   return null;
 }
 
-/** « Esprits · Murmures », précédé de « Face B » si la face est notée. null s'il n'y a rien à dire. */
+/** « Esprits · Murmures », précédé de « Face B (Les îles) » si la face est notée. null s'il n'y a rien à dire. */
 export const describeOptions = (options) => [
-  options.side && `Face ${options.side}`, ...Object.keys(MODULES).filter((key) => options[key]).map((key) => MODULES[key]),
+  options.side && `Face ${options.side} (${SIDES[options.side]})`, ...Object.keys(MODULES).filter((key) => options[key]).map((key) => MODULES[key]),
 ].filter(Boolean).join(' · ') || null;
 
 /** Catégories de la partie, dans l'ordre de la feuille du jeu, avec un rappel du barème. */

@@ -64,7 +64,7 @@ test('ancienne feuille refusée', () => {
   bad({ sanctuaries: [7] }, /de 0 à 6/);
   bad({ cubes: -1 }, /cubes/);
   assert.equal(validateOptions(opt('E')), 'Choisis la face du plateau : A, B, C ou D.');
-  assert.equal(describeOptions(opt('B', { spirits: true })), 'Face B · Esprits');
+  assert.equal(describeOptions(opt('B', { spirits: true })), 'Face B (Les îles) · Esprits');
   assert.equal(validateOptions(DEFAULTS), null);
   assert.equal(DEFAULTS.side, null);
   assert.equal(describeOptions({ ...DEFAULTS, spirits: true }), 'Esprits');
@@ -130,7 +130,7 @@ test('parties de la version précédente : mêmes scores, sans rien écrire', ()
   assert.deepEqual(games.map((g) => computeGame(harmonies, g).totals[anne]), [118, 130, 124, 125, 72]);
   const { parts: d } = computeGame(harmonies, games[3]).deals[0].result;
   assert.deepEqual(KEYS.map((key) => d[key]), [17, 7, 12, 10, 8, 25, 27, 10, 9]);
-  assert.equal(describeOptions(games[1].options), 'Face B · Esprits · Sanctuaires · Murmures');
+  assert.equal(describeOptions(games[1].options), 'Face B (Les îles) · Esprits · Sanctuaires · Murmures');
   harmoniesStats(store.getState());
   assert.deepEqual(writes, []);
 });

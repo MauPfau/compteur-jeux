@@ -75,7 +75,7 @@ Au Skull King :
 - **Une catégorie à la fois**, pour toute la table : arbres, montagnes, champs, bâtiments, eau, puis animaux. On saisit des points déjà additionnés, sauf pour les animaux et les sanctuaires, notés un par un. Un rappel du barème s'affiche sur chaque écran.
 - **Décompte interrompu** : chaque écran est enregistré quand on passe au suivant, et l'app reprend à la première catégorie incomplète. Une case vide n'est pas un zéro : il faut taper 0.
 - **Feuille du jeu** : le résultat reprend la feuille de décompte, un bloc par joueur avec ses couleurs, ses sous-totaux et son total. Touche une case pour la corriger.
-- **Réglages de la partie** : Esprits de la nature, Sanctuaires et Murmures, et la face du plateau (A, B, C ou D), facultative et gardée pour mémoire, sans effet sur les points.
+- **Réglages de la partie** : Esprits de la nature, Sanctuaires et Murmures, et la face du plateau (A, la rivière ; B, les îles ; C, centre vide ; D, cases arides), facultative et gardée pour mémoire, sans effet sur les points.
 - **Égalité en tête** : l'app demande le nombre de cubes Animal posés pour départager.
 - **Statistiques** : parties gagnées, meilleur score, score moyen, points moyens par ligne.
 

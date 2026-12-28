@@ -7,7 +7,8 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - backlog.md: ideas and tasks not yet planned
 
 ## Current state
-- 2026-12-28 : Tarot, parties par positions sans noms, publiées avec l'accord du propriétaire (cache v28). Reste à essayer sur son téléphone, hors ligne compris.
+- 2026-12-28 : Harmonies, noms des faces du plateau, faits sur la branche `harmonies-noms-faces` (cache v29). Pas encore publiés.
+- 2026-12-28 : Tarot, parties par positions sans noms, publiées avec l'accord du propriétaire (cache v28). Le propriétaire confirme que c'est bon sur son téléphone (2026-12-28).
 - 2026-12-28 : Harmonies, face du plateau notée pour mémoire, publiée avec l'accord du propriétaire (cache v28). Reste à essayer sur son téléphone.
 - 2026-12-27 : Tarot, donneur facultatif, publié avec l'accord du propriétaire (cache v26). Le propriétaire confirme que c'est bon sur son téléphone (2026-12-27). Conception et plan : docs/plans/2026-12-27-tarot-donneur-design.md.
 - 2026-12-27 : Tarot, « La partie en chiffres » sous la courbe, publiée avec l'accord du propriétaire (cache v25). Le propriétaire confirme que c'est bon sur son téléphone (2026-12-27). Conception et plan : docs/plans/2026-12-27-tarot-courbe-chiffres-design.md.
