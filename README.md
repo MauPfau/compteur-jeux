@@ -38,11 +38,11 @@ Au Tarot :
 - **Parties à 3, 4 ou 5 joueurs**, avec l'appel au Roi à 5 (et le cas du preneur qui joue seul).
 - **Nombre de donnes** facultatif, choisi en créant la partie. L'app affiche l'avancement (« 5 donnes sur 12 »), annonce la fin et propose de terminer ; on peut quand même ajouter une donne.
 - **Saisie d'une donne** : preneur, contrat (Prise, Garde, Garde sans, Garde contre), partenaire, nombre de bouts et points de l'attaque ou de la défense, plus les primes : petit au bout, poignées et chelem.
-- **Donneur** facultatif pour chaque donne : une fois noté, l'app propose le joueur suivant à la donne d'après (dans le sens Nord, Ouest, Sud, Est si la partie a des positions). Il s'affiche dans le tableau des scores et ne change pas les points.
+- **Donneur** facultatif pour chaque donne : une fois noté, l'app propose le joueur suivant à la donne d'après (dans le sens Nord, Ouest, Sud, Est si la partie se joue par positions). Il s'affiche dans le tableau des scores et ne change pas les points.
 - **Résultat affiché avant de valider** : « Garde gagnée de 11 », le détail du calcul et les points de chaque joueur.
 - **Barème FFT complet** : (25 + écart) × coefficient, petit au bout, poignées, chelem, demi-point au camp gagnant, répartition à 3, 4 et 5 joueurs. La somme des scores d'une donne vaut toujours zéro.
 - **Feuille FFT** : un onglet présente les scores comme la feuille de marque de la FFT, avec une colonne + et une colonne − par joueur, le total et le bilan.
-- **Positions à la table** (Nord, Sud, Est, Ouest), facultatives, à 4 joueurs : choisies en créant la partie, elles s'ajoutent à la Feuille FFT, dont les colonnes suivent alors cet ordre.
+- **Parties par positions**, à 4 joueurs : une case à cocher en créant la partie, et Nord, Ouest, Sud et Est jouent à la place de joueurs nommés. Les colonnes de la Feuille FFT suivent l'ordre Nord, Sud, Est, Ouest. Ces parties comptent dans les statistiques générales, pas dans celles par joueur. Les parties d'avant, où chaque nom avait sa position, restent affichées telles quelles.
 - **Vert ou rouge pendant la saisie** : dès que les bouts et les points sont entrés, l'app colore le bloc et écrit « Contrat rempli de 11 » ou « Contrat chuté de 4 ».
 - **La partie en chiffres**, sous la courbe : contrats remplis, changements de meneur, plus gros gain, plus belle remontée, et pour chaque joueur ses prises remplies, ses donnes en tête et sa meilleure donne.
 - **Statistiques générales** : donnes jouées, part et réussite de chaque contrat, réussite selon le nombre de bouts, moyenne des points de l'attaque, records et primes.

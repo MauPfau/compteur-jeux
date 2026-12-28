@@ -1,6 +1,8 @@
 // Statistiques sur toutes les parties enregistrées : en général, ou par joueur.
 import { h, header, fill, signed, tone, stat, orDash } from '../../ui.js';
+import { isSeated } from '../../results.js';
 import { CONTRACTS } from './scoring.js';
+import { SEATS } from './positions.js';
 import { playerStats } from './stats.js';
 import { generalView } from './generalview.js';
 
@@ -9,7 +11,9 @@ let lastTab = 'general'; // l'onglet reste ouvert quand on revient sur la page
 
 export function statsView({ store }) {
   const all = playerStats(store.getState()).filter((s) => s.gamesPlayed > 0);
-  if (all.length === 0) {
+  const games = store.games();
+  const named = games.filter((g) => !isSeated(SEATS, g.playerIds));
+  if (games.length === 0) {
     return h('section', { class: 'page' }, header('Statistiques'),
       h('p', { class: 'empty' }, 'Les statistiques apparaîtront après la première partie.'));
   }
@@ -19,11 +23,14 @@ export function statsView({ store }) {
   const content = h('div', { role: 'tabpanel' });
   function draw() {
     TABS.forEach(([key], i) => tabs.children[i].setAttribute('aria-selected', String(key === lastTab)));
-    fill(content, lastTab === 'general' ? generalView(store) : playersView(all, store.games().length));
+    if (lastTab === 'general') fill(content, generalView(store));
+    else fill(content, all.length ? playersView(all, named.length) : noPlayers());
   }
   draw();
   return h('section', { class: 'page' }, header('Statistiques'), tabs, content);
 }
+
+const noPlayers = () => h('p', { class: 'empty' }, 'Les parties jouées par positions ne comptent pas ici.');
 
 const playersView = (all, nGames) => [
   h('p', { class: 'hint' }, `Sur ${nGames} partie${nGames > 1 ? 's' : ''}. Joueurs classés par score cumulé : touche un nom pour voir le détail.`),

@@ -5,6 +5,9 @@ import { fmt } from './ui.js';
 export const sidesOf = (type, playerIds) => (
   type.sides?.(playerIds) ?? playerIds.map((id) => ({ id, playerIds: [id] })));
 
+/** Partie jouée par les positions du jeu (`type.seats.players`) au lieu de joueurs nommés : toutes, et dans l'ordre. */
+export const isSeated = (seats, playerIds) => !!seats && seats.length === playerIds.length && seats.every((s, i) => s.id === playerIds[i]);
+
 /** Nom d'un camp : « Anne », ou « Anne et Chloé » pour une équipe. */
 export function sideNamer(type, playerIds, playerName) {
   const members = new Map(sidesOf(type, playerIds).map((s) => [s.id, s.playerIds]));

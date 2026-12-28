@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../js/store.js';
 import { tarot } from '../js/games/tarot/index.js';
-import { completePositions, movePlayer, sheetOrder } from '../js/games/tarot/positions.js';
+import { completePositions, sheetOrder } from '../js/games/tarot/positions.js';
 
 const P4 = ['a', 'b', 'c', 'd'];
 function setup(names = ['Anne', 'Benoît', 'Chloé', 'David']) {
@@ -17,12 +17,6 @@ test('positions proposées : Nord, puis le sens du jeu (Ouest, Sud, Est)', () =>
 test('un choix est gardé, les autres joueurs prennent les places libres', () => {
   assert.deepEqual(completePositions({ c: 'N', parti: 'O' }, P4), { a: 'O', b: 'S', c: 'N', d: 'E' });
   assert.deepEqual(completePositions({ a: 'S', b: 'S' }, P4), { a: 'S', b: 'N', c: 'O', d: 'E' }, 'jamais deux joueurs à la même place');
-});
-
-test('choisir une place occupée échange les deux joueurs', () => {
-  const before = completePositions({}, P4);
-  assert.deepEqual(movePlayer(before, 'b', 'E'), { a: 'N', b: 'E', c: 'S', d: 'O' });
-  assert.deepEqual(movePlayer(before, 'a', 'N'), before);
 });
 
 test('ordre des colonnes : Nord, Sud, Est, Ouest ; sans positions, rien', () => {

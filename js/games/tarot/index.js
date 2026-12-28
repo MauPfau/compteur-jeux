@@ -6,6 +6,7 @@ import { rulesView } from './rules.js';
 import { DEFAULTS, cleanOptions, describeOptions, ending, optionsView, validateOptions } from './options.js';
 import { markSheetView } from './marksheetview.js';
 import { gameFactsView } from './gamefactsview.js';
+import { SEATS } from './positions.js';
 
 /** Ne garde que les champs connus d'une donne (et retire les valeurs inutiles). */
 function cleanDeal(input) {
@@ -63,6 +64,11 @@ export const tarot = {
     max: 5,
     error: 'Choisis 3, 4 ou 5 joueurs.',
     hint: 'Touche les joueurs dans l\'ordre autour de la table (3 à 5 joueurs).',
+  },
+  seats: {
+    label: 'Jouer par positions, sans noms',
+    hint: 'À 4 joueurs. Ces parties ne comptent pas dans les statistiques par joueur.',
+    players: SEATS,
   },
   targetScore: null,
   signedScores: true,

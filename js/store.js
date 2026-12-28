@@ -2,7 +2,7 @@
 // navigateur (localStorage), sous forme de JSON versionné. Rien n'est envoyé ailleurs.
 import { capital, ofName } from './ui.js';
 import { GAMES } from './games.js';
-import { missingSheets, nameList, pendingDeal } from './results.js';
+import { isSeated, missingSheets, nameList, pendingDeal } from './results.js';
 
 export const DATA_VERSION = 1;
 
@@ -109,6 +109,11 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     return state.players.find((p) => p.id === id);
   }
 
+  const seats = type.seats?.players;
+  const seatName = (id) => seats?.find((s) => s.id === id)?.name;
+  /** Des joueurs enregistrés, ou toutes les positions du jeu. Jamais un mélange. */
+  const arePlayers = (ids, players) => isSeated(seats, ids) || ids.every((id) => players.some((p) => p.id === id));
+
   function findGame(id) {
     const g = state.games.find((x) => x.id === id);
     if (!g) throw new Error('Partie introuvable.');
@@ -184,7 +189,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
     // Joueurs
     players: () => [...state.players].sort((a, b) => a.name.localeCompare(b.name, 'fr')),
     player: (id) => findPlayer(id),
-    playerName: (id) => findPlayer(id)?.name ?? '?',
+    playerName: (id) => findPlayer(id)?.name ?? seatName(id) ?? '?',
 
     addPlayer(name) {
       const player = { id: newId(), name: checkName(name), createdAt: now() };
@@ -219,7 +224,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       const ids = [...new Set(playerIds)];
       if (ids.length !== playerIds.length) throw new Error('Un joueur est choisi deux fois.');
       if (ids.length < type.players.min || ids.length > type.players.max) throw new Error(type.players.error);
-      if (ids.some((id) => !findPlayer(id))) throw new Error('Joueur inconnu.');
+      if (!arePlayers(ids, state.players)) throw new Error('Joueur inconnu.');
       const settings = gameOptions(options, ids);
       if (type.targetScore !== null && !isTarget(settings.options.target)) throw new Error(TARGET_ERROR);
       const problem = type.options?.validate(settings.options, ids);
@@ -435,7 +440,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
       for (const g of data.games) {
         if (next.games.some((x) => x.id === g.id)) { gamesSkipped++; continue; }
         const playerIds = g.playerIds.map(mapId);
-        if (playerIds.some((id) => !next.players.some((p) => p.id === id))) {
+        if (!arePlayers(playerIds, next.players)) {
           throw new Error('Sauvegarde refusée : une partie cite un joueur inconnu.');
         }
         if (new Set(playerIds).size !== playerIds.length) {
@@ -458,7 +463,7 @@ export function createStore(type, storage = globalThis.localStorage, now = () =>
         if (pending && (g.finishedAt || pending !== deals.at(-1))) {
           throw new Error(`Sauvegarde refusée : une ${type.dealWord} en attente est mal placée.`);
         }
-        const nameOf = (id) => next.players.find((p) => p.id === id).name;
+        const nameOf = (id) => next.players.find((p) => p.id === id)?.name ?? seatName(id);
         const problem = deals.map((d, i) => sheetProblem(d, deals.slice(0, i), nameOf)).find(Boolean)
           ?? (g.finishedAt ? missingProblem({ playerIds, options, deals }, nameOf) : null);
         if (problem) throw new Error(`Sauvegarde refusée : ${problem}`);

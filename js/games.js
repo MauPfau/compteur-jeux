@@ -28,6 +28,9 @@ import { echecs } from './games/echecs/index.js';
  * @property {(game: object, name: (id: string) => string) => {title: string, detail: string, status: string}} [homeText]
  *   une partie dans l'accueil du jeu, à la place des joueurs, du nombre de donnes et du classement
  * @property {{min: number, max: number, error: string, hint: string}} players
+ * @property {{label: string, hint: string, players: {id: string, name: string}[]}} [seats] positions qui peuvent jouer à la place de
+ *   joueurs nommés : case à cocher de la nouvelle partie (`label`, `hint`). `players`, dans l'ordre du jeu, ne sont pas enregistrés
+ *   parmi les joueurs, donc absents des statistiques par joueur
  * @property {number|null} targetScore score visé par défaut, ou null
  * @property {boolean} signedScores true : « +12 » ; false : « 12 »
  * @property {string} highlightHint légende de la case en couleur du tableau
