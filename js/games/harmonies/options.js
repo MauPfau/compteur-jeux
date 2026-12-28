@@ -1,6 +1,7 @@
 // Réglages d'une partie d'Harmonies, choisis à la création et modifiables ensuite.
 import { h } from '../../ui.js';
-import { field } from '../../views/dealform.js';
+import { field, seg } from '../../views/dealform.js';
+import { SIDES } from './scoring.js';
 
 const MODULES = [
   ['spirits', 'Esprits de la nature'],
@@ -10,6 +11,10 @@ const MODULES = [
 
 export function optionsView(options, onChange) {
   return [
+    field('Face du plateau (facultatif)',
+      seg([[null, 'Non notée'], ...SIDES.map((side) => [side, side])], options.side,
+        (side) => onChange({ ...options, side }), { label: 'Face du plateau' }),
+      h('p', { class: 'hint' }, 'Notée pour mémoire : elle ne change aucun point.')),
     field('Avec', MODULES.map(([key, label]) => h('label', { class: 'check-line' },
       h('input', { type: 'checkbox', checked: options[key], 'data-key': key, onchange: (e) => onChange({ ...options, [key]: e.target.checked }) }),
       h('span', {}, label)))),

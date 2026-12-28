@@ -77,6 +77,43 @@ test('Harmonies : corriger une ancienne feuille puis ajouter une extension n\'in
   for (const deal of store.game(game.id).deals) assert.equal(valueOf(deal, key), null);
 });
 
+test('Harmonies : la face est une information, notée, changée ou effacée sans toucher aux points', () => {
+  const { store, storage, ids, game } = open('harmonies', ['Anne', 'Bob']);
+  assert.equal(game.options.side, null);
+  store.updateSheets(game.id, (sheet, id) => ['trees', 'mountains', 'fields', 'buildings', 'water', 'animals']
+    .reduce((s, key) => withValue(s, key, key === 'animals' ? [4] : 2), emptySheet(id)));
+  const total = () => computeGame(type('harmonies'), store.game(game.id)).totals[ids[0]];
+  for (const side of ['A', 'B', 'C', 'D', null, 'C']) {
+    store.updateOptions(game.id, { side });
+    assert.equal(store.game(game.id).options.side, side);
+    assert.equal(total(), 14);
+  }
+  store.updateOptions(game.id, { spirits: true });
+  assert.equal(store.game(game.id).options.side, 'C');
+  assert.throws(() => store.updateOptions(game.id, { side: 'E' }), /face du plateau/);
+  assert.equal(createStore(type('harmonies'), storage).game(game.id).options.side, 'C');
+  const phone = createStore(type('harmonies'), memoryStorage());
+  phone.importData(store.exportData());
+  assert.equal(phone.game(game.id).options.side, 'C');
+});
+
+test('Harmonies : changer la face d\'une ancienne partie ne change pas ses points', () => {
+  const file = readFileSync(new URL('./fixtures/harmonies-v1.json', import.meta.url), 'utf8');
+  const store = createStore(type('harmonies'), memoryStorage());
+  store.importData(file);
+  const totals = (id) => computeGame(type('harmonies'), store.game(id)).totals;
+  const games = store.games().filter((g) => g.deals.length);
+  assert.ok(games.length > 0);
+  for (const { id, finishedAt } of games) {
+    if (finishedAt) store.reopenGame(id);
+    const before = totals(id);
+    for (const side of ['A', 'B', 'C', 'D', null]) {
+      store.updateOptions(id, { side });
+      assert.deepEqual(totals(id), before);
+    }
+  }
+});
+
 test('7 Wonders : extension ajoutée à une feuille déjà remplie', () => {
   const { store, ids, game } = open('7wonders', ['Anne', 'Bob', 'Chloé']);
   store.addDeal(game.id, { playerId: ids[0], blue: 5 });

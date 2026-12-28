@@ -7,6 +7,7 @@ Short index of this project's memory. Loaded at every session start. Keep it bri
 - backlog.md: ideas and tasks not yet planned
 
 ## Current state
+- 2026-12-28 : Harmonies, face du plateau notée pour mémoire, faite sur la branche `harmonies-face` (cache v27). Pas encore publiée.
 - 2026-12-27 : Tarot, donneur facultatif, publié avec l'accord du propriétaire (cache v26). Le propriétaire confirme que c'est bon sur son téléphone (2026-12-27). Conception et plan : docs/plans/2026-12-27-tarot-donneur-design.md.
 - 2026-12-27 : Tarot, « La partie en chiffres » sous la courbe, publiée avec l'accord du propriétaire (cache v25). Le propriétaire confirme que c'est bon sur son téléphone (2026-12-27). Conception et plan : docs/plans/2026-12-27-tarot-courbe-chiffres-design.md.
 - 2026-12-27 : fiche de chaque jeu (bouton « i » des tuiles), publiée avec l'accord du propriétaire (cache v23, puis « i » plus discret, v24). Le propriétaire confirme que c'est bon sur son téléphone (2026-12-27). Conception et plan : docs/plans/2026-12-27-fiche-jeu-design.md.

@@ -2,6 +2,7 @@
 
 One entry per decision, newest first: `YYYY-MM-DD: decision. Why.` Update or delete entries that stop being true.
 
+2026-12-28: (propriétaire) Harmonies : la face du plateau (A, B, C, D ou non notée) revient dans les réglages, seulement pour garder l'information : aucun effet sur les points. Remplace en partie le choix du 2026-12-26 de la retirer. (Claude) Le champ `side` des anciennes parties ressert : leurs feuilles sont converties en points avec l'ancienne face avant tout changement (`adapt`).
 2026-12-27: (propriétaire) Tarot : donneur facultatif pour chaque donne, avec le joueur suivant proposé si la donne précédente en a un. Remplace le choix du 2026-12-19 de ne pas en avoir. Sans effet sur les points, la Feuille FFT, la courbe et les statistiques. (Claude) Une donne sans donneur n'a pas de champ `dealerId` : les anciennes donnes gardent leur forme.
 2026-12-27: (propriétaire) Tarot : quatre chiffres et un tableau par joueur sous la courbe d'une partie, liés à la courbe, sans répéter l'onglet Stats. (Claude) Une remontée part d'un total juste après une perte, jamais du départ à 0.
 2026-12-27: (propriétaire) Tout nouveau jeu a sa fiche « i », et chaque modification majeure d'un jeu oblige à vérifier si sa fiche doit changer. Règle dans CLAUDE.md.

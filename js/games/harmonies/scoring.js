@@ -10,9 +10,12 @@ export const MAX_POINTS = 200;
 export const CARD_KEYS = ['animals', 'sanctuaries'];
 const POINT_KEYS = ['trees', 'mountains', 'fields', 'buildings', 'water', 'spirit', 'whispers'];
 
-/** Réglages au départ. `side` (face du plateau) n'existe que dans les anciennes parties. */
+/**
+ * Réglages au départ. `side` (face du plateau, null si elle n'est pas notée) est une simple information :
+ * seules les feuilles de l'ancienne forme s'en servent pour leurs points (legacy.js).
+ */
 export const DEFAULTS = { side: null, spirits: false, sanctuaries: false, whispers: false };
-const SIDES = ['A', 'B', 'C', 'D'];
+export const SIDES = ['A', 'B', 'C', 'D'];
 const MODULES = { spirits: 'Esprits', sanctuaries: 'Sanctuaires', whispers: 'Murmures' };
 
 /** Message si les réglages d'une partie ne conviennent pas, sinon null. */
@@ -22,7 +25,7 @@ export function validateOptions(options) {
   return null;
 }
 
-/** « Esprits · Murmures », précédé de « Face B » pour une ancienne partie. null s'il n'y a rien à dire. */
+/** « Esprits · Murmures », précédé de « Face B » si la face est notée. null s'il n'y a rien à dire. */
 export const describeOptions = (options) => [
   options.side && `Face ${options.side}`, ...Object.keys(MODULES).filter((key) => options[key]).map((key) => MODULES[key]),
 ].filter(Boolean).join(' · ') || null;
